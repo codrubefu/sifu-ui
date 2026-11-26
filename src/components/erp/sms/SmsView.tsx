@@ -1,7 +1,7 @@
-import { ChevronLeft, ChevronRight, Filter, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input, SectionCard, StatusBadge } from '../../primitives';
+import { Button, FilterBar, FilterField, FilterInput, FilterSelect, SectionCard, StatusBadge } from '../../primitives';
 import { erpApiService, type ApiPaginated } from '../../../services/ErpApiService';
 import { formatDeviceDateTime } from '../../../utils/erp/formatters';
 
@@ -102,36 +102,39 @@ export function SmsView() {
         title={t('sms.title')}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={resetFilters} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">
-              <Filter className="mr-2 inline h-4 w-4" />{t('users.resetFilters')}
-            </button>
             <button onClick={() => void fetchMessages(page, perPage, searchTerm, status, type)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">
               <RefreshCw className="mr-2 inline h-4 w-4" />{t('common.refresh')}
             </button>
           </div>
         }
       >
-        <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_150px_210px_120px_auto]">
-          <Input
-            label={t('common.search')}
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') applyFilters();
-            }}
-            placeholder={t('sms.searchPlaceholder')}
-          />
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">{t('common.status')}</span>
-            <select value={status} onChange={(event) => setStatus(event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none">
+        <FilterBar
+          className="mb-4"
+          onReset={resetFilters}
+          hasActiveFilters={Boolean(searchTerm || status || type) || perPage !== 15}
+          actions={<Button size="sm" variant="dark" onClick={applyFilters}>{t('common.search')}</Button>}
+        >
+          <FilterField label={t('common.search')} width="search">
+            <FilterInput
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') applyFilters();
+              }}
+              placeholder={t('sms.searchPlaceholder')}
+            />
+          </FilterField>
+          <FilterField label={t('common.status')} width="sm">
+            <FilterSelect value={status} onChange={(event) => setStatus(event.target.value)}>
               <option value="">{t('common.all')}</option>
               {['sent', 'pending', 'failed', 'draft'].map((value) => <option key={value} value={value}>{value}</option>)}
-            </select>
-          </label>
-          <Input label={t('sms.type')} value={type} onChange={(event) => setType(event.target.value)} placeholder="service_expiring" />
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">{t('users.perPage')}</span>
-            <select
+            </FilterSelect>
+          </FilterField>
+          <FilterField label={t('sms.type')} width="md">
+            <FilterInput value={type} onChange={(event) => setType(event.target.value)} placeholder="service_expiring" />
+          </FilterField>
+          <FilterField label={t('users.perPage')} width="xs">
+            <FilterSelect
               value={perPage}
               onChange={(event) => {
                 const nextPerPage = Number(event.target.value);
@@ -139,15 +142,11 @@ export function SmsView() {
                 setPage(1);
                 void fetchMessages(1, nextPerPage, searchTerm, status, type);
               }}
-              className="w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none"
             >
               {[10, 15, 25, 50].map((value) => <option key={value} value={value}>{value}</option>)}
-            </select>
-          </label>
-          <div className="flex items-end">
-            <button onClick={applyFilters} className="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white">{t('common.search')}</button>
-          </div>
-        </div>
+            </FilterSelect>
+          </FilterField>
+        </FilterBar>
 
         {error ? <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
 

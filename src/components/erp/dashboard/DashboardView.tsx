@@ -1,15 +1,16 @@
-import { BadgeEuro, Bell, Building2, CalendarClock, Check, ChevronLeft, ChevronRight, RefreshCw, Target, UserCheck } from 'lucide-react';
+import { BadgeEuro, Bell, CalendarClock, Check, ChevronLeft, ChevronRight, RefreshCw, UserCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { dashboardService, type DashboardAutomation, type DashboardPayload } from '../../../services/dashboardService';
+import { dashboardService, type DashboardPayload } from '../../../services/dashboardService';
 import { articlesService, type Article } from '../../../services/articlesService';
 import { eventService, type EventOccurrence } from '../../../services/eventService';
 import { Alert, Button, Modal, SectionCard, StatCard } from '../../primitives';
 import { useAuth } from '../../../context/useAuth';
 import type { DashboardViewProps } from '../shared/types';
 import { deviceLocale } from '../../../utils/erp/formatters';
+import { CheckInView } from '../check-in/CheckInView';
+import { serviceRequirementLabel } from '../events/serviceGroups';
 
 const statusColors: Record<string, string> = {
   active: '#237c68',
@@ -27,17 +28,6 @@ function money(value: number) {
 
 function compactMoney(value: number) {
   return new Intl.NumberFormat('ro-RO', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
-}
-
-function automationTitle(automation: DashboardAutomation, t: ReturnType<typeof useTranslation>['t']) {
-  const values = { count: automation.count ?? 0 };
-  const translated = t(`dashboard.automationLabels.${automation.key}`, values);
-  return translated === `dashboard.automationLabels.${automation.key}` ? automation.label : translated;
-}
-
-function automationHelper(automation: DashboardAutomation, t: ReturnType<typeof useTranslation>['t']) {
-  const translated = t(`dashboard.automationHelpers.${automation.key}`);
-  return translated === `dashboard.automationHelpers.${automation.key}` ? automation.helper : translated;
 }
 
 function statusLabel(status: string, t: ReturnType<typeof useTranslation>['t']) {
@@ -85,6 +75,8 @@ export function DashboardView(props: DashboardViewProps) {
   const { t } = useTranslation();
   const { hasAnyRight, user } = useAuth();
   const canViewDashboard = hasAnyRight(['dashboard.view', 'dashboard.manage', 'reports.view', 'reports.manage']);
+  const canCheckIn = hasAnyRight(['event_participants.manage', 'checkins.manage']);
+  const checkInPanel = canCheckIn ? <CheckInView embedded /> : null;
   const [dashboard, setDashboard] = useState<DashboardPayload | null>(null);
   const [announcements, setAnnouncements] = useState<Article[]>([]);
   const [weekAnchor, setWeekAnchor] = useState(() => new Date());
@@ -308,7 +300,7 @@ export function DashboardView(props: DashboardViewProps) {
           </div>
           {selectedOccurrence.event?.description ? <p className="leading-6">{selectedOccurrence.event.description}</p> : null}
           {selectedOccurrence.event?.requires_active_service ? (
-            <Alert tone="info">Necesita serviciu activ{selectedOccurrence.event.required_service?.name ? `: ${selectedOccurrence.event.required_service.name}` : ''}.</Alert>
+            <Alert tone="info">{serviceRequirementLabel(selectedOccurrence.event, t)}</Alert>
           ) : null}
           {selectedOccurrence.event?.requires_payment ? (
             <Alert tone="info">Eveniment cu plata{selectedOccurrence.event.payment_amount ? `: ${selectedOccurrence.event.payment_amount} ${selectedOccurrence.event.payment_type ?? ''}` : ''}.</Alert>
@@ -322,6 +314,7 @@ export function DashboardView(props: DashboardViewProps) {
   if (!canViewDashboard) {
     return (
       <div className="space-y-5">
+        {checkInPanel}
         {weekCalendarPanel}
         {announcementsPanel}
       </div>
@@ -337,7 +330,6 @@ export function DashboardView(props: DashboardViewProps) {
   }
 
   const stats = dashboard?.stats ?? { active_members: 0, flagged_services: 0, total_revenue: 0, active_locations: 0 };
-  const automations = dashboard?.automations ?? [];
 
   return (
     <div className="space-y-7">
@@ -345,6 +337,7 @@ export function DashboardView(props: DashboardViewProps) {
         <div><h1>{t('dashboard.greeting', 'Salut')}{user?.first_name ? `, ${user.first_name}` : ''} <span aria-hidden="true">☀</span></h1><p>{t('dashboard.welcomeMessage', 'O zi bună începe cu un club organizat.')}</p></div>
         <time dateTime={formatDateKey(new Date())}>{new Intl.DateTimeFormat(deviceLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}</time>
       </div>
+      {checkInPanel}
       {error && (
         <Alert tone="error">
           <span className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -363,8 +356,7 @@ export function DashboardView(props: DashboardViewProps) {
         <StatCard title={t('dashboard.totalRevenue')} value={`${money(stats.total_revenue)} RON`} change={t('dashboard.paymentsCalculated')} helper={t('dashboard.persistentData')} icon={BadgeEuro} />
       </div>
 
-      <div className="dashboard-overview">
-        <SectionCard title={formatDateKey(weekAnchor) === formatDateKey(new Date()) ? t('dashboard.todayTraining', 'Antrenamentele de azi') : t('dashboard.selectedDayTraining', 'Antrenamentele zilei selectate')} action={<a href="#weekly-calendar" className="text-xs text-indigo-600">{t('dashboard.viewSchedule', 'Vezi programul')} ↗</a>}>
+      <SectionCard title={formatDateKey(weekAnchor) === formatDateKey(new Date()) ? t('dashboard.todayTraining', 'Antrenamentele de azi') : t('dashboard.selectedDayTraining', 'Antrenamentele zilei selectate')} action={<a href="#weekly-calendar" className="text-xs text-indigo-600">{t('dashboard.viewSchedule', 'Vezi programul')} ↗</a>}>
           {weekError ? <Alert tone="error">{weekError}</Alert> : weekLoading ? <p className="py-5 text-sm text-slate-500">{t('common.loading')}</p> : (weekOccurrencesByDate.get(formatDateKey(weekAnchor)) ?? []).length ? (
             <div className="training-list">
               {[...(weekOccurrencesByDate.get(formatDateKey(weekAnchor)) ?? [])].sort((a, b) => a.start_datetime.localeCompare(b.start_datetime)).map((occurrence) => (
@@ -375,14 +367,7 @@ export function DashboardView(props: DashboardViewProps) {
               ))}
             </div>
           ) : <p className="py-5 text-sm text-slate-500">{t('dashboard.noTrainingToday', 'Nu sunt antrenamente programate pentru această zi.')}</p>}
-        </SectionCard>
-        <section className="club-message">
-          <Target size={28} strokeWidth={1.5} aria-hidden="true" />
-          <h3>{t('dashboard.progressTitle', 'Progresul se construiește.')}<br />{t('dashboard.progressSubtitle', 'Antrenament cu antrenament.')}</h3>
-          <p>{t('dashboard.progressDescription', 'Urmărește parcursul fiecărui sportiv, de la primul pas la centura neagră.')}</p>
-          {hasAnyRight(['users.view', 'users.manage']) ? <Link to="/erp/members">{t('dashboard.meetTeam', 'Cunoaște echipa')}<span aria-hidden="true">↗</span></Link> : null}
-        </section>
-      </div>
+      </SectionCard>
       <div id="weekly-calendar" className="scroll-mt-24">{weekCalendarPanel}</div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
@@ -447,27 +432,6 @@ export function DashboardView(props: DashboardViewProps) {
         </div>
         <div>
           {announcementsPanel}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <StatCard title={t('dashboard.activeBranches')} value={String(stats.active_locations)} change={t('dashboard.membersByLocation')} helper={t('dashboard.branchesDefined')} icon={Building2} />
-        <div>
-          <SectionCard title={t('dashboard.activeAutomations')}>
-            <div className="space-y-2.5">
-              {automations.length ? automations.map((item) => (
-                <div key={item.key} className="flex items-start gap-3 rounded-md border border-slate-100 bg-slate-50/80 p-3">
-                  <div className={`mt-1 h-2.5 w-2.5 rounded-full ${item.enabled ? 'bg-emerald-500' : 'bg-slate-300'}`} />
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">{automationTitle(item, t)}</p>
-                    <p className="text-xs text-slate-500">{automationHelper(item, t)}</p>
-                  </div>
-                </div>
-              )) : (
-                <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-4 text-sm text-slate-500">{t('dashboard.noData')}</div>
-              )}
-            </div>
-          </SectionCard>
         </div>
       </div>
     </div>

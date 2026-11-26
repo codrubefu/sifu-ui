@@ -30,6 +30,15 @@ export type EventService = {
   name: string;
 };
 
+// Service summary embedded in `EventItem.service_groups` (EventResource).
+export type EventGroupService = EventService & {
+  type: string;
+  price: string;
+  currency: string;
+  max_accesses: number | null;
+  is_active: boolean;
+};
+
 // Resolved reference objects embedded in `EventItem` (via `whenLoaded()` on the API side).
 // Only `{id, name}` is guaranteed regardless of how rich the underlying model is.
 export type EventLocation = {
@@ -69,6 +78,13 @@ export type EventUser = {
   phone?: string | null;
   has_active_service?: boolean;
   active_services?: EventService[];
+  // Only on `GET /event-occurrences/{occurrence}/eligible-participants`. With
+  // `include_ineligible=1` the list also holds members that don't meet the event's service
+  // requirement (`eligible=false`); `missing_service_groups` are indexes into
+  // `event.service_groups`. `eligible=false` with `[]` means "no active service at all"
+  // (event requires any active service, no groups).
+  eligible?: boolean;
+  missing_service_groups?: number[];
 };
 
 export type EventItem = {
@@ -98,8 +114,11 @@ export type EventItem = {
   start_date: string;
   end_date: string | null;
   requires_active_service: boolean;
-  required_service_id: number | null;
-  required_service?: EventService | null;
+  // Required services, as AND-of-OR groups: the member needs one active service from
+  // every group (inside a group any service is enough). Ordered, 0-indexed (the indexes
+  // are what `missing_service_groups` refers to). `[]` with `requires_active_service=true`
+  // means any active service is enough.
+  service_groups: EventGroupService[][];
   requires_payment: boolean;
   payment_amount: string | number | null;
   payment_type: EventPaymentType | null;
@@ -111,12 +130,16 @@ export type EventItem = {
   updated_at?: string | null;
 };
 
-// Write payload: the resolved relation objects (`location`/`instructor`/`group`/`category`/
-// `required_service`) are read-only API output, not accepted on create/update. The backend
-// still accepts the free-text fallback label under the `location` key (returned back as
-// `location_text`), so it's re-added here as a plain string field.
-export type EventPayload = Omit<EventItem, 'id' | 'created_at' | 'updated_at' | 'required_service' | 'category' | 'location' | 'instructor' | 'group' | 'location_text'> & {
+// Write payload: the resolved relation objects (`location`/`instructor`/`group`/`category`)
+// are read-only API output, not accepted on create/update. The backend still accepts the
+// free-text fallback label under the `location` key (returned back as `location_text`), so
+// it's re-added here as a plain string field. `service_groups` is sent as service ids per
+// group (`number[][]`); empty groups are dropped server-side and the field is reset to `[]`
+// when `requires_active_service=false`. On update, omitting it keeps the stored groups, so
+// the form always sends it explicitly.
+export type EventPayload = Omit<EventItem, 'id' | 'created_at' | 'updated_at' | 'service_groups' | 'category' | 'location' | 'instructor' | 'group' | 'location_text'> & {
   location?: string | null;
+  service_groups: number[][];
 };
 
 export type EventOccurrence = {
@@ -142,6 +165,9 @@ export type EventParticipant = {
   status: ParticipantStatus;
   registered_at: string;
   notes: string | null;
+  // True for forced enrollments (`force: true` on add/bulk add) and for check-ins
+  // confirmed with override: shown as a "forced / exception" badge.
+  access_override?: boolean;
 };
 
 export type EventFilters = {
@@ -170,10 +196,17 @@ export type EligibleParticipantFilters = {
   search?: string;
   page?: number;
   per_page?: number;
+  // `1` also returns members that don't meet the service requirement (`eligible=false`).
+  include_ineligible?: 1;
 };
 
+// `force: true` attaches members without the required services (no entry consumed,
+// marked `access_override`). Requires `checkins.override`, otherwise 403
+// `reason=override_not_allowed` even when every member is eligible, so only send it when
+// the selection contains ineligible members. Duplicate (422) and capacity (400) still block.
 export type AddParticipantPayload = {
   user_id: number;
+  force?: boolean;
   status?: ParticipantStatus;
   registered_at?: string | null;
   notes?: string | null;
@@ -181,6 +214,9 @@ export type AddParticipantPayload = {
 
 export type BulkAddParticipantsPayload = {
   user_ids: number[];
+  // See `AddParticipantPayload.force`. Never applied to future occurrences: ineligible
+  // members are skipped there with `reason=missing_required_service`.
+  force?: boolean;
   status?: ParticipantStatus;
   registered_at?: string | null;
   notes?: string | null;
@@ -190,6 +226,9 @@ export type BulkAddParticipantsPayload = {
 export type FutureOccurrenceSkip = {
   user_id: number;
   reason: string;
+  // Indexes into the event's `service_groups` that the member doesn't satisfy; only
+  // present when the skip reason is the missing-service one.
+  missing_service_groups?: number[];
 };
 
 export type FutureOccurrenceUpdate = {
@@ -204,6 +243,8 @@ export type BulkAddParticipantsResponse = {
   message?: string;
   data: EventParticipant[];
   requires_payment?: boolean;
+  // Members attached through `force: true` on the target occurrence.
+  forced_user_ids?: number[];
   future_occurrences_updated?: FutureOccurrenceUpdate[];
 };
 
@@ -222,6 +263,10 @@ export type EventCategoryPayload = {
 export type ApiValidationError = Error & {
   status?: number;
   errors?: Record<string, string[]>;
+  // Eligibility refusals (403 on add/reactivate participant) carry a machine reason and,
+  // for the missing-service reason, the unmet `service_groups` indexes.
+  reason?: string;
+  missing_service_groups?: number[];
 };
 
 function unwrap<T>(payload: T | { data?: T }) {
@@ -262,6 +307,8 @@ async function request<T>(path: string, options: RequestInit = {}, params?: Reco
       const normalized = new Error(payload?.message ?? 'Cererea catre API a esuat.') as ApiValidationError;
       normalized.status = response.status;
       normalized.errors = payload?.errors;
+      if (typeof payload?.reason === 'string') normalized.reason = payload.reason;
+      if (Array.isArray(payload?.missing_service_groups)) normalized.missing_service_groups = payload.missing_service_groups;
       throw normalized;
     }
     // `raw` skips the `{ data: ... }` unwrap so callers can read sibling
@@ -309,7 +356,6 @@ export const eventService = {
   updateOccurrenceParticipantStatus: (occurrenceId: number, userId: number, payload: UpdateParticipantStatusPayload) => request<EventParticipant>(`/event-occurrences/${occurrenceId}/participants/${userId}`, { method: 'PATCH', body: JSON.stringify(payload) }),
   downloadOccurrenceParticipantsPdf,
   searchUsers: (search: string, page = 1, perPage = 10) => request<Paginated<EventUser> | EventUser[]>('/users', {}, { search, page, per_page: perPage }),
-  searchUsersByCard: (cardCode: string, page = 1, perPage = 10) => request<Paginated<EventUser> | EventUser[]>('/users/search/user-code', {}, { search: cardCode, page, per_page: perPage }),
   getServices: () => request<EventService[] | Paginated<EventService>>('/services', {}, { per_page: 100, is_active: 1 }),
   // Reference data for the location_id/instructor_id/group_id selects on `EventForm`.
   // These reuse the same endpoints already owned by the Branches (`/locations`), Members
@@ -333,7 +379,7 @@ export const payloadExamples = {
     start_date: '2026-06-01',
     end_date: '2026-12-31',
     requires_active_service: true,
-    required_service_id: 3,
+    service_groups: [[3, 4], [7]],
     max_participants: 20,
     status: 'active',
   },

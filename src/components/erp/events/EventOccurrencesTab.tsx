@@ -3,11 +3,12 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { eventService, type EventOccurrence, type OccurrenceFilters } from '../../../services/eventService';
-import { Toast } from '../../primitives';
+import { Button, FilterBar, FilterField, FilterInput, FilterSelect, Toast } from '../../primitives';
 import { useEventOccurrences, usePermissions } from './hooks';
 import { occurrenceStatuses } from './helpers';
-import { CancelOccurrenceConfirmModal, SelectField, StatusBadge, TextField } from './ui';
+import { CancelOccurrenceConfirmModal, StatusBadge } from './ui';
 import { OccurrenceParticipantsPanel } from './OccurrenceParticipantsPanel';
+import { formatDeviceDate, formatDeviceTime } from '../../../utils/erp/formatters';
 
 export function EventOccurrencesTab({ eventId }: { eventId: number }) {
   const { t } = useTranslation();
@@ -89,7 +90,15 @@ export function EventOccurrencesTab({ eventId }: { eventId: number }) {
     <div>
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
       {cancelling ? <CancelOccurrenceConfirmModal occurrence={cancelling} loading={cancelLoading} onCancel={() => setCancelling(null)} onConfirm={() => void confirmCancelOccurrence()} /> : null}
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-4"><TextField label={t('events.dateFrom')} type="date" value={filters.date_from} onChange={(e) => updateFilters({ date_from: e.target.value })} /><TextField label={t('events.dateTo')} type="date" value={filters.date_to} onChange={(e) => updateFilters({ date_to: e.target.value })} /><SelectField label={t('common.status')} value={filters.status} onChange={(e) => updateFilters({ status: e.target.value })}><option value="">{t('common.all')}</option>{occurrenceStatuses.map((s) => <option key={s}>{s}</option>)}</SelectField><button onClick={() => void reload()} className="mt-7 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white"><RefreshCw className="mr-2 inline h-4 w-4" />{t('events.filter')}</button></div>
+      <FilterBar
+        onReset={() => updateFilters({ date_from: '', date_to: '', status: '' })}
+        hasActiveFilters={Boolean(filters.date_from || filters.date_to || filters.status)}
+        actions={<Button size="sm" variant="dark" onClick={() => void reload()}><RefreshCw className="h-4 w-4" />{t('events.filter')}</Button>}
+      >
+        <FilterField label={t('events.dateFrom')} width="md"><FilterInput type="date" value={filters.date_from} onChange={(e) => updateFilters({ date_from: e.target.value })} /></FilterField>
+        <FilterField label={t('events.dateTo')} width="md"><FilterInput type="date" value={filters.date_to} onChange={(e) => updateFilters({ date_to: e.target.value })} /></FilterField>
+        <FilterField label={t('common.status')} width="md"><FilterSelect value={filters.status} onChange={(e) => updateFilters({ status: e.target.value })}><option value="">{t('common.all')}</option>{occurrenceStatuses.map((s) => <option key={s}>{s}</option>)}</FilterSelect></FilterField>
+      </FilterBar>
       {error ? <p className="mt-4 text-red-600">{error}</p> : null}
       <div className="mt-6 overflow-x-auto">
         <table className="min-w-full text-left text-sm">
@@ -98,7 +107,7 @@ export function EventOccurrencesTab({ eventId }: { eventId: number }) {
             {occurrences.length ? occurrences.map((o) => (
               <Fragment key={o.id}>
                 <tr className="border-b border-slate-100">
-                  <td className="py-4">{o.occurrence_date}</td><td>{o.start_datetime}</td><td>{o.end_datetime}</td><td><StatusBadge status={o.status} /></td><td>{o.participants_count}</td><td>{o.available_places ?? t('events.unlimited')}</td>
+                  <td className="py-4">{formatDeviceDate(o.occurrence_date)}</td><td>{formatDeviceTime(o.start_datetime)}</td><td>{formatDeviceTime(o.end_datetime)}</td><td><StatusBadge status={o.status} /></td><td>{o.participants_count}</td><td>{o.available_places ?? t('events.unlimited')}</td>
                   <td>
                     <div className="flex justify-end gap-2">
                       {permissions.canViewParticipants ? <button type="button" onClick={() => toggleParticipants(o)} aria-expanded={expandedOccurrenceId === o.id} title={t('events.viewParticipants')} className={`rounded-lg border px-3 py-2 ${expandedOccurrenceId === o.id ? 'border-indigo-300 bg-indigo-50 text-indigo-700' : ''}`}><Users className="h-4 w-4" /></button> : null}

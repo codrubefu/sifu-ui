@@ -1,8 +1,8 @@
-import { Activity, BarChart3, CalendarDays, Download, FileText, FileSpreadsheet, RefreshCw, Save, Trash2 } from 'lucide-react';
+import { Activity, BarChart3, CalendarDays, Download, FileText, FileSpreadsheet, RefreshCw, Save, Trash2, Users } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Alert, Button, Input, SectionCard, Select } from '../../primitives';
+import { Alert, Button, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, Select } from '../../primitives';
 import { useAuth } from '../../../context/useAuth';
 import { erpApiService, type ApiLocation, type ApiUser } from '../../../services/ErpApiService';
 import { eventService, type EventCategory } from '../../../services/eventService';
@@ -63,7 +63,7 @@ type SegmentForm = {
   service_type: string;
 };
 
-type ReportSubmenu = 'summary' | 'payments' | 'serviceExpirations' | 'eventParticipation';
+type ReportSubmenu = 'summary' | 'payments' | 'serviceExpirations' | 'eventParticipation' | 'segments';
 
 const emptyFinancialFilters: FinancialFilterForm = {
   from: '',
@@ -300,6 +300,12 @@ export function ReportsView(props: ReportsViewProps) {
 
   const loadEventParticipation = useCallback(async () => {
     if (!canViewReports) return;
+    const hasEventFilter = Boolean(eventFilters.from || eventFilters.to || eventFilters.category_id || eventFilters.location.trim() || eventFilters.time_from || eventFilters.time_to);
+    if (!hasEventFilter) {
+      setEventParticipation(null);
+      setEventError('');
+      return;
+    }
     setEventLoading(true);
     setEventError('');
     try {
@@ -347,6 +353,28 @@ export function ReportsView(props: ReportsViewProps) {
       setEventCategories(Array.isArray(nextCategories) ? nextCategories : nextCategories.data ?? []);
     });
   }, []);
+
+  const financialMoreKeys = ['payment_type_id', 'service_type', 'admin_id', 'segment_id'] as const;
+  const financialMoreActiveCount = financialMoreKeys.filter((key) => Boolean(filters[key])).length + (filters.group_by !== emptyFinancialFilters.group_by ? 1 : 0);
+  const financialFiltersActive = financialMoreActiveCount > 0 || Boolean(filters.from || filters.to || filters.status || filters.location_id);
+  const eventMoreActiveCount = [eventFilters.time_from, eventFilters.time_to].filter(Boolean).length + (eventFilters.underutilized_below !== emptyEventParticipationFilters.underutilized_below ? 1 : 0);
+  const eventFiltersActive = eventMoreActiveCount > 0 || Boolean(eventFilters.from || eventFilters.to || eventFilters.category_id || eventFilters.location);
+
+  const activeExportFilters = useMemo(() => {
+    const paymentTypeLabels: Record<string, string> = { '1': 'Cash', '2': 'Card', '3': 'Bank transfer' };
+    const items: Array<{ label: string; value: string }> = [];
+    if (filters.from || filters.to) items.push({ label: t('reports.exportHelp.period'), value: `${filters.from || '…'} → ${filters.to || '…'}` });
+    if (filters.status) items.push({ label: t('reports.filters.status'), value: filters.status });
+    if (filters.payment_type_id) items.push({ label: t('reports.filters.paymentType'), value: paymentTypeLabels[filters.payment_type_id] ?? filters.payment_type_id });
+    if (filters.service_type) items.push({ label: t('reports.filters.serviceType'), value: t(`services.types.${filters.service_type}`) });
+    if (filters.location_id) items.push({ label: t('reports.filters.location'), value: locations.find((location) => String(location.id) === filters.location_id)?.name ?? `#${filters.location_id}` });
+    if (filters.admin_id) {
+      const admin = admins.find((item) => String(item.id) === filters.admin_id);
+      items.push({ label: t('reports.filters.admin'), value: admin ? userLabel(admin) : `#${filters.admin_id}` });
+    }
+    if (filters.segment_id) items.push({ label: t('reports.filters.segment'), value: segments.find((segment) => String(segment.id) === filters.segment_id)?.name ?? `#${filters.segment_id}` });
+    return items;
+  }, [admins, filters, locations, segments, t]);
 
   const createExport = async (format: ReportExportFormat) => {
     setExportLoading(true);
@@ -483,59 +511,80 @@ export function ReportsView(props: ReportsViewProps) {
           onChange={(event) => setActiveSubmenu(event.target.value as ReportSubmenu)}
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-base font-medium text-slate-800 shadow-sm outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
         >
-          <option value="summary">{t('reports.summaryTab')}</option>
           <option value="payments">{t('reports.paymentsTab')}</option>
+          <option value="serviceExpirations">{t('reports.serviceExpirationsTab')}</option>
+          <option value="eventParticipation">{t('reports.eventParticipationTab')}</option>
+          {canViewSegments ? <option value="segments">{t('reports.segments')}</option> : null}
+          <option value="summary">{t('reports.summaryTab')}</option>
         </select>
       </label>
       <div className="hidden flex-wrap gap-2 sm:flex">
-        <Button onClick={() => setActiveSubmenu('summary')} variant={activeSubmenu === 'summary' ? 'primary' : undefined}><BarChart3 className="h-4 w-4" />{t('reports.summaryTab')}</Button>
         <Button onClick={() => setActiveSubmenu('payments')} variant={activeSubmenu === 'payments' ? 'primary' : undefined}><FileText className="h-4 w-4" />{t('reports.paymentsTab')}</Button>
         <Button onClick={() => setActiveSubmenu('serviceExpirations')} variant={activeSubmenu === 'serviceExpirations' ? 'primary' : undefined}><Activity className="h-4 w-4" />{t('reports.serviceExpirationsTab')}</Button>
         <Button onClick={() => setActiveSubmenu('eventParticipation')} variant={activeSubmenu === 'eventParticipation' ? 'primary' : undefined}><CalendarDays className="h-4 w-4" />{t('reports.eventParticipationTab')}</Button>
+        {canViewSegments ? <Button onClick={() => setActiveSubmenu('segments')} variant={activeSubmenu === 'segments' ? 'primary' : undefined}><Users className="h-4 w-4" />{t('reports.segments')}</Button> : null}
+        <Button onClick={() => setActiveSubmenu('summary')} variant={activeSubmenu === 'summary' ? 'primary' : undefined}><BarChart3 className="h-4 w-4" />{t('reports.summaryTab')}</Button>
       </div>
 
       {activeSubmenu === 'summary' ? (
         <SectionCard title={t('reports.financialTitle')} action={<Button onClick={() => void loadReport()} disabled={reportLoading}><RefreshCw className="h-4 w-4" />{t('common.refresh')}</Button>}>
           {reportError ? <Alert tone="error" className="mb-4">{reportError}</Alert> : null}
-          <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 lg:grid-cols-4">
-            <Input label={t('reports.filters.from')} type="date" value={filters.from} onChange={(event) => setFilters((prev) => ({ ...prev, from: event.target.value }))} />
-            <Input label={t('reports.filters.to')} type="date" value={filters.to} onChange={(event) => setFilters((prev) => ({ ...prev, to: event.target.value }))} />
-            <Select label={t('reports.filters.groupBy')} value={filters.group_by} onChange={(event) => setFilters((prev) => ({ ...prev, group_by: event.target.value as FinancialFilterForm['group_by'] }))}>
-              <option value="month">{t('reports.groupBy.month')}</option>
-              <option value="day">{t('reports.groupBy.day')}</option>
-            </Select>
-            <Select label={t('reports.filters.status')} value={filters.status} onChange={(event) => setFilters((prev) => ({ ...prev, status: event.target.value }))}>
-              <option value="">{t('common.all')}</option>
-              {paymentStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
-            </Select>
-            <Select label={t('reports.filters.paymentType')} value={filters.payment_type_id} onChange={(event) => setFilters((prev) => ({ ...prev, payment_type_id: event.target.value }))}>
-              <option value="">{t('common.all')}</option>
-              <option value="1">Cash</option>
-              <option value="2">Card</option>
-              <option value="3">Bank transfer</option>
-            </Select>
-            <Select label={t('reports.filters.serviceType')} value={filters.service_type} onChange={(event) => setFilters((prev) => ({ ...prev, service_type: event.target.value }))}>
-              <option value="">{t('common.all')}</option>
-              <option value="membership">{t('services.types.membership')}</option>
-              <option value="access_pass">{t('services.types.access_pass')}</option>
-            </Select>
-            <Select label={t('reports.filters.location')} value={filters.location_id} onChange={(event) => setFilters((prev) => ({ ...prev, location_id: event.target.value }))}>
-              <option value="">{t('common.all')}</option>
-              {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
-            </Select>
-            <Select label={t('reports.filters.admin')} value={filters.admin_id} onChange={(event) => setFilters((prev) => ({ ...prev, admin_id: event.target.value }))}>
-              <option value="">{t('common.all')}</option>
-              {admins.map((admin) => <option key={admin.id} value={admin.id}>{userLabel(admin)}</option>)}
-            </Select>
-            <Select label={t('reports.filters.segment')} value={filters.segment_id} onChange={(event) => setFilters((prev) => ({ ...prev, segment_id: event.target.value }))}>
-              <option value="">{t('common.all')}</option>
-              {segments.map((segment) => <option key={segment.id} value={segment.id}>{segment.name}</option>)}
-            </Select>
-            <div className="flex items-end gap-2 lg:col-span-3">
-              <Button onClick={() => void loadReport()} disabled={reportLoading} variant="primary"><BarChart3 className="h-4 w-4" />{reportLoading ? t('common.loading') : t('reports.applyFilters')}</Button>
-              <Button onClick={() => setFilters(emptyFinancialFilters)}>{t('users.resetFilters')}</Button>
-            </div>
-          </div>
+          <FilterBar
+            onReset={() => setFilters(emptyFinancialFilters)}
+            hasActiveFilters={financialFiltersActive}
+            moreActiveCount={financialMoreActiveCount}
+            actions={<Button size="sm" onClick={() => void loadReport()} disabled={reportLoading} variant="primary"><BarChart3 className="h-4 w-4" />{reportLoading ? t('common.loading') : t('reports.applyFilters')}</Button>}
+            more={<>
+              <FilterField label={t('reports.filters.groupBy')} width="sm">
+                <FilterSelect value={filters.group_by} onChange={(event) => setFilters((prev) => ({ ...prev, group_by: event.target.value as FinancialFilterForm['group_by'] }))}>
+                  <option value="month">{t('reports.groupBy.month')}</option>
+                  <option value="day">{t('reports.groupBy.day')}</option>
+                </FilterSelect>
+              </FilterField>
+              <FilterField label={t('reports.filters.paymentType')} width="sm">
+                <FilterSelect value={filters.payment_type_id} onChange={(event) => setFilters((prev) => ({ ...prev, payment_type_id: event.target.value }))}>
+                  <option value="">{t('common.all')}</option>
+                  <option value="1">Cash</option>
+                  <option value="2">Card</option>
+                  <option value="3">Bank transfer</option>
+                </FilterSelect>
+              </FilterField>
+              <FilterField label={t('reports.filters.serviceType')} width="md">
+                <FilterSelect value={filters.service_type} onChange={(event) => setFilters((prev) => ({ ...prev, service_type: event.target.value }))}>
+                  <option value="">{t('common.all')}</option>
+                  <option value="membership">{t('services.types.membership')}</option>
+                  <option value="access_pass">{t('services.types.access_pass')}</option>
+                </FilterSelect>
+              </FilterField>
+              <FilterField label={t('reports.filters.admin')} width="lg">
+                <FilterSelect value={filters.admin_id} onChange={(event) => setFilters((prev) => ({ ...prev, admin_id: event.target.value }))}>
+                  <option value="">{t('common.all')}</option>
+                  {admins.map((admin) => <option key={admin.id} value={admin.id}>{userLabel(admin)}</option>)}
+                </FilterSelect>
+              </FilterField>
+              <FilterField label={t('reports.filters.segment')} width="lg">
+                <FilterSelect value={filters.segment_id} onChange={(event) => setFilters((prev) => ({ ...prev, segment_id: event.target.value }))}>
+                  <option value="">{t('common.all')}</option>
+                  {segments.map((segment) => <option key={segment.id} value={segment.id}>{segment.name}</option>)}
+                </FilterSelect>
+              </FilterField>
+            </>}
+          >
+            <FilterField label={t('reports.filters.from')} width="md"><FilterInput type="date" value={filters.from} onChange={(event) => setFilters((prev) => ({ ...prev, from: event.target.value }))} /></FilterField>
+            <FilterField label={t('reports.filters.to')} width="md"><FilterInput type="date" value={filters.to} onChange={(event) => setFilters((prev) => ({ ...prev, to: event.target.value }))} /></FilterField>
+            <FilterField label={t('reports.filters.status')} width="sm">
+              <FilterSelect value={filters.status} onChange={(event) => setFilters((prev) => ({ ...prev, status: event.target.value }))}>
+                <option value="">{t('common.all')}</option>
+                {paymentStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
+              </FilterSelect>
+            </FilterField>
+            <FilterField label={t('reports.filters.location')} width="lg">
+              <FilterSelect value={filters.location_id} onChange={(event) => setFilters((prev) => ({ ...prev, location_id: event.target.value }))}>
+                <option value="">{t('common.all')}</option>
+                {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+              </FilterSelect>
+            </FilterField>
+          </FilterBar>
 
           {report ? (
             <>
@@ -570,14 +619,15 @@ export function ReportsView(props: ReportsViewProps) {
       {activeSubmenu === 'payments' ? (
         <SectionCard title={t('reports.paymentsDocumentsTitle')} action={<div className="flex flex-wrap gap-2"><Button onClick={() => void loadDocuments()} disabled={documentsLoading}><RefreshCw className="h-4 w-4" />{t('common.refresh')}</Button>{canExportReports ? <Button onClick={() => void downloadAllDocuments()} disabled={documentDownloadKey === 'all'} variant="primary"><Download className="h-4 w-4" />{t('reports.downloadAllDocuments')}</Button> : null}</div>}>
           {documentsError ? <Alert tone="error" className="mb-4">{documentsError}</Alert> : null}
-          <div className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 md:grid-cols-[180px_180px_auto]">
-            <Input label={t('reports.filters.from')} type="date" value={filters.from} onChange={(event) => setFilters((prev) => ({ ...prev, from: event.target.value }))} />
-            <Input label={t('reports.filters.to')} type="date" value={filters.to} onChange={(event) => setFilters((prev) => ({ ...prev, to: event.target.value }))} />
-            <div className="flex items-end gap-2">
-              <Button onClick={() => void loadDocuments()} disabled={documentsLoading} variant="primary"><FileText className="h-4 w-4" />{documentsLoading ? t('common.loading') : t('reports.applyFilters')}</Button>
-              <Button onClick={() => setFilters(emptyFinancialFilters)}>{t('users.resetFilters')}</Button>
-            </div>
-          </div>
+          <FilterBar
+            className="mb-4"
+            onReset={() => setFilters(emptyFinancialFilters)}
+            hasActiveFilters={financialFiltersActive}
+            actions={<Button size="sm" onClick={() => void loadDocuments()} disabled={documentsLoading} variant="primary"><FileText className="h-4 w-4" />{documentsLoading ? t('common.loading') : t('reports.applyFilters')}</Button>}
+          >
+            <FilterField label={t('reports.filters.from')} width="md"><FilterInput type="date" value={filters.from} onChange={(event) => setFilters((prev) => ({ ...prev, from: event.target.value }))} /></FilterField>
+            <FilterField label={t('reports.filters.to')} width="md"><FilterInput type="date" value={filters.to} onChange={(event) => setFilters((prev) => ({ ...prev, to: event.target.value }))} /></FilterField>
+          </FilterBar>
           <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="min-w-[980px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
@@ -599,15 +649,22 @@ export function ReportsView(props: ReportsViewProps) {
       {activeSubmenu === 'serviceExpirations' ? (
         <SectionCard title={t('reports.serviceExpirationsTitle')} action={<div className="flex flex-wrap gap-2"><Button onClick={() => void loadServiceExpirations()} disabled={serviceLoading}><RefreshCw className="h-4 w-4" />{t('common.refresh')}</Button>{canExportReports ? <Button onClick={() => void downloadServiceExpirations()} disabled={serviceLoading} variant="primary"><Download className="h-4 w-4" />CSV</Button> : null}</div>}>
           {serviceError ? <Alert tone="error" className="mb-4">{serviceError}</Alert> : null}
-          <div className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 lg:grid-cols-4">
-            <Select label={t('reports.filters.location')} value={serviceFilters.location_id} onChange={(event) => setServiceFilters((prev) => ({ ...prev, location_id: event.target.value }))}><option value="">{t('common.all')}</option>{locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</Select>
-            <Select label={t('reports.filters.serviceType')} value={serviceFilters.service_type} onChange={(event) => setServiceFilters((prev) => ({ ...prev, service_type: event.target.value }))}><option value="">{t('common.all')}</option><option value="membership">{t('services.types.membership')}</option><option value="access_pass">{t('services.types.access_pass')}</option></Select>
-            <Select label={t('reports.filters.assignmentStatus')} value={serviceFilters.status} onChange={(event) => setServiceFilters((prev) => ({ ...prev, status: event.target.value }))}><option value="">{t('common.all')}</option>{serviceStatuses.map((status) => <option key={status} value={status}>{t(`services.assignmentStatuses.${status}`)}</option>)}</Select>
-            <Select label={t('reports.filters.expirationCategory')} value={serviceFilters.category} onChange={(event) => setServiceFilters((prev) => ({ ...prev, category: event.target.value }))}><option value="">{t('common.all')}</option>{serviceExpirationCategories.map((category) => <option key={category} value={category}>{t(`reports.serviceExpirationCategories.${category}`)}</option>)}</Select>
-            <Input label={t('reports.filters.daysFrom')} type="number" value={serviceFilters.expires_in_days_from} onChange={(event) => setServiceFilters((prev) => ({ ...prev, expires_in_days_from: event.target.value }))} />
-            <Input label={t('reports.filters.daysTo')} type="number" value={serviceFilters.expires_in_days_to} onChange={(event) => setServiceFilters((prev) => ({ ...prev, expires_in_days_to: event.target.value }))} />
-            <div className="flex items-end gap-2 lg:col-span-2"><Button onClick={() => void loadServiceExpirations()} disabled={serviceLoading} variant="primary"><Activity className="h-4 w-4" />{serviceLoading ? t('common.loading') : t('reports.applyFilters')}</Button><Button onClick={() => setServiceFilters(emptyServiceExpirationFilters)}>{t('users.resetFilters')}</Button></div>
-          </div>
+          <FilterBar
+            className="mb-4"
+            onReset={() => setServiceFilters(emptyServiceExpirationFilters)}
+            hasActiveFilters={Object.values(serviceFilters).some(Boolean)}
+            moreActiveCount={[serviceFilters.expires_in_days_from, serviceFilters.expires_in_days_to].filter(Boolean).length}
+            actions={<Button size="sm" onClick={() => void loadServiceExpirations()} disabled={serviceLoading} variant="primary"><Activity className="h-4 w-4" />{serviceLoading ? t('common.loading') : t('reports.applyFilters')}</Button>}
+            more={<>
+              <FilterField label={t('reports.filters.daysFrom')} width="sm"><FilterInput type="number" value={serviceFilters.expires_in_days_from} onChange={(event) => setServiceFilters((prev) => ({ ...prev, expires_in_days_from: event.target.value }))} /></FilterField>
+              <FilterField label={t('reports.filters.daysTo')} width="sm"><FilterInput type="number" value={serviceFilters.expires_in_days_to} onChange={(event) => setServiceFilters((prev) => ({ ...prev, expires_in_days_to: event.target.value }))} /></FilterField>
+            </>}
+          >
+            <FilterField label={t('reports.filters.location')} width="lg"><FilterSelect value={serviceFilters.location_id} onChange={(event) => setServiceFilters((prev) => ({ ...prev, location_id: event.target.value }))}><option value="">{t('common.all')}</option>{locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}</FilterSelect></FilterField>
+            <FilterField label={t('reports.filters.serviceType')} width="md"><FilterSelect value={serviceFilters.service_type} onChange={(event) => setServiceFilters((prev) => ({ ...prev, service_type: event.target.value }))}><option value="">{t('common.all')}</option><option value="membership">{t('services.types.membership')}</option><option value="access_pass">{t('services.types.access_pass')}</option></FilterSelect></FilterField>
+            <FilterField label={t('reports.filters.assignmentStatus')} width="md"><FilterSelect value={serviceFilters.status} onChange={(event) => setServiceFilters((prev) => ({ ...prev, status: event.target.value }))}><option value="">{t('common.all')}</option>{serviceStatuses.map((status) => <option key={status} value={status}>{t(`services.assignmentStatuses.${status}`)}</option>)}</FilterSelect></FilterField>
+            <FilterField label={t('reports.filters.expirationCategory')} width="md"><FilterSelect value={serviceFilters.category} onChange={(event) => setServiceFilters((prev) => ({ ...prev, category: event.target.value }))}><option value="">{t('common.all')}</option>{serviceExpirationCategories.map((category) => <option key={category} value={category}>{t(`reports.serviceExpirationCategories.${category}`)}</option>)}</FilterSelect></FilterField>
+          </FilterBar>
           {serviceExpirations ? <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">{serviceExpirationCategories.map((category) => <Kpi key={category} label={t(`reports.serviceExpirationCategories.${category}`)} value={String(serviceExpirations[category]?.length ?? 0)} />)}</div> : null}
           <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             <div className="overflow-x-auto">
@@ -623,36 +680,38 @@ export function ReportsView(props: ReportsViewProps) {
       {activeSubmenu === 'eventParticipation' ? (
         <SectionCard title={t('reports.eventParticipationTitle')} action={<Button onClick={() => void loadEventParticipation()} disabled={eventLoading}><RefreshCw className="h-4 w-4" />{t('common.refresh')}</Button>}>
           {eventError ? <Alert tone="error" className="mb-4">{eventError}</Alert> : null}
-          <div className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 lg:grid-cols-4">
-            <Input label={t('reports.filters.from')} type="date" value={eventFilters.from} onChange={(event) => setEventFilters((prev) => ({ ...prev, from: event.target.value }))} />
-            <Input label={t('reports.filters.to')} type="date" value={eventFilters.to} onChange={(event) => setEventFilters((prev) => ({ ...prev, to: event.target.value }))} />
-            <Select label={t('events.eventCategories')} value={eventFilters.category_id} onChange={(event) => setEventFilters((prev) => ({ ...prev, category_id: event.target.value }))}><option value="">{t('common.all')}</option>{eventCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</Select>
-            <Input label={t('reports.filters.eventLocation')} value={eventFilters.location} onChange={(event) => setEventFilters((prev) => ({ ...prev, location: event.target.value }))} />
-            <Input label={t('reports.filters.timeFrom')} type="time" value={eventFilters.time_from} onChange={(event) => setEventFilters((prev) => ({ ...prev, time_from: event.target.value }))} />
-            <Input label={t('reports.filters.timeTo')} type="time" value={eventFilters.time_to} onChange={(event) => setEventFilters((prev) => ({ ...prev, time_to: event.target.value }))} />
-            <Input label={t('reports.filters.underutilizedBelow')} type="number" min="0" max="100" value={eventFilters.underutilized_below} onChange={(event) => setEventFilters((prev) => ({ ...prev, underutilized_below: event.target.value }))} />
-            <div className="flex items-end gap-2"><Button onClick={() => void loadEventParticipation()} disabled={eventLoading} variant="primary"><CalendarDays className="h-4 w-4" />{eventLoading ? t('common.loading') : t('reports.applyFilters')}</Button><Button onClick={() => setEventFilters(emptyEventParticipationFilters)}>{t('users.resetFilters')}</Button></div>
-          </div>
+          <FilterBar
+            className="mb-4"
+            onReset={() => { setEventFilters(emptyEventParticipationFilters); setEventParticipation(null); }}
+            hasActiveFilters={eventFiltersActive}
+            moreActiveCount={eventMoreActiveCount}
+            actions={<Button size="sm" onClick={() => void loadEventParticipation()} disabled={eventLoading} variant="primary"><CalendarDays className="h-4 w-4" />{eventLoading ? t('common.loading') : t('reports.applyFilters')}</Button>}
+            more={<>
+              <FilterField label={t('reports.filters.timeFrom')} width="sm"><FilterInput type="time" value={eventFilters.time_from} onChange={(event) => setEventFilters((prev) => ({ ...prev, time_from: event.target.value }))} /></FilterField>
+              <FilterField label={t('reports.filters.timeTo')} width="sm"><FilterInput type="time" value={eventFilters.time_to} onChange={(event) => setEventFilters((prev) => ({ ...prev, time_to: event.target.value }))} /></FilterField>
+              <FilterField label={t('reports.filters.underutilizedBelow')} width="lg"><FilterInput type="number" min="0" max="100" value={eventFilters.underutilized_below} onChange={(event) => setEventFilters((prev) => ({ ...prev, underutilized_below: event.target.value }))} /></FilterField>
+            </>}
+          >
+            <FilterField label={t('reports.filters.from')} width="md"><FilterInput type="date" value={eventFilters.from} onChange={(event) => setEventFilters((prev) => ({ ...prev, from: event.target.value }))} /></FilterField>
+            <FilterField label={t('reports.filters.to')} width="md"><FilterInput type="date" value={eventFilters.to} onChange={(event) => setEventFilters((prev) => ({ ...prev, to: event.target.value }))} /></FilterField>
+            <FilterField label={t('events.eventCategories')} width="md"><FilterSelect value={eventFilters.category_id} onChange={(event) => setEventFilters((prev) => ({ ...prev, category_id: event.target.value }))}><option value="">{t('common.all')}</option>{eventCategories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</FilterSelect></FilterField>
+            <FilterField label={t('reports.filters.eventLocation')} width="lg"><FilterInput value={eventFilters.location} onChange={(event) => setEventFilters((prev) => ({ ...prev, location: event.target.value }))} /></FilterField>
+          </FilterBar>
           {eventParticipation ? <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5"><Kpi label={t('reports.eventParticipationKpis.sessions')} value={String(eventTotals.sessions)} /><Kpi label={t('reports.eventParticipationKpis.capacity')} value={String(eventTotals.capacity)} /><Kpi label={t('reports.eventParticipationKpis.registrations')} value={String(eventTotals.registrations)} /><Kpi label={t('reports.eventParticipationKpis.attendances')} value={String(eventTotals.attendances)} /><Kpi label={t('reports.eventParticipationKpis.averageOccupancy')} value={eventTotals.occupancy === null ? '-' : `${eventTotals.occupancy.toFixed(2)}%`} /></div> : null}
-          <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+          {!eventParticipation && !eventLoading ? <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">{t('reports.eventParticipationFilterRequired')}</p> : null}
+          {eventParticipation || eventLoading ? <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="min-w-[1220px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
                 <thead className="bg-slate-50 text-xs normal-case text-slate-500"><tr><th className="border-b border-slate-200 px-5 py-3">{t('events.event')}</th><th className="border-b border-slate-200 px-4 py-3">{t('events.date')}</th><th className="border-b border-slate-200 px-4 py-3">{t('reports.timeInterval')}</th><th className="border-b border-slate-200 px-4 py-3">{t('events.eventCategories')}</th><th className="border-b border-slate-200 px-4 py-3">{t('reports.filters.eventLocation')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.eventParticipationKpis.sessions')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.eventParticipationKpis.capacity')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.eventParticipationKpis.registrations')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.eventParticipationKpis.attendances')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.occupancy')}</th><th className="border-b border-slate-200 px-5 py-3">{t('reports.utilization')}</th></tr></thead>
                 <tbody>{eventParticipation?.groups.length ? eventParticipation.groups.map((group) => <tr key={`${group.event.id}-${group.category.id ?? 'none'}-${group.location ?? ''}-${group.day}-${group.time_interval.from}`} className="border-b border-slate-100 transition-colors hover:bg-indigo-50/30"><td className="px-5 py-3 font-medium text-slate-900">{group.event.title}</td><td className="px-4 py-3 text-slate-600">{group.day}</td><td className="px-4 py-3 text-slate-600">{group.time_interval.from} - {group.time_interval.to}</td><td className="px-4 py-3 text-slate-600">{group.category.name || t('reports.noCategory')}</td><td className="px-4 py-3 text-slate-600">{group.location || '-'}</td><td className="px-4 py-3 text-right text-slate-600">{group.sessions}</td><td className="px-4 py-3 text-right text-slate-600">{group.capacity ?? '-'}</td><td className="px-4 py-3 text-right text-slate-600">{group.registrations}</td><td className="px-4 py-3 text-right text-slate-600">{group.attendances}</td><td className="px-4 py-3 text-right font-medium text-slate-900">{group.occupancy_percentage === null ? '-' : `${group.occupancy_percentage}%`}</td><td className="px-5 py-3 text-slate-600">{t(`reports.utilizationStatuses.${group.utilization}`)}</td></tr>) : <tr><td colSpan={11} className="px-4 py-10 text-center text-sm text-slate-500">{eventLoading ? t('common.loading') : t('reports.noEventParticipation')}</td></tr>}</tbody>
               </table>
             </div>
-          </div>
+          </div> : null}
         </SectionCard>
       ) : null}
 
-      {activeSubmenu === 'summary' && canExportReports ? (
-        <SectionCard title={t('reports.exports')} action={<div className="flex flex-wrap gap-2"><Button onClick={() => void createExport('csv')} disabled={exportLoading}><FileSpreadsheet className="h-4 w-4" />CSV</Button><Button onClick={() => void createExport('xlsx')} disabled={exportLoading}>XLSX</Button></div>}>
-          {exportError ? <Alert tone="error" className="mb-4">{exportError}</Alert> : null}
-          {exportRecord ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm"><div><p className="font-medium text-slate-900">#{exportRecord.id}</p><p className="text-slate-600">{exportRecord.format.toUpperCase()} - {exportRecord.status}{exportRecord.error ? ` - ${exportRecord.error}` : ''}</p></div><div className="flex flex-wrap gap-2"><Button onClick={() => reportingService.getExport(exportRecord.id).then(setExportRecord).catch((err) => setExportError(err instanceof Error ? err.message : t('reports.exportStatusError')))} disabled={exportLoading}><RefreshCw className="h-4 w-4" />{t('reports.refreshExport')}</Button>{exportRecord.status === 'completed' ? <Button onClick={() => void downloadExport()} disabled={exportLoading} variant="primary"><Download className="h-4 w-4" />{t('reports.downloadExport')}</Button> : null}</div></div> : <p className="text-sm text-slate-500">{t('reports.noExport')}</p>}
-        </SectionCard>
-      ) : null}
 
-      {activeSubmenu === 'summary' && canViewSegments ? (
+      {activeSubmenu === 'segments' && canViewSegments ? (
         <SectionCard title={t('reports.segments')} action={<Button onClick={() => void loadSegments()} disabled={segmentsLoading}><RefreshCw className="h-4 w-4" />{t('common.refresh')}</Button>}>
           {segmentError ? <Alert tone="error" className="mb-4">{segmentError}</Alert> : null}
           {canManageSegments ? (
@@ -697,6 +756,7 @@ export function ReportsView(props: ReportsViewProps) {
                           <Button onClick={() => {
                             const nextFilters = { ...filters, segment_id: String(segment.id) };
                             setFilters(nextFilters);
+                            setActiveSubmenu('summary');
                             setReportLoading(true);
                             setReportError('');
                             reportingService.getFinancialReport(buildFinancialFilters(nextFilters)).then(setReport).catch((err) => {
@@ -723,6 +783,61 @@ export function ReportsView(props: ReportsViewProps) {
               </div>
             </div>
           ) : null}
+        </SectionCard>
+      ) : null}
+
+      {activeSubmenu === 'summary' && canExportReports ? (
+        <SectionCard title={t('reports.exports')}>
+          <div className="space-y-5">
+            <p className="text-sm leading-6 text-slate-600">{t('reports.exportHelp.intro')}</p>
+
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-medium text-slate-900">{t('reports.exportHelp.activeFilters')}</h3>
+                  <p className="mt-1 text-xs text-slate-500">{t('reports.exportHelp.activeFiltersHelp')}</p>
+                </div>
+              </div>
+              {activeExportFilters.length ? (
+                <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                  {activeExportFilters.map((item) => <div key={item.label} className="rounded-md bg-white px-3 py-2"><dt className="text-xs text-slate-500">{item.label}</dt><dd className="font-medium text-slate-800">{item.value}</dd></div>)}
+                </dl>
+              ) : <p className="mt-3 text-sm text-slate-600">{t('reports.exportHelp.noFilters')}</p>}
+            </div>
+
+            <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-6 text-slate-700">
+              <li>{t('reports.exportHelp.step1')}</li>
+              <li>{t('reports.exportHelp.step2')}</li>
+              <li>{t('reports.exportHelp.step3')}</li>
+              <li>{t('reports.exportHelp.step4')}</li>
+            </ol>
+
+            <div className="grid grid-cols-1 gap-3 text-sm md:grid-cols-2">
+              <div className="rounded-lg border border-slate-200 p-3"><p className="font-medium text-slate-900">CSV</p><p className="mt-1 text-slate-600">{t('reports.exportHelp.csv')}</p></div>
+              <div className="rounded-lg border border-slate-200 p-3"><p className="font-medium text-slate-900">XLSX</p><p className="mt-1 text-slate-600">{t('reports.exportHelp.xlsx')}</p></div>
+            </div>
+            <p className="text-xs leading-5 text-slate-500">{t('reports.exportHelp.columns')}</p>
+
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={() => void createExport('csv')} disabled={exportLoading} variant="primary"><FileSpreadsheet className="h-4 w-4" />{t('reports.exportHelp.generate', { format: 'CSV' })}</Button>
+              <Button onClick={() => void createExport('xlsx')} disabled={exportLoading} variant="primary"><FileSpreadsheet className="h-4 w-4" />{t('reports.exportHelp.generate', { format: 'XLSX' })}</Button>
+            </div>
+
+            {exportError ? <Alert tone="error">{exportError}</Alert> : null}
+            {exportRecord ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+                <div>
+                  <p className="font-medium text-slate-900">#{exportRecord.id} · {exportRecord.format.toUpperCase()}</p>
+                  <p className="text-slate-600">{t(`reports.exportStatuses.${exportRecord.status}`, exportRecord.status)}{exportRecord.error ? ` - ${exportRecord.error}` : ''}</p>
+                  {exportRecord.status === 'pending' || exportRecord.status === 'processing' ? <p className="mt-1 text-xs text-slate-500">{t('reports.exportHelp.inProgress')}</p> : null}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button onClick={() => reportingService.getExport(exportRecord.id).then(setExportRecord).catch((err) => setExportError(err instanceof Error ? err.message : t('reports.exportStatusError')))} disabled={exportLoading}><RefreshCw className="h-4 w-4" />{t('reports.refreshExport')}</Button>
+                  {exportRecord.status === 'completed' ? <Button onClick={() => void downloadExport()} disabled={exportLoading} variant="primary"><Download className="h-4 w-4" />{t('reports.downloadExport')}</Button> : null}
+                </div>
+              </div>
+            ) : <p className="text-sm text-slate-500">{t('reports.noExport')}</p>}
+          </div>
         </SectionCard>
       ) : null}
     </div>

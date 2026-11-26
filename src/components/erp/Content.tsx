@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { Announcement, FormType, Payment } from '../../types/erp';
 import { GroupsRightsView } from './access/GroupsRightsView';
 import { AdminsView } from './admins/AdminsView';
@@ -27,6 +28,9 @@ import { ServicesView } from './services/ServicesView';
 import { UsersView } from './users/UsersView';
 
 export default function Content({ current, profileChildId, page, membersData, servicesData, announcementsData, paymentsData, activityData, navigateToForm, announcementForm, setAnnouncementForm, paymentForm, setPaymentForm, goBackToList, saveAnnouncement, saveAnnouncementAndClose, savePayment, savePaymentAndClose, formSuccess }: ContentProps) {
+  const [searchParams] = useSearchParams();
+  // `?search=` seeds the list filter (global header search); keyed so a new query remounts the list.
+  const routeSearch = searchParams.get('search') ?? '';
   const view = useMemo(() => {
     if (page.section === 'memberForm') {
       return <UsersView />;
@@ -81,7 +85,7 @@ export default function Content({ current, profileChildId, page, membersData, se
       case 'check-in':
         return <CheckInView />;
       case 'services':
-        return <ServicesView />;
+        return <ServicesView key={routeSearch} initialSearch={routeSearch} />;
       case 'events':
       case 'events/calendar':
       case 'events/categories':
@@ -106,7 +110,7 @@ export default function Content({ current, profileChildId, page, membersData, se
           </div>
         );
     }
-  }, [current, profileChildId, page, membersData, servicesData, announcementsData, paymentsData, activityData, navigateToForm, announcementForm, paymentForm, setAnnouncementForm, setPaymentForm, goBackToList, saveAnnouncement, saveAnnouncementAndClose, savePayment, savePaymentAndClose, formSuccess]);
+  }, [current, profileChildId, page, routeSearch, membersData, servicesData, announcementsData, paymentsData, activityData, navigateToForm, announcementForm, paymentForm, setAnnouncementForm, setPaymentForm, goBackToList, saveAnnouncement, saveAnnouncementAndClose, savePayment, savePaymentAndClose, formSuccess]);
 
   return <main className="mx-auto w-full max-w-[1540px] space-y-5 p-4 sm:p-5 lg:p-6 xl:p-7">{view}</main>;
 }

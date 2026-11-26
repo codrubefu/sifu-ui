@@ -50,3 +50,13 @@ export function currentDateTimeLocal() {
 export function dateTimeLocalToApi(value: string) {
   return value ? value.replace('T', ' ') : value;
 }
+
+export function formatDeviceTime(value?: string | null) {
+  if (!value) return '-';
+  const date = new Date(value.includes('T') ? value : value.replace(' ', 'T'));
+  if (Number.isNaN(date.getTime())) {
+    const match = value.match(/(\d{2}):(\d{2})/);
+    return match ? `${match[1]}:${match[2]}` : value;
+  }
+  return new Intl.DateTimeFormat(deviceLocale(), { hour: '2-digit', minute: '2-digit', hour12: false }).format(date);
+}

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { erpApiService, type ApiGrade, type ApiPaginated, type ApiUser, type ApiUserGrade } from '../../../services/ErpApiService';
 import { useAuth } from '../../../context/useAuth';
-import { DataTable, EmptyTableRow, Input, SectionCard, Select, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
+import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, Input, SectionCard, Select, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
 import { PageShell } from '../shared/PageShell';
 
 type GradeForm = { name: string; description: string; is_active: boolean };
@@ -124,7 +124,7 @@ export function GradesView() {
       {success ? <SuccessMessage fixed>{success}</SuccessMessage> : null}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <SectionCard title={t('grades.definitions')} action={canManage ? <button onClick={startCreateGrade} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white"><Plus className="mr-2 inline h-4 w-4" />{t('grades.add')}</button> : null}>
-          <div className="mb-4 flex gap-2"><Input label={t('common.search')} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('grades.searchPlaceholder')} /><button onClick={() => void loadGrades()} className="mt-7 rounded-lg border border-slate-200 px-3"><RefreshCw className="h-4 w-4" /></button></div>
+          <FilterBar className="mb-4" actions={<Button size="sm" onClick={() => void loadGrades()} className="w-9 px-0" aria-label={t('common.refresh')} title={t('common.refresh')}><RefreshCw className="h-4 w-4" /></Button>}><FilterField label={t('common.search')} width="search"><FilterInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('grades.searchPlaceholder')} /></FilterField></FilterBar>
           <div className="space-y-2">
             {grades.map((grade) => <div key={grade.id} className={`flex items-center justify-between rounded-lg border p-3 ${selectedGrade?.id === grade.id ? 'border-indigo-300 bg-indigo-50' : 'border-slate-200'}`}><button onClick={() => { setSelectedGrade(grade); setGradeUsersPage(1); }} className="min-w-0 flex-1 text-left"><span className="font-medium text-slate-900">{grade.name}</span><span className="ml-2 text-xs text-slate-500">{grade.users_count ?? 0} {t('grades.users').toLowerCase()}</span><p className="truncate text-sm text-slate-500">{grade.description || '-'}</p></button>{canManage ? <div className="flex gap-1"><button onClick={() => startEditGrade(grade)} className="rounded border p-2"><Edit3 className="h-4 w-4" /></button><button onClick={() => void deleteGrade(grade)} className="rounded border border-red-100 p-2 text-red-600"><Trash2 className="h-4 w-4" /></button></div> : null}</div>)}
             {!loading && grades.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">{t('grades.empty')}</p> : null}

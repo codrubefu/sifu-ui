@@ -265,16 +265,9 @@ code {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
 
-.dashboard-overview { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 21px; }
 .training-row { display: flex; align-items: center; gap: 16px; width: 100%; padding: 17px 0; text-align: left; color: #183441; font-size: 12px; }
 .training-row + .training-row { border-top: 1px solid #edf2ee; }
 .training-row:hover { background: #f5f8f5; }
 .training-time { flex-shrink: 0; }
 .training-row small { display: block; margin-top: 5px; font-size: 10px; color: #607d8b; }
 .training-detail { border-left: 3px solid; padding: 2px 16px; }
-.club-message { padding: 34px 22px; border-radius: 9px; background: #e9f1e8; color: #183441; }
-.club-message > svg { color: #237c68; }
-.club-message h3 { margin: 22px 0 12px; font-size: 16px; line-height: 1.55; font-weight: 500; }
-.club-message p { font-size: 12px; line-height: 1.7; color: #607d8b; }
-.club-message a { display: flex; justify-content: space-between; margin-top: 18px; padding-top: 16px; border-top: 1px solid #d2dfd2; font-size: 12px; }
-@media (max-width: 767px) { .dashboard-overview { grid-template-columns: 1fr; } }

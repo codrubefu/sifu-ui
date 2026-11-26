@@ -1,7 +1,7 @@
 import { Edit3, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input, SectionCard, SuccessMessage } from '../../primitives';
+import { Button, FilterField, FilterInput, Input, SectionCard, SuccessMessage } from '../../primitives';
 import { erpApiService, type ApiGroup, type ApiRight, type ApiUser } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
 
@@ -404,17 +404,18 @@ export function GroupsRightsView() {
       <SectionCard
         title={t(config.titleKey)}
         action={
-          <div className="flex items-center gap-2">
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') void loadItems(search);
-              }}
-              placeholder={t(config.searchPlaceholderKey)}
-              className="w-56 rounded-lg border border-slate-200 px-4 py-2 text-sm outline-none focus:border-indigo-400"
-            />
-            <button onClick={() => loadItems(search)} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white">{t('common.search')}</button>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <FilterField label={t(config.searchPlaceholderKey)} hideLabel width="lg" className="flex-1">
+              <FilterInput
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') void loadItems(search);
+                }}
+                placeholder={t(config.searchPlaceholderKey)}
+              />
+            </FilterField>
+            <Button size="sm" variant="dark" onClick={() => loadItems(search)}>{t('common.search')}</Button>
           </div>
         }
       >

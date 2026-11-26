@@ -10,6 +10,9 @@ export function usePermissions() {
     canManageEvents: hasAnyRight(['events.manage']),
     canViewParticipants: hasAnyRight(['event_participants.view', 'event_participants.manage']),
     canManageParticipants: hasAnyRight(['event_participants.manage']),
+    // Same right as the check-in override: lets the operator force-enroll members that
+    // don't meet the event's service requirement.
+    canForceParticipants: hasAnyRight(['checkins.override']),
   };
 }
 

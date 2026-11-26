@@ -1,9 +1,9 @@
 import { relationLabels, mergeById, todayDate, serviceAssignmentsFromUser, serviceUserIdForAssignment, hasActiveService, addDays, serviceExpiresAt, serviceAssignmentStatus, assignmentValue, assignmentStatusLabel, serviceHistoryRows, userServiceLabels } from './memberServiceAssignments';
-import { ChevronLeft, ChevronRight, Download, Edit3, Eye, EyeOff, FileText, Filter, MoreVertical, Plus, RefreshCw, Save, ScanLine, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Edit3, Eye, EyeOff, FileText, MoreVertical, Plus, RefreshCw, Save, ScanLine, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Button, Input, SectionCard, StatusBadge, SuccessMessage, Textarea } from '../../primitives';
+import { Button, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, Textarea } from '../../primitives';
 import { erpApiService, type ApiActivity, type ApiCustomField, type ApiCustomFieldValue, type ApiCustomFieldValues, type ApiGrade, type ApiGroup, type ApiLocation, type ApiPaginated, type ApiPayment, type ApiService, type ApiUser, type ApiUserEvent, type ApiUserGrade, type ApiUserService, type ApiUserServiceAssignment } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
 import { PaymentPopup, type PaymentPopupValues } from '../payments/PaymentPopup';
@@ -57,6 +57,8 @@ export type UserManagementViewProps = {
   newEntityLabel?: string;
   showGroupsInList?: boolean;
   useRelationTabs?: boolean;
+  // Initial list search (e.g. from `?search=` when opened from the global header search).
+  initialSearch?: string;
 };
 
 const emptyForm: UserForm = {
@@ -416,6 +418,7 @@ export function UserManagementView({
   entityLabel,
   showGroupsInList = false,
   useRelationTabs = false,
+  initialSearch = '',
 }: UserManagementViewProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -440,7 +443,7 @@ export function UserManagementView({
   const [userEventsLoading, setUserEventsLoading] = useState(false);
   const [userEventsError, setUserEventsError] = useState('');
   const [customFields, setCustomFields] = useState<ApiCustomField[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [perPage, setPerPage] = useState(15);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, per_page: 15, total: 0 });
@@ -792,8 +795,8 @@ export function UserManagementView({
   useEffect(() => {
     void loadLookups();
     void loadGrades();
-    void fetchUsers('', 15, 1);
-  }, [fetchUsers, loadGrades, loadLookups]);
+    void fetchUsers(initialSearch, 15, 1);
+  }, [fetchUsers, initialSearch, loadGrades, loadLookups]);
 
   useEffect(() => {
     if (!paymentServiceId || paymentForm.id) return;
@@ -1712,16 +1715,15 @@ export function UserManagementView({
             <UserDocumentsPanel userId={editing.id} locations={locations} canUpload={canUploadDocuments} canDelete={canDeleteDocuments} />
           ) : activeFormTab === 'activity' ? (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
-                <Input label="type" value={activityFilters.type} onChange={(event) => setActivityFilters((prev) => ({ ...prev, type: event.target.value }))} placeholder="service_assigned" />
-                <Input label="from" type="date" value={activityFilters.from} onChange={(event) => setActivityFilters((prev) => ({ ...prev, from: event.target.value }))} />
-                <Input label="to" type="date" value={activityFilters.to} onChange={(event) => setActivityFilters((prev) => ({ ...prev, to: event.target.value }))} />
-                <div className="flex items-end">
-                  <Button onClick={() => void loadActivity()} disabled={activityLoading} className="w-full">
-                    <RefreshCw className="h-4 w-4" />{activityLoading ? 'Se incarca...' : 'Filtreaza'}
-                  </Button>
-                </div>
-              </div>
+              <FilterBar
+                actions={<Button size="sm" onClick={() => void loadActivity()} disabled={activityLoading}>
+                  <RefreshCw className="h-4 w-4" />{activityLoading ? 'Se incarca...' : 'Filtreaza'}
+                </Button>}
+              >
+                <FilterField label="type" width="search"><FilterInput value={activityFilters.type} onChange={(event) => setActivityFilters((prev) => ({ ...prev, type: event.target.value }))} placeholder="service_assigned" /></FilterField>
+                <FilterField label="from" width="md"><FilterInput type="date" value={activityFilters.from} onChange={(event) => setActivityFilters((prev) => ({ ...prev, from: event.target.value }))} /></FilterField>
+                <FilterField label="to" width="md"><FilterInput type="date" value={activityFilters.to} onChange={(event) => setActivityFilters((prev) => ({ ...prev, to: event.target.value }))} /></FilterField>
+              </FilterBar>
               {activityError ? <p className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{activityError}</p> : null}
               <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
                 <div className="overflow-x-auto">
@@ -2025,9 +2027,6 @@ export function UserManagementView({
         title={resolvedTitle}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={resetFilters} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
-              <Filter className="mr-2 inline h-4 w-4" />{t('users.resetFilters')}
-            </button>
             <button onClick={() => void loadUsers()} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
               <RefreshCw className="mr-2 inline h-4 w-4" />{t('common.refresh')}
             </button>
@@ -2037,22 +2036,30 @@ export function UserManagementView({
           </div>
         }
       >
-        <div className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 md:grid-cols-[minmax(0,1fr)_160px_auto]">
-          <Input
-            label={t('common.search')}
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                setPage(1);
-                void fetchUsers(searchTerm, perPage, 1);
-              }
-            }}
-            placeholder={t('users.searchPlaceholder')}
-          />
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">{t('users.perPage')}</span>
-            <select
+        <FilterBar
+          className="mb-4"
+          onReset={resetFilters}
+          hasActiveFilters={Boolean(searchTerm) || perPage !== 15}
+          actions={<Button size="sm" variant="dark" onClick={() => {
+            setPage(1);
+            void fetchUsers(searchTerm, perPage, 1);
+          }}>{t('common.search')}</Button>}
+        >
+          <FilterField label={t('common.search')} width="search">
+            <FilterInput
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  setPage(1);
+                  void fetchUsers(searchTerm, perPage, 1);
+                }
+              }}
+              placeholder={t('users.searchPlaceholder')}
+            />
+          </FilterField>
+          <FilterField label={t('users.perPage')} width="xs">
+            <FilterSelect
               value={perPage}
               onChange={(event) => {
                 const nextPerPage = Number(event.target.value);
@@ -2060,18 +2067,11 @@ export function UserManagementView({
                 setPage(1);
                 void fetchUsers(searchTerm, nextPerPage, 1);
               }}
-              className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100"
             >
               {[10, 15, 25, 50].map((value) => <option key={value} value={value}>{value}</option>)}
-            </select>
-          </label>
-          <div className="flex items-end">
-            <button onClick={() => {
-              setPage(1);
-              void fetchUsers(searchTerm, perPage, 1);
-            }} className="h-10 w-full rounded-lg bg-slate-900 px-4 text-sm font-medium text-white">{t('common.search')}</button>
-          </div>
-        </div>
+            </FilterSelect>
+          </FilterField>
+        </FilterBar>
 
         {error ? <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
 

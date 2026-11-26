@@ -3,6 +3,7 @@ import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EventCategory, EventItem, EventOccurrence, RecurrenceType } from '../../../services/eventService';
 import { Modal } from '../../primitives';
+import { serviceRequirementLabel } from './serviceGroups';
 
 export function TextField({ label, error, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string }) {
   return (
@@ -38,9 +39,9 @@ export function CategoryBadge({ category }: { category?: EventCategory | null })
   return <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700"><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: category.color ?? '#64748b' }} />{category.name}</span>;
 }
 
-export function ServiceRequirementBadge({ event }: { event: Pick<EventItem, 'requires_active_service' | 'required_service'> }) {
+export function ServiceRequirementBadge({ event }: { event: Pick<EventItem, 'requires_active_service' | 'service_groups'> }) {
   const { t } = useTranslation();
-  return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${event.requires_active_service ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-700'}`}>{event.requires_active_service ? t('events.requiresService', { name: event.required_service?.name ? `: ${event.required_service.name}` : '' }) : t('events.noRequiredService')}</span>;
+  return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${event.requires_active_service ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-700'}`}>{serviceRequirementLabel(event, t)}</span>;
 }
 
 export function DeleteConfirmModal({ label, loading, onCancel, onConfirm }: { label: string; loading?: boolean; onCancel: () => void; onConfirm: () => void }) {

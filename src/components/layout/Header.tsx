@@ -1,5 +1,6 @@
 import { LogOut, Menu, Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { GlobalSearch } from './GlobalSearch';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '../LanguageSelector';
 
@@ -27,9 +28,8 @@ export function Header({ onToggleSidebar, onLogout, organizationName }: HeaderPr
         </div>
       </div>
       <div className="flex min-w-0 items-center gap-2">
-        <div className="hidden h-10 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 transition focus-within:border-indigo-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-100/70 md:flex xl:w-80">
-          <Search className="h-4 w-4 text-slate-400" />
-          <input className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400" placeholder={t('header.searchPlaceholder')} />
+        <div className="hidden md:block">
+          <GlobalSearch variant="desktop" />
         </div>
         <button
           type="button"
@@ -48,17 +48,13 @@ export function Header({ onToggleSidebar, onLogout, organizationName }: HeaderPr
       </div>
       {mobileSearchOpen ? (
         <div className="border-t border-slate-100 bg-white px-4 py-3 sm:px-5 md:hidden">
-          <div className="flex h-11 items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3.5 transition focus-within:border-indigo-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-indigo-100/70">
-            <Search className="h-4 w-4 shrink-0 text-slate-400" />
-            <input
-              ref={mobileSearchInputRef}
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
-              placeholder={t('header.searchPlaceholder')}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') setMobileSearchOpen(false);
-              }}
-            />
-          </div>
+          <GlobalSearch
+            variant="mobile"
+            inputRef={mobileSearchInputRef}
+            autoFocus
+            onDismiss={() => setMobileSearchOpen(false)}
+            onNavigate={() => setMobileSearchOpen(false)}
+          />
         </div>
       ) : null}
     </header>

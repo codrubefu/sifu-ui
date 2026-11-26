@@ -1,7 +1,7 @@
-import { CreditCard, Download, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react';
+import { CreditCard, Download, Plus, RefreshCw, Save, ShieldAlert, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { eventService, type EventItem, type EventParticipant, type ParticipantStatus } from '../../../services/eventService';
+import { eventService, type ApiValidationError, type EventItem, type EventParticipant, type ParticipantStatus } from '../../../services/eventService';
 import type { ApiPayment } from '../../../services/ErpApiService';
 import { paymentService } from '../../../services/paymentService';
 import { formatApiDate, formatCurrency, paymentMethodLabel } from '../../../utils/erp/formatters';
@@ -9,8 +9,8 @@ import { useEventParticipants, usePermissions } from './hooks';
 import { downloadBlob, participantStatuses } from './helpers';
 import { participantName, participantPaymentModelId, participantUserId } from './participantHelpers';
 import { StatusBadge } from './ui';
+import { participantErrorMessage } from './serviceGroups';
 import { AddParticipantsPanel } from './AddParticipantsPanel';
-import { ScanParticipantPanel } from './ScanParticipantPanel';
 import { ParticipantPaymentModal } from './ParticipantPaymentModal';
 
 export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddChange, onClose, onParticipantsChanged, onNotify }: { occurrenceId: number; showAdd: boolean; onShowAddChange: (value: boolean) => void; onClose: () => void; onParticipantsChanged?: () => void; onNotify?: (toast: { type: 'success' | 'error'; message: string }) => void }) {
@@ -61,6 +61,8 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
       await eventService.updateOccurrenceParticipantStatus(id, userId, { status: draft.status, notes: draft.notes || null });
       await reload();
       onParticipantsChanged?.();
+    } catch (err) {
+      onNotify?.({ type: 'error', message: participantErrorMessage(err as ApiValidationError, occurrence?.event?.service_groups, t) });
     } finally {
       setSavingParticipantId(null);
     }
@@ -127,7 +129,6 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
         </div>
       </div>
       {showAdd ? <AddParticipantsPanel occurrenceId={id} event={occurrence?.event} availableSlots={occurrence?.available_places} onClose={() => onShowAddChange(false)} onSaved={(summaryMessage) => { onShowAddChange(false); void reload(); onParticipantsChanged?.(); if (summaryMessage) onNotify?.({ type: 'success', message: summaryMessage }); }} /> : null}
-      {permissions.canManageParticipants ? <ScanParticipantPanel occurrenceId={id} availableSlots={occurrence?.available_places} existingParticipants={participants} onSaved={() => { void reload(); onParticipantsChanged?.(); }} /> : null}
       {error ? <p className="text-red-600">{error}</p> : null}
       {attendancePdfError ? <p className="mb-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{attendancePdfError}</p> : null}
       {paymentsError ? <p className="mb-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{paymentsError}</p> : null}
@@ -162,6 +163,7 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
                 <tr key={userId} className="border-b border-slate-100 align-top">
                   <td className="py-4">
                     <p className="font-medium text-slate-900">{participantName(participant)}</p>
+                    {participant.access_override ? <span title={t('events.forcedParticipantHint')} className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800"><ShieldAlert className="h-3.5 w-3.5" />{t('events.forcedParticipant')}</span> : null}
                     <div className="mt-3 space-y-2">
                       {participantPayments.length ? participantPayments.map((payment) => (
                         <div key={payment.id} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">

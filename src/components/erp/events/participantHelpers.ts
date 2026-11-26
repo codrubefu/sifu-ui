@@ -25,10 +25,6 @@ export function usersFromPayload(payload: Awaited<ReturnType<typeof eventService
   return Array.isArray(payload) ? payload : payload.data ?? [];
 }
 
-export function usersFromCardPayload(payload: Awaited<ReturnType<typeof eventService.searchUsersByCard>>) {
-  return Array.isArray(payload) ? payload : payload.data ?? [];
-}
-
 export function summarizeFutureOccurrences(updates: FutureOccurrenceUpdate[]) {
   const occurrencesWithAdds = updates.filter((update) => update.added_user_ids.length > 0).length;
   const skippedCount = updates.reduce((sum, update) => sum + update.skipped.length, 0);

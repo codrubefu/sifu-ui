@@ -25,6 +25,8 @@
   },
   "common": {
     "actions": "Azioni",
+    "moreFilters": "Altri filtri",
+    "resetFilters": "Reimposta filtri",
     "add": "Aggiungi",
     "back": "Indietro",
     "cancel": "Annulla",
@@ -69,8 +71,16 @@
     "today": "Oggi"
   },
   "header": {
-    "searchPlaceholder": "Cerca membri, fatture, annunci...",
-    "search": "Cerca"
+    "searchPlaceholder": "Cerca utenti, amministratori, eventi, servizi...",
+    "search": "Cerca",
+    "searchLoading": "Ricerca in corso...",
+    "searchNoResults": "Nessun risultato",
+    "searchCategories": {
+      "users": "Utenti",
+      "administrators": "Amministratori",
+      "events": "Eventi",
+      "services": "Servizi"
+    }
   },
   "quick": {
     "title": "Azioni rapide",
@@ -214,14 +224,10 @@
     "totalRevenue": "Ricavi totali",
     "paymentsCalculated": "Calcolato dai pagamenti salvati",
     "persistentData": "Dati persistenti dell’applicazione",
-    "activeBranches": "Sedi attive",
-    "membersByLocation": "Distribuzione dei membri per sede",
-    "branchesDefined": "Sedi definite nel sistema",
     "savedTransactionsRevenue": "Ricavi dalle transazioni salvate",
     "autoUpdated": "Aggiornamento automatico",
     "memberStatus": "Stato del membro",
     "weeklyActivity": "Attività settimanale",
-    "activeAutomations": "Automazioni attive",
     "automationExpiryNotifications": "Notifiche di scadenza dei servizi",
     "automationPaymentActivation": "Attivazione automatica dopo la conferma del pagamento",
     "automationServiceExpiry": "Scadenza automatica dei servizi esauriti",
@@ -240,20 +246,6 @@
       "pending": "In attesa",
       "reserved": "Prenotato",
       "consumed": "Esaurito"
-    },
-    "automationLabels": {
-      "service_expiry_notifications": "Notifiche di scadenza dei servizi",
-      "payment_activation": "Attivazione dopo la conferma del pagamento",
-      "service_expiry": "Scadenza automatica del servizio",
-      "scheduled_announcements": "Pubblicazione programmata degli annunci",
-      "services_total": "Totale servizi definiti: {{count}}"
-    },
-    "automationHelpers": {
-      "service_expiry_notifications": "Controlla i servizi scaduti, sospesi e in scadenza.",
-      "payment_activation": "Monitora i pagamenti confermati che possono attivare le assegnazioni.",
-      "service_expiry": "Monitora le assegnazioni dei servizi e il consumo degli utilizzi.",
-      "scheduled_announcements": "Controlla gli annunci gestiti tramite il modulo articoli.",
-      "services_total": "Totale delle definizioni di servizio nell’organizzazione."
     }
   },
   "announcements": {
@@ -365,7 +357,6 @@
     "sort": "Ordina",
     "date": "Data",
     "recurrenceDays": "Giorni di ricorrenza",
-    "requiredService": "Servizio richiesto",
     "requiresService": "Richiede il servizio{{name}}",
     "noRequiredService": "Nessun servizio richiesto",
     "location": "Sede",
@@ -388,12 +379,13 @@
     "startTimeRequired": "L’ora di inizio è obbligatoria.",
     "endTimeRequired": "L’ora di fine è obbligatoria.",
     "startDateRequired": "La data di inizio è obbligatoria.",
-    "requiredServiceRequired": "Scegli il servizio richiesto.",
     "paymentAmountRequired": "L’importo del pagamento è obbligatorio.",
     "paymentTypeRequired": "La valuta è obbligatoria.",
-    "sectionBasicInfo": "Informazioni di base",
-    "sectionRecurrence": "Ricorrenza",
-    "sectionEligibilityPayment": "Requisiti e pagamento",
+    "formTabGeneral": "Generale",
+    "formTabSchedule": "Programma",
+    "formTabLocationParticipants": "Luogo e partecipanti",
+    "formTabAccessPayment": "Accesso e pagamento",
+    "formTabErrors": "Errori: {{count}}",
     "cancelOccurrenceError": "Impossibile annullare la sessione.",
     "cancelOccurrence": "Annulla sessione",
     "cancelOccurrenceConfirmTitle": "Conferma annullamento della sessione",
@@ -508,12 +500,10 @@
     "monthView": "Mese",
     "weekView": "Settimana",
     "moreOccurrences": "+{{count}} altri",
-    "selectEligibleUsersHint": "Seleziona uno o più utenti idonei per la sessione attuale.",
+    "selectEligibleUsersHint": "Seleziona uno o più utenti. Chi non soddisfa i requisiti è segnalato e può essere aggiunto solo forzando.",
     "eligible": "Idoneo",
     "clearSelection": "Cancella selezione",
     "addParticipantsCount": "Aggiungi {{count}} partecipanti",
-    "scanCard": "Scansiona tessera",
-    "scanCardPlaceholder": "Lo scanner inserisce il codice e preme Invio",
     "addQuick": "Aggiunta rapida",
     "cardNotFound": "La tessera non è stata trovata o la ricerca ha restituito più utenti.",
     "userAlreadyParticipant": "{{name}} partecipa già a questa sessione.",
@@ -521,7 +511,33 @@
     "addedViaCardScanNote": "Aggiunto tramite scansione della tessera: {{code}}",
     "noParticipants": "Non ci sono partecipanti.",
     "paymentLabel": "Pagamento #{{id}}",
-    "eventFallbackTitle": "Evento #{{id}}"
+    "eventFallbackTitle": "Evento #{{id}}",
+    "serviceGroupsLabel": "Servizi richiesti",
+    "serviceGroupsHint": "Il membro deve avere un servizio attivo in ogni gruppo.",
+    "serviceGroupsAnyActiveHint": "Senza gruppi, basta un qualsiasi servizio attivo. Aggiungi gruppi per richiedere servizi specifici: in un gruppo basta uno dei servizi, e tutti i gruppi devono essere soddisfatti.",
+    "serviceGroupTitle": "Gruppo {{index}}",
+    "serviceGroupAnyOf": "uno qualsiasi tra",
+    "serviceGroupAnd": "E",
+    "serviceGroupAdd": "Aggiungi gruppo",
+    "serviceGroupRemove": "Elimina gruppo",
+    "serviceGroupEmpty": "Nessun servizio scelto. I gruppi vuoti vengono ignorati al salvataggio.",
+    "serviceGroupAddService": "Aggiungi servizio al gruppo",
+    "serviceGroupNoServicesLeft": "Tutti i servizi sono già utilizzati",
+    "serviceGroupRemoveService": "Rimuovi {{name}}",
+    "serviceGroupsOr": "o",
+    "serviceGroupsAnd": "e",
+    "requiresAnyActiveService": "Richiede un qualsiasi servizio attivo",
+    "missingServiceGroupSingle": "Manca: {{name}}",
+    "missingServiceGroupAnyOf": "Manca uno tra: {{names}}",
+    "futureSkippedMissingService": "{{description}} ({{count}} saltati)",
+    "notMeetingRequirements": "Non soddisfa i requisiti",
+    "noActiveServiceShort": "Nessun servizio attivo",
+    "forceNotAllowedHint": "Non soddisfa i requisiti. Serve il diritto di eccezione al check-in per forzare la presenza.",
+    "forceAttendanceConfirm": "Forza la presenza per {{count}} membri senza i servizi richiesti (nessun ingresso consumato, segnato come eccezione).",
+    "forceNotAppliedToFuture": "La forzatura si applica solo a questa sessione; questi membri saranno saltati nelle sessioni future.",
+    "forcedParticipantsSummary": "Presenza forzata per {{count}} membri.",
+    "forcedParticipant": "Forzato / eccezione",
+    "forcedParticipantHint": "Iscritto o presente per eccezione, senza i servizi richiesti."
   },
   "reports": {
     "members": "Report membri",
@@ -546,7 +562,7 @@
     "bankReconciliation": "Riconciliazione bancaria",
     "receivables": "Crediti per servizi",
     "exports": "Esportazioni finanziarie",
-    "refreshExport": "Aggiorna stato dell’esportazione",
+    "refreshExport": "Aggiorna stato",
     "downloadExport": "Scarica esportazione",
     "downloadAllDocuments": "Scarica tutto",
     "documentType": "Tipo di documento",
@@ -649,7 +665,30 @@
       "full": "Completo",
       "normal": "Normale",
       "underutilized": "Sottoutilizzato"
-    }
+    },
+    "exportHelp": {
+      "intro": "L’esportazione finanziaria genera un file con tutti i pagamenti che corrispondono ai filtri qui sopra, una riga per pagamento. Utile per contabilità, riconciliazione bancaria o analisi in Excel. La generazione non modifica alcun pagamento e non invia notifiche.",
+      "activeFilters": "Filtri applicati all’esportazione",
+      "activeFiltersHelp": "Sono i filtri impostati sopra, nel report finanziario. Il raggruppamento (giorno/mese) qui non conta: l’esportazione elenca i pagamenti uno per uno.",
+      "noFilters": "Nessun filtro impostato: l’esportazione conterrà tutti i pagamenti.",
+      "period": "Periodo",
+      "step1": "Imposta i filtri qui sopra.",
+      "step2": "Scegli il formato: CSV o XLSX.",
+      "step3": "Il file viene generato in background. Premi “Aggiorna stato” finché lo stato diventa “Completato”.",
+      "step4": "Premi “Scarica esportazione” per salvare il file.",
+      "csv": "Testo semplice separato da virgole. Si apre in qualsiasi foglio di calcolo o software di contabilità.",
+      "xlsx": "File Excel, pronto da aprire in Excel, LibreOffice o Google Sheets.",
+      "columns": "Colonne: id pagamento, data pagamento, nome, cognome, importo, stato, metodo di pagamento, tipo e id del servizio pagato, operatore, sede, riferimento bancario, data di riconciliazione.",
+      "generate": "Genera {{format}}",
+      "inProgress": "L’esportazione è in preparazione. Torna tra qualche secondo e aggiorna lo stato."
+    },
+    "exportStatuses": {
+      "pending": "In attesa",
+      "processing": "In elaborazione",
+      "completed": "Completato",
+      "failed": "Non riuscito"
+    },
+    "eventParticipationFilterRequired": "Applica almeno un filtro (periodo, categoria, luogo o fascia oraria) per vedere l’elenco."
   },
   "members": {
     "title": "Gestione membri",
@@ -1060,8 +1099,12 @@
     "currentClass": "Lezione attuale",
     "noOccurrences": "Nessuna lezione attiva al momento",
     "untitledClass": "Lezione senza titolo",
-    "searchLabel": "Codice, telefono o email",
-    "searchPlaceholder": "Scansiona o inserisci il codice del membro",
+    "searchLabel": "Codice, telefono, email o nome",
+    "searchPlaceholder": "Scansiona il codice o scrivi il nome del membro",
+    "candidatesTitle": "Scegli il membro",
+    "candidatesTruncated": "Sono mostrati solo i primi 20. Restringi la ricerca.",
+    "memberInactive": "Inattivo",
+    "selectCandidate": "Scegli",
     "scannerHint": "Gli scanner a tastiera inviano il codice e Invio.",
     "search": "Cerca",
     "loading": "Verifica dell’accesso...",
@@ -1082,6 +1125,8 @@
     "noClassSelected": "Nessuna lezione selezionata",
     "lastCheckIn": "Ultima registrazione della presenza",
     "noLastCheckIn": "Nessuna registrazione precedente",
+    "recentCheckIns": "Ultimi membri registrati",
+    "noRecentCheckIns": "Nessuna registrazione recente.",
     "verdicts": {
       "allowed": "Accesso consentito",
       "override_allowed": "Accesso consentito per eccezione",
@@ -1089,10 +1134,12 @@
       "requires_payment": "Pagamento richiesto",
       "document_expired": "Documento scaduto",
       "refused": "Accesso negato",
-      "not_found": "Membro non trovato"
+      "not_found": "Membro non trovato",
+      "multiple_matches": "Più membri"
     },
     "reasons": {
       "member_not_found": "Nessun membro visibile corrisponde alla ricerca attuale.",
+      "multiple_matches": "Più membri corrispondono. Scegli la persona giusta dall'elenco.",
       "member_inactive": "Il membro è inattivo.",
       "document_expired": "Un documento attivo è scaduto.",
       "already_present": "Il membro è già registrato come presente a questa lezione.",

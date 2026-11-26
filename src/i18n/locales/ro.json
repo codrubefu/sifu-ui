@@ -25,6 +25,8 @@
   },
   "common": {
     "actions": "Actiuni",
+    "moreFilters": "Mai multe filtre",
+    "resetFilters": "Reseteaza filtrele",
     "today": "Azi",
     "previous": "Anterior",
     "next": "Urmator",
@@ -69,8 +71,16 @@
     "localFormData": "Datele completate aici sunt salvate local si raman valabile."
   },
   "header": {
-    "searchPlaceholder": "Cauta membri, facturi, anunturi...",
-    "search": "Cauta"
+    "searchPlaceholder": "Cauta utilizatori, administratori, evenimente, servicii...",
+    "search": "Cauta",
+    "searchLoading": "Se cauta...",
+    "searchNoResults": "Niciun rezultat",
+    "searchCategories": {
+      "users": "Utilizatori",
+      "administrators": "Administratori",
+      "events": "Evenimente",
+      "services": "Servicii"
+    }
   },
   "quick": {
     "title": "Actiuni rapide",
@@ -214,14 +224,10 @@
     "totalRevenue": "Incasari totale",
     "paymentsCalculated": "Calcul din platile salvate",
     "persistentData": "Date persistente in aplicatie",
-    "activeBranches": "Filiale active",
-    "membersByLocation": "Repartizare membri pe locatii",
-    "branchesDefined": "Filiale definite in sistem",
     "savedTransactionsRevenue": "Venituri din tranzactii salvate",
     "autoUpdated": "Actualizat automat",
     "memberStatus": "Status membri",
     "weeklyActivity": "Activitate saptamanala",
-    "activeAutomations": "Automatizari active",
     "automationExpiryNotifications": "Notificari expirare servicii",
     "automationPaymentActivation": "Activare automata dupa plata confirmata",
     "automationServiceExpiry": "Expirare automata servicii consumate",
@@ -240,20 +246,6 @@
       "pending": "In asteptare",
       "reserved": "Rezervat",
       "consumed": "Consumat"
-    },
-    "automationLabels": {
-      "service_expiry_notifications": "Notificari expirare servicii",
-      "payment_activation": "Activare dupa plata confirmata",
-      "service_expiry": "Expirare automata servicii",
-      "scheduled_announcements": "Publicare anunturi programate",
-      "services_total": "Total servicii definite: {{count}}"
-    },
-    "automationHelpers": {
-      "service_expiry_notifications": "Verifica serviciile expirate, suspendate sau care expira curand.",
-      "payment_activation": "Urmareste platile confirmate care pot activa assignment-uri.",
-      "service_expiry": "Monitorizeaza assignment-urile de serviciu si consum.",
-      "scheduled_announcements": "Verifica anunturile gestionate prin modulul de articole.",
-      "services_total": "Numar total de definitii de serviciu din organizatie."
     }
   },
   "announcements": {
@@ -306,8 +298,7 @@
     "empty": "Nu exista plati.",
     "viewService": "Vezi service",
     "openServiceMembers": "Deschide membrii pentru service #{{id}}",
-    "noDirectRoute": "Model fara ruta directa"
-    ,
+    "noDirectRoute": "Model fara ruta directa",
     "methods": {
       "Card": "Card",
       "Numerar": "Numerar",
@@ -367,7 +358,6 @@
     "sort": "Sortare",
     "date": "Data",
     "recurrenceDays": "Zile recurenta",
-    "requiredService": "Serviciu necesar",
     "requiresService": "Necesita serviciu{{name}}",
     "noRequiredService": "Fara serviciu obligatoriu",
     "location": "Locatie",
@@ -390,12 +380,13 @@
     "startTimeRequired": "Ora de start este obligatorie.",
     "endTimeRequired": "Ora de final este obligatorie.",
     "startDateRequired": "Data de start este obligatorie.",
-    "requiredServiceRequired": "Alege service-ul necesar.",
     "paymentAmountRequired": "Suma platii este obligatorie.",
     "paymentTypeRequired": "Moneda este obligatorie.",
-    "sectionBasicInfo": "Informatii de baza",
-    "sectionRecurrence": "Recurenta",
-    "sectionEligibilityPayment": "Eligibilitate & plata",
+    "formTabGeneral": "General",
+    "formTabSchedule": "Program",
+    "formTabLocationParticipants": "Locatie si participanti",
+    "formTabAccessPayment": "Acces si plata",
+    "formTabErrors": "Erori: {{count}}",
     "cancelOccurrenceError": "Nu am putut anula aparitia.",
     "cancelOccurrence": "Anuleaza aparitia",
     "cancelOccurrenceConfirmTitle": "Confirmare anulare aparitie",
@@ -500,12 +491,10 @@
     "monthView": "Lunar",
     "weekView": "Saptamanal",
     "moreOccurrences": "+{{count}} mai multe",
-    "selectEligibleUsersHint": "Selecteaza unul sau mai multi useri eligibili pentru aparitia curenta.",
+    "selectEligibleUsersHint": "Selecteaza unul sau mai multi useri. Cei care nu indeplinesc conditiile sunt marcati si pot fi adaugati doar fortat.",
     "eligible": "Eligibil",
     "clearSelection": "Goleste selectia",
     "addParticipantsCount": "Adauga {{count}} participanti",
-    "scanCard": "Scaneaza card",
-    "scanCardPlaceholder": "Scannerul completeaza codul si apasa Enter",
     "addQuick": "Adauga rapid",
     "cardNotFound": "Cardul nu a fost gasit sau cautarea a intors mai multi useri.",
     "userAlreadyParticipant": "{{name}} este deja participant la aceasta aparitie.",
@@ -522,7 +511,33 @@
       "friday": "Vineri",
       "saturday": "Sambata",
       "sunday": "Duminica"
-    }
+    },
+    "serviceGroupsLabel": "Servicii cerute",
+    "serviceGroupsHint": "Membrul are nevoie de un serviciu activ din fiecare grup.",
+    "serviceGroupsAnyActiveHint": "Fără grupuri, orice serviciu activ este suficient. Adaugă grupuri ca să ceri anumite servicii: într-un grup ajunge unul dintre servicii, iar toate grupurile trebuie îndeplinite.",
+    "serviceGroupTitle": "Grup {{index}}",
+    "serviceGroupAnyOf": "oricare dintre",
+    "serviceGroupAnd": "ȘI",
+    "serviceGroupAdd": "Adaugă grup",
+    "serviceGroupRemove": "Șterge grup",
+    "serviceGroupEmpty": "Niciun serviciu ales. Grupurile goale sunt ignorate la salvare.",
+    "serviceGroupAddService": "Adaugă serviciu în grup",
+    "serviceGroupNoServicesLeft": "Toate serviciile sunt deja folosite",
+    "serviceGroupRemoveService": "Elimină {{name}}",
+    "serviceGroupsOr": "sau",
+    "serviceGroupsAnd": "și",
+    "requiresAnyActiveService": "Necesită orice serviciu activ",
+    "missingServiceGroupSingle": "Lipsește: {{name}}",
+    "missingServiceGroupAnyOf": "Lipsește unul dintre: {{names}}",
+    "futureSkippedMissingService": "{{description}} ({{count}} săriți)",
+    "notMeetingRequirements": "Nu îndeplinește condițiile",
+    "noActiveServiceShort": "Fără serviciu activ",
+    "forceNotAllowedHint": "Nu îndeplinește condițiile. Ai nevoie de dreptul de excepție la check-in pentru a forța prezența.",
+    "forceAttendanceConfirm": "Forțează prezența pentru {{count}} membri fără serviciile necesare (nu se consumă intrări, se marchează ca excepție).",
+    "forceNotAppliedToFuture": "Forțarea se aplică doar acestei apariții; la aparițiile viitoare acești membri vor fi săriți.",
+    "forcedParticipantsSummary": "Prezență forțată pentru {{count}} membri.",
+    "forcedParticipant": "Forțat / excepție",
+    "forcedParticipantHint": "Înscris sau prezent prin excepție, fără serviciile necesare."
   },
   "reports": {
     "members": "Raport membri",
@@ -556,7 +571,7 @@
     "bankReconciliation": "Reconciliere bancara",
     "receivables": "Creante servicii",
     "exports": "Exporturi financiare",
-    "refreshExport": "Refresh status export",
+    "refreshExport": "Actualizează statusul",
     "downloadExport": "Descarca export",
     "downloadAllDocuments": "Descarca toate",
     "documentType": "Tip document",
@@ -650,7 +665,30 @@
       "expiresInDays": "Expira in zile",
       "location": "Locatie",
       "serviceType": "Tip serviciu"
-    }
+    },
+    "exportHelp": {
+      "intro": "Exportul financiar generează un fișier cu toate plățile care corespund filtrelor de mai sus, câte un rând pentru fiecare plată. E util pentru contabilitate, reconcilieri bancare sau analize în Excel. Generarea nu modifică nicio plată și nu trimite notificări.",
+      "activeFilters": "Filtre care se aplică exportului",
+      "activeFiltersHelp": "Sunt filtrele setate mai sus, în raportul financiar. Gruparea (zi/lună) nu contează aici: exportul conține plățile una câte una.",
+      "noFilters": "Niciun filtru setat: exportul va conține toate plățile.",
+      "period": "Perioadă",
+      "step1": "Setează filtrele de mai sus.",
+      "step2": "Alege formatul: CSV sau XLSX.",
+      "step3": "Fișierul se generează în fundal. Apasă „Actualizează statusul” până când statusul devine „Finalizat”.",
+      "step4": "Apasă „Descarcă exportul” pentru a salva fișierul.",
+      "csv": "Text simplu, separat prin virgulă. Merge în orice program de calcul tabelar sau de contabilitate.",
+      "xlsx": "Fișier Excel, gata de deschis în Excel, LibreOffice sau Google Sheets.",
+      "columns": "Coloane: id plată, data plății, prenume, nume, sumă, status, metodă de plată, tipul și id-ul serviciului plătit, operator, locație, referință bancară, data reconcilierii.",
+      "generate": "Generează {{format}}",
+      "inProgress": "Exportul este în lucru. Revino peste câteva secunde și actualizează statusul."
+    },
+    "exportStatuses": {
+      "pending": "În așteptare",
+      "processing": "În procesare",
+      "completed": "Finalizat",
+      "failed": "Eșuat"
+    },
+    "eventParticipationFilterRequired": "Aplică cel puțin un filtru (perioadă, categorie, locație sau interval orar) ca să vezi lista."
   },
   "members": {
     "title": "Management membri",
@@ -757,7 +795,6 @@
     "noMembers": "Nu exista membri atasati acestui serviciu.",
     "searchPlaceholder": "Cauta dupa nume sau descriere",
     "showingCount": "Afisare {{count}} servicii din API",
-    "duration": "Durata",
     "days": "{{count}} zile",
     "noAutoExpiry": "Fara expirare automata",
     "missingViewRight": "Nu ai dreptul de vizualizare servicii.",
@@ -1062,8 +1099,12 @@
     "currentClass": "Clasa curenta",
     "noOccurrences": "Nu exista clase active acum",
     "untitledClass": "Clasa fara titlu",
-    "searchLabel": "Cod, telefon sau email",
-    "searchPlaceholder": "Scaneaza sau introdu codul membrului",
+    "searchLabel": "Cod, telefon, email sau nume",
+    "searchPlaceholder": "Scaneaza codul sau scrie numele membrului",
+    "candidatesTitle": "Alege membrul",
+    "candidatesTruncated": "Sunt afisati doar primii 20. Restrange cautarea.",
+    "memberInactive": "Inactiv",
+    "selectCandidate": "Alege",
     "scannerHint": "Scannerul tip tastatura trimite codul si Enter.",
     "search": "Cauta",
     "loading": "Se verifica accesul...",
@@ -1084,6 +1125,8 @@
     "noClassSelected": "Nicio clasa selectata",
     "lastCheckIn": "Ultimul check-in",
     "noLastCheckIn": "Fara check-in anterior",
+    "recentCheckIns": "Ultimii membri prezentati",
+    "noRecentCheckIns": "Nu exista check-in-uri recente.",
     "verdicts": {
       "allowed": "Acces permis",
       "override_allowed": "Acces permis prin exceptie",
@@ -1091,10 +1134,12 @@
       "requires_payment": "Necesita plata",
       "document_expired": "Document expirat",
       "refused": "Acces refuzat",
-      "not_found": "Membru negasit"
+      "not_found": "Membru negasit",
+      "multiple_matches": "Mai multi membri"
     },
     "reasons": {
       "member_not_found": "Nu exista membru vizibil pentru cautarea curenta.",
+      "multiple_matches": "Am gasit mai multi membri. Alege persoana corecta din lista.",
       "member_inactive": "Membrul este inactiv.",
       "document_expired": "Exista document activ cu data expirata.",
       "already_present": "Membrul este deja marcat prezent la aceasta clasa.",

@@ -3,10 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { eventService, type EventOccurrence } from '../../../services/eventService';
-import { ButtonLink, SectionCard } from '../../primitives';
+import { Button, ButtonLink, FilterBar, FilterField, FilterSelect, SectionCard } from '../../primitives';
 import { useEventReferenceData } from './hooks';
 import { addDays, calendarFetchRange, calendarRange, type CalendarMode, dateToDateInput, eventLocationLabel, formatDateKey, occurrenceStatuses, timeToHourMinute, weekdayLabelKeys, weekdays } from './helpers';
-import { SelectField } from './ui';
 import { deviceLocale } from '../../../utils/erp/formatters';
 
 export function EventCalendarPage() {
@@ -111,21 +110,20 @@ export function EventCalendarPage() {
 
   return (
     <SectionCard title={t('events.calendarTitle')} action={<div className="flex flex-wrap gap-2"><ButtonLink to="/erp/events" variant="secondary">{t('events.list')}</ButtonLink><ButtonLink to="/erp/events/new" variant="primary"><Plus className="h-4 w-4" />{t('events.event')}</ButtonLink></div>}>
-      <div className="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-[auto_auto_1fr_180px_180px_auto]">
-        <div className="flex rounded-lg border border-slate-200 bg-white p-1">
-          <button type="button" onClick={() => setMode('month')} className={`rounded-md px-3 py-2 text-sm font-medium ${mode === 'month' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}>{t('events.monthView')}</button>
-          <button type="button" onClick={() => setMode('week')} className={`rounded-md px-3 py-2 text-sm font-medium ${mode === 'week' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}>{t('events.weekView')}</button>
+      <FilterBar className="mb-5" actions={<Button size="sm" variant="dark" type="button" onClick={() => void reload()}>{t('common.refresh')}</Button>}>
+        <div className="flex h-9 shrink-0 rounded-lg border border-slate-200 bg-white p-0.5">
+          <button type="button" onClick={() => setMode('month')} className={`rounded-md px-3 text-sm font-medium ${mode === 'month' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}>{t('events.monthView')}</button>
+          <button type="button" onClick={() => setMode('week')} className={`rounded-md px-3 text-sm font-medium ${mode === 'week' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}>{t('events.weekView')}</button>
         </div>
-        <div className="flex items-center gap-2">
-          <button type="button" onClick={() => move(-1)} className="rounded-lg border border-slate-200 p-2"><ChevronLeft className="h-4 w-4" /></button>
-          <button type="button" onClick={() => setAnchor(new Date())} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium">{t('common.today')}</button>
-          <button type="button" onClick={() => move(1)} className="rounded-lg border border-slate-200 p-2"><ChevronRight className="h-4 w-4" /></button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Button size="sm" type="button" onClick={() => move(-1)} className="w-9 px-0" aria-label={t('common.previous')}><ChevronLeft className="h-4 w-4" /></Button>
+          <Button size="sm" type="button" onClick={() => setAnchor(new Date())}>{t('common.today')}</Button>
+          <Button size="sm" type="button" onClick={() => move(1)} className="w-9 px-0" aria-label={t('common.next')}><ChevronRight className="h-4 w-4" /></Button>
         </div>
-        <div className="flex items-center text-lg font-medium capitalize text-slate-900">{title}</div>
-        <SelectField label={t('events.category')} value={categoryId} onChange={(event) => setCategoryId(event.target.value)}><option value="">{t('common.all')}</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</SelectField>
-        <SelectField label={t('common.status')} value={status} onChange={(event) => setStatus(event.target.value)}><option value="">{t('common.all')}</option>{occurrenceStatuses.map((item) => <option key={item}>{item}</option>)}</SelectField>
-        <button type="button" onClick={() => void reload()} className="mt-7 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white">{t('common.refresh')}</button>
-      </div>
+        <div className="flex h-9 min-w-0 items-center text-base font-medium capitalize text-slate-900 sm:flex-1">{title}</div>
+        <FilterField label={t('events.category')} width="md"><FilterSelect value={categoryId} onChange={(event) => setCategoryId(event.target.value)}><option value="">{t('common.all')}</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</FilterSelect></FilterField>
+        <FilterField label={t('common.status')} width="md"><FilterSelect value={status} onChange={(event) => setStatus(event.target.value)}><option value="">{t('common.all')}</option>{occurrenceStatuses.map((item) => <option key={item}>{item}</option>)}</FilterSelect></FilterField>
+      </FilterBar>
 
       {error ? <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
       <div className="grid grid-cols-7 overflow-hidden rounded-lg border border-slate-200 bg-white">

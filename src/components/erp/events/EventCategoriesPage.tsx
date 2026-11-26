@@ -2,10 +2,10 @@ import { Edit3, Save, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eventService, type ApiValidationError, type EventCategory, type EventCategoryPayload } from '../../../services/eventService';
-import { ButtonLink, SectionCard, Toast } from '../../primitives';
+import { Button, ButtonLink, FilterBar, FilterField, FilterInput, FilterSelect, SectionCard, Toast } from '../../primitives';
 import { invalidateEventCategoriesCache } from './hooks';
 import { fieldError } from './helpers';
-import { CategoryBadge, DeleteConfirmModal, Pagination, SelectField, StatusBadge, TextField } from './ui';
+import { CategoryBadge, DeleteConfirmModal, Pagination, StatusBadge, TextField } from './ui';
 
 const emptyCategoryForm: EventCategoryPayload = {
   name: '',
@@ -118,11 +118,15 @@ export function EventCategoriesPage() {
         </form>
       </SectionCard>
       <SectionCard title={t('events.categoriesListTitle')}>
-        <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-[1fr_180px_auto]">
-          <TextField label={t('common.search')} value={filters.search} onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))} />
-          <SelectField label={t('common.status')} value={filters.is_active} onChange={(e) => setFilters((prev) => ({ ...prev, is_active: e.target.value, page: 1 }))}><option value="">{t('common.all')}</option><option value="1">{t('users.statusActive')}</option><option value="0">{t('users.statusInactive')}</option></SelectField>
-          <button onClick={() => void reload()} className="mt-7 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white">{t('common.search')}</button>
-        </div>
+        <FilterBar
+          className="mb-4"
+          onReset={() => setFilters((prev) => ({ ...prev, search: '', is_active: '', page: 1 }))}
+          hasActiveFilters={Boolean(filters.search || filters.is_active)}
+          actions={<Button size="sm" variant="dark" onClick={() => void reload()}>{t('common.search')}</Button>}
+        >
+          <FilterField label={t('common.search')} width="search"><FilterInput value={filters.search} onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value, page: 1 }))} /></FilterField>
+          <FilterField label={t('common.status')} width="md"><FilterSelect value={filters.is_active} onChange={(e) => setFilters((prev) => ({ ...prev, is_active: e.target.value, page: 1 }))}><option value="">{t('common.all')}</option><option value="1">{t('users.statusActive')}</option><option value="0">{t('users.statusInactive')}</option></FilterSelect></FilterField>
+        </FilterBar>
         {error ? <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">

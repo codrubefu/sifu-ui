@@ -10,5 +10,6 @@ export { Modal } from './overlay/Modal';
 export { Input } from './forms/Input';
 export { Select } from './forms/Select';
 export { Textarea } from './forms/Textarea';
+export { FilterBar, FilterField, FilterInput, FilterSelect } from './filters/FilterBar';
 export { cn } from '../../utils/ui/cn';
 export { parsePrice } from '../../utils/erp/parsePrice';

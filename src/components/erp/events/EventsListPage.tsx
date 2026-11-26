@@ -3,13 +3,15 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { eventService, type EventFilters, type EventItem } from '../../../services/eventService';
-import { ButtonLink, SectionCard, Toast } from '../../primitives';
+import { Button, ButtonLink, FilterBar, FilterField, FilterInput, FilterSelect, SectionCard, Toast } from '../../primitives';
 import { useEventReferenceData, useEvents, usePermissions } from './hooks';
 import { eventLocationLabel, eventStatuses } from './helpers';
 import { formatDeviceDate } from '../../../utils/erp/formatters';
-import { CategoryBadge, DeleteConfirmModal, Pagination, RecurrenceBadge, SelectField, ServiceRequirementBadge, StatusBadge, TextField } from './ui';
+import { CategoryBadge, DeleteConfirmModal, Pagination, RecurrenceBadge, ServiceRequirementBadge, StatusBadge } from './ui';
 
 const eventsFilterDefaults: Record<string, string> = { page: '1', search: '', category_id: '', status: '', recurrence_type: '', requires_active_service: '', requires_payment: '', sort: 'created_at', direction: 'desc' };
+const eventsResetPatch: Partial<EventFilters> = { page: 1, search: '', category_id: '', status: '', recurrence_type: '', requires_active_service: '', requires_payment: '', sort: 'created_at', direction: 'desc' };
+const eventsMoreFilterKeys = ['recurrence_type', 'requires_active_service', 'requires_payment', 'sort', 'direction'] as const;
 
 export function EventsListPage() {
   const { t } = useTranslation();
@@ -40,6 +42,8 @@ export function EventsListPage() {
     });
   }, [filters, setSearchParams]);
   const { events, meta, loading, error, reload } = useEvents(filters);
+  const moreActiveCount = eventsMoreFilterKeys.filter((key) => String(filters[key]) !== eventsFilterDefaults[key]).length;
+  const hasActiveFilters = moreActiveCount > 0 || Boolean(filters.search || filters.category_id || filters.status);
   const { categories } = useEventReferenceData();
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [deleting, setDeleting] = useState<EventItem | null>(null);
@@ -62,17 +66,23 @@ export function EventsListPage() {
     <div className="space-y-6">
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
       <SectionCard title={t('events.managementTitle')} action={<div className="flex flex-wrap gap-2"><ButtonLink to="calendar" variant="secondary"><CalendarClock className="h-4 w-4" />{t('events.calendar')}</ButtonLink>{permissions.canManageEvents ? <ButtonLink to="categories" variant="secondary"><Tags className="h-4 w-4" />{t('events.eventCategories')}</ButtonLink> : null}{permissions.canManageEvents ? <ButtonLink to="new" variant="primary"><Plus className="h-4 w-4" />{t('events.create')}</ButtonLink> : null}</div>}>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-9">
-          <TextField label={t('events.searchTitle')} value={filters.search} onChange={(e) => updateFilters({ search: e.target.value, page: 1 })} />
-          <SelectField label={t('events.category')} value={filters.category_id} onChange={(e) => updateFilters({ category_id: e.target.value, page: 1 })}><option value="">{t('common.all')}</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</SelectField>
-          <SelectField label={t('common.status')} value={filters.status} onChange={(e) => updateFilters({ status: e.target.value, page: 1 })}><option value="">{t('common.all')}</option>{eventStatuses.map((s) => <option key={s}>{s}</option>)}</SelectField>
-          <SelectField label={t('events.recurrence')} value={filters.recurrence_type} onChange={(e) => updateFilters({ recurrence_type: e.target.value, page: 1 })}><option value="">{t('common.all')}</option><option value="once">once</option><option value="weekly">weekly</option><option value="monthly">monthly</option></SelectField>
-          <SelectField label={t('services.service')} value={filters.requires_active_service} onChange={(e) => updateFilters({ requires_active_service: e.target.value, page: 1 })}><option value="">{t('common.all')}</option><option value="1">{t('common.yes')}</option><option value="0">{t('common.no')}</option></SelectField>
-          <SelectField label={t('events.paidEvent')} value={filters.requires_payment} onChange={(e) => updateFilters({ requires_payment: e.target.value, page: 1 })}><option value="">{t('common.all')}</option><option value="1">{t('common.yes')}</option><option value="0">{t('common.no')}</option></SelectField>
-          <SelectField label={t('events.sort')} value={filters.sort} onChange={(e) => updateFilters({ sort: e.target.value as EventFilters['sort'] })}><option value="created_at">created_at</option><option value="start_date">start_date</option><option value="title">title</option></SelectField>
-          <SelectField label={t('events.direction')} value={filters.direction} onChange={(e) => updateFilters({ direction: e.target.value as EventFilters['direction'] })}><option value="desc">desc</option><option value="asc">asc</option></SelectField>
-          <button onClick={() => void reload()} className="mt-7 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white"><Search className="h-4 w-4" />{t('common.search')}</button>
-        </div>
+        <FilterBar
+          onReset={() => updateFilters(eventsResetPatch)}
+          hasActiveFilters={hasActiveFilters}
+          moreActiveCount={moreActiveCount}
+          more={<>
+            <FilterField label={t('events.recurrence')} width="sm"><FilterSelect value={filters.recurrence_type} onChange={(e) => updateFilters({ recurrence_type: e.target.value, page: 1 })}><option value="">{t('common.all')}</option><option value="once">once</option><option value="weekly">weekly</option><option value="monthly">monthly</option></FilterSelect></FilterField>
+            <FilterField label={t('services.service')} width="sm"><FilterSelect value={filters.requires_active_service} onChange={(e) => updateFilters({ requires_active_service: e.target.value, page: 1 })}><option value="">{t('common.all')}</option><option value="1">{t('common.yes')}</option><option value="0">{t('common.no')}</option></FilterSelect></FilterField>
+            <FilterField label={t('events.paidEvent')} width="sm"><FilterSelect value={filters.requires_payment} onChange={(e) => updateFilters({ requires_payment: e.target.value, page: 1 })}><option value="">{t('common.all')}</option><option value="1">{t('common.yes')}</option><option value="0">{t('common.no')}</option></FilterSelect></FilterField>
+            <FilterField label={t('events.sort')} width="sm"><FilterSelect value={filters.sort} onChange={(e) => updateFilters({ sort: e.target.value as EventFilters['sort'] })}><option value="created_at">created_at</option><option value="start_date">start_date</option><option value="title">title</option></FilterSelect></FilterField>
+            <FilterField label={t('events.direction')} width="xs"><FilterSelect value={filters.direction} onChange={(e) => updateFilters({ direction: e.target.value as EventFilters['direction'] })}><option value="desc">desc</option><option value="asc">asc</option></FilterSelect></FilterField>
+          </>}
+          actions={<Button size="sm" variant="dark" onClick={() => void reload()}><Search className="h-4 w-4" />{t('common.search')}</Button>}
+        >
+          <FilterField label={t('events.searchTitle')} width="search"><FilterInput value={filters.search} onChange={(e) => updateFilters({ search: e.target.value, page: 1 })} /></FilterField>
+          <FilterField label={t('events.category')} width="md"><FilterSelect value={filters.category_id} onChange={(e) => updateFilters({ category_id: e.target.value, page: 1 })}><option value="">{t('common.all')}</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</FilterSelect></FilterField>
+          <FilterField label={t('common.status')} width="sm"><FilterSelect value={filters.status} onChange={(e) => updateFilters({ status: e.target.value, page: 1 })}><option value="">{t('common.all')}</option>{eventStatuses.map((s) => <option key={s}>{s}</option>)}</FilterSelect></FilterField>
+        </FilterBar>
         {error ? <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
         <div className="mt-6 overflow-x-auto">
           <table className="min-w-full text-left text-sm">

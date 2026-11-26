@@ -1,7 +1,7 @@
 import { Edit3, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DataTable, EmptyTableRow, Input, SectionCard, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
+import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, Input, SectionCard, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { erpApiService, type ApiLocation, type ApiLocationGroup } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
 import { formatDeviceDate } from '../../../utils/erp/formatters';
@@ -200,20 +200,23 @@ export function BranchesView() {
           </div>
         }
       >
-        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_auto]">
-          <Input
-            label={t('common.search')}
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') void loadLocations();
-            }}
-            placeholder={t('branches.searchPlaceholder')}
-          />
-          <div className="flex items-end">
-            <button onClick={() => void loadLocations()} className="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-medium text-white">{t('common.search')}</button>
-          </div>
-        </div>
+        <FilterBar
+          className="mb-4"
+          onReset={() => { setSearchTerm(''); void fetchLocations(''); }}
+          hasActiveFilters={Boolean(searchTerm)}
+          actions={<Button size="sm" variant="dark" onClick={() => void loadLocations()}>{t('common.search')}</Button>}
+        >
+          <FilterField label={t('common.search')} width="search">
+            <FilterInput
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') void loadLocations();
+              }}
+              placeholder={t('branches.searchPlaceholder')}
+            />
+          </FilterField>
+        </FilterBar>
 
         {error ? <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
 

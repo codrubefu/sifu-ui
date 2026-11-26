@@ -25,6 +25,8 @@
   },
   "common": {
     "actions": "Actions",
+    "moreFilters": "More filters",
+    "resetFilters": "Reset filters",
     "add": "Add",
     "back": "Back",
     "cancel": "Cancel",
@@ -69,8 +71,16 @@
     "today": "Today"
   },
   "header": {
-    "searchPlaceholder": "Search members, invoices, announcements...",
-    "search": "Search"
+    "searchPlaceholder": "Search users, administrators, events, services...",
+    "search": "Search",
+    "searchLoading": "Searching...",
+    "searchNoResults": "No results",
+    "searchCategories": {
+      "users": "Users",
+      "administrators": "Administrators",
+      "events": "Events",
+      "services": "Services"
+    }
   },
   "quick": {
     "title": "Quick actions",
@@ -214,14 +224,10 @@
     "totalRevenue": "Total revenue",
     "paymentsCalculated": "Calculated from saved payments",
     "persistentData": "Persistent app data",
-    "activeBranches": "Active locations",
-    "membersByLocation": "Member distribution by location",
-    "branchesDefined": "Locations defined in system",
     "savedTransactionsRevenue": "Revenue from saved transactions",
     "autoUpdated": "Automatically updated",
     "memberStatus": "Member status",
     "weeklyActivity": "Weekly activity",
-    "activeAutomations": "Active automations",
     "automationExpiryNotifications": "Service expiry notifications",
     "automationPaymentActivation": "Automatic activation after confirmed payment",
     "automationServiceExpiry": "Automatic expiry for consumed services",
@@ -240,20 +246,6 @@
       "pending": "Pending",
       "reserved": "Reserved",
       "consumed": "Consumed"
-    },
-    "automationLabels": {
-      "service_expiry_notifications": "Service expiry notifications",
-      "payment_activation": "Activation after confirmed payment",
-      "service_expiry": "Automatic service expiry",
-      "scheduled_announcements": "Scheduled announcement publishing",
-      "services_total": "Total defined services: {{count}}"
-    },
-    "automationHelpers": {
-      "service_expiry_notifications": "Checks expired, suspended, and soon-to-expire services.",
-      "payment_activation": "Tracks confirmed payments that can activate assignments.",
-      "service_expiry": "Monitors service assignments and usage consumption.",
-      "scheduled_announcements": "Checks announcements managed through the articles module.",
-      "services_total": "Total service definitions in the organization."
     }
   },
   "announcements": {
@@ -365,7 +357,6 @@
     "sort": "Sort",
     "date": "Date",
     "recurrenceDays": "Recurrence days",
-    "requiredService": "Required service",
     "requiresService": "Requires service{{name}}",
     "noRequiredService": "No required service",
     "location": "Location",
@@ -388,12 +379,13 @@
     "startTimeRequired": "Start time is required.",
     "endTimeRequired": "End time is required.",
     "startDateRequired": "Start date is required.",
-    "requiredServiceRequired": "Choose the required service.",
     "paymentAmountRequired": "Payment amount is required.",
     "paymentTypeRequired": "Currency is required.",
-    "sectionBasicInfo": "Basic information",
-    "sectionRecurrence": "Recurrence",
-    "sectionEligibilityPayment": "Eligibility & payment",
+    "formTabGeneral": "General",
+    "formTabSchedule": "Schedule",
+    "formTabLocationParticipants": "Location & participants",
+    "formTabAccessPayment": "Access & payment",
+    "formTabErrors": "Errors: {{count}}",
     "cancelOccurrenceError": "Could not cancel occurrence.",
     "cancelOccurrence": "Cancel occurrence",
     "cancelOccurrenceConfirmTitle": "Confirm occurrence cancellation",
@@ -508,12 +500,10 @@
     "monthView": "Month",
     "weekView": "Week",
     "moreOccurrences": "+{{count}} more",
-    "selectEligibleUsersHint": "Select one or more users eligible for the current occurrence.",
+    "selectEligibleUsersHint": "Select one or more users. Users who do not meet the requirements are marked and can only be added by forcing.",
     "eligible": "Eligible",
     "clearSelection": "Clear selection",
     "addParticipantsCount": "Add {{count}} participants",
-    "scanCard": "Scan card",
-    "scanCardPlaceholder": "The scanner fills in the code and presses Enter",
     "addQuick": "Quick add",
     "cardNotFound": "The card was not found or the search returned more than one user.",
     "userAlreadyParticipant": "{{name}} is already a participant in this occurrence.",
@@ -521,7 +511,33 @@
     "addedViaCardScanNote": "Added via card scan: {{code}}",
     "noParticipants": "There are no participants.",
     "paymentLabel": "Payment #{{id}}",
-    "eventFallbackTitle": "Event #{{id}}"
+    "eventFallbackTitle": "Event #{{id}}",
+    "serviceGroupsLabel": "Required services",
+    "serviceGroupsHint": "The member needs an active service from every group.",
+    "serviceGroupsAnyActiveHint": "Without groups, any active service is enough. Add groups to require specific services: one service in a group is enough, and every group must be satisfied.",
+    "serviceGroupTitle": "Group {{index}}",
+    "serviceGroupAnyOf": "any of",
+    "serviceGroupAnd": "AND",
+    "serviceGroupAdd": "Add group",
+    "serviceGroupRemove": "Delete group",
+    "serviceGroupEmpty": "No service selected. Empty groups are ignored on save.",
+    "serviceGroupAddService": "Add service to group",
+    "serviceGroupNoServicesLeft": "All services are already used",
+    "serviceGroupRemoveService": "Remove {{name}}",
+    "serviceGroupsOr": "or",
+    "serviceGroupsAnd": "and",
+    "requiresAnyActiveService": "Requires any active service",
+    "missingServiceGroupSingle": "Missing: {{name}}",
+    "missingServiceGroupAnyOf": "Missing one of: {{names}}",
+    "futureSkippedMissingService": "{{description}} ({{count}} skipped)",
+    "notMeetingRequirements": "Does not meet requirements",
+    "noActiveServiceShort": "No active service",
+    "forceNotAllowedHint": "Does not meet requirements. You need the check-in override right to force attendance.",
+    "forceAttendanceConfirm": "Force attendance for {{count}} members without the required services (no entries consumed, marked as exception).",
+    "forceNotAppliedToFuture": "Forcing applies only to this occurrence; these members will be skipped on future occurrences.",
+    "forcedParticipantsSummary": "Attendance forced for {{count}} members.",
+    "forcedParticipant": "Forced / exception",
+    "forcedParticipantHint": "Enrolled or checked in by exception, without the required services."
   },
   "reports": {
     "members": "Members report",
@@ -546,7 +562,7 @@
     "bankReconciliation": "Bank reconciliation",
     "receivables": "Service receivables",
     "exports": "Financial exports",
-    "refreshExport": "Refresh export status",
+    "refreshExport": "Refresh status",
     "downloadExport": "Download export",
     "downloadAllDocuments": "Download all",
     "documentType": "Document type",
@@ -649,7 +665,30 @@
       "full": "Full",
       "normal": "Normal",
       "underutilized": "Underutilized"
-    }
+    },
+    "exportHelp": {
+      "intro": "The financial export generates a file with every payment that matches the filters above, one row per payment. Useful for accounting, bank reconciliation or analysis in Excel. Generating it does not change any payment and sends no notifications.",
+      "activeFilters": "Filters applied to the export",
+      "activeFiltersHelp": "These are the filters set above, in the financial report. Grouping (day/month) does not matter here: the export lists payments one by one.",
+      "noFilters": "No filters set: the export will contain all payments.",
+      "period": "Period",
+      "step1": "Set the filters above.",
+      "step2": "Choose a format: CSV or XLSX.",
+      "step3": "The file is generated in the background. Click “Refresh status” until the status is “Completed”.",
+      "step4": "Click “Download export” to save the file.",
+      "csv": "Plain comma-separated text. Opens in any spreadsheet or accounting software.",
+      "xlsx": "Excel file, ready to open in Excel, LibreOffice or Google Sheets.",
+      "columns": "Columns: payment id, payment date, first name, last name, amount, status, payment method, paid service type and id, operator, location, bank reference, reconciliation date.",
+      "generate": "Generate {{format}}",
+      "inProgress": "The export is being prepared. Come back in a few seconds and refresh the status."
+    },
+    "exportStatuses": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "completed": "Completed",
+      "failed": "Failed"
+    },
+    "eventParticipationFilterRequired": "Apply at least one filter (period, category, location or time range) to see the list."
   },
   "members": {
     "title": "Member management",
@@ -1060,8 +1099,12 @@
     "currentClass": "Current class",
     "noOccurrences": "No active classes right now",
     "untitledClass": "Untitled class",
-    "searchLabel": "Code, phone, or email",
-    "searchPlaceholder": "Scan or enter the member code",
+    "searchLabel": "Code, phone, email, or name",
+    "searchPlaceholder": "Scan the code or type the member's name",
+    "candidatesTitle": "Choose the member",
+    "candidatesTruncated": "Only the first 20 are shown. Narrow your search.",
+    "memberInactive": "Inactive",
+    "selectCandidate": "Select",
     "scannerHint": "Keyboard scanners send the code and Enter.",
     "search": "Search",
     "loading": "Checking access...",
@@ -1082,6 +1125,8 @@
     "noClassSelected": "No class selected",
     "lastCheckIn": "Last check-in",
     "noLastCheckIn": "No previous check-in",
+    "recentCheckIns": "Latest checked-in members",
+    "noRecentCheckIns": "No recent check-ins.",
     "verdicts": {
       "allowed": "Access allowed",
       "override_allowed": "Access allowed by exception",
@@ -1089,10 +1134,12 @@
       "requires_payment": "Payment required",
       "document_expired": "Document expired",
       "refused": "Access refused",
-      "not_found": "Member not found"
+      "not_found": "Member not found",
+      "multiple_matches": "Multiple members"
     },
     "reasons": {
       "member_not_found": "No visible member matches the current search.",
+      "multiple_matches": "Several members match. Pick the right person from the list.",
       "member_inactive": "The member is inactive.",
       "document_expired": "An active document has expired.",
       "already_present": "The member is already marked present for this class.",

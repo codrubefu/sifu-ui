@@ -1,8 +1,8 @@
-import { Edit3, Filter, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react';
+import { Edit3, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Input, SectionCard, StatusBadge, SuccessMessage, Textarea } from '../../primitives';
+import { Button, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, Textarea } from '../../primitives';
 import { erpApiService, type ApiService, type ApiServiceUser, type ServiceExpirationRule, type ServiceType } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
 import { formatDeviceDate } from '../../../utils/erp/formatters';
@@ -27,6 +27,8 @@ type ServiceForm = {
 
 type ServicesViewProps = {
   openOnMount?: boolean;
+  // Initial list search (e.g. from `?search=` when opened from the global header search).
+  initialSearch?: string;
 };
 
 const emptyForm: ServiceForm = {
@@ -95,7 +97,7 @@ function expirationRuleLabel(rule: ServiceExpirationRule | undefined, t: ReturnT
   return t(`services.expirationRules.${rule ?? 'duration'}`);
 }
 
-export function ServicesView({ openOnMount = false }: ServicesViewProps = {}) {
+export function ServicesView({ openOnMount = false, initialSearch = '' }: ServicesViewProps = {}) {
   const { t } = useTranslation();
   const { hasAnyRight } = useAuth();
   const navigate = useNavigate();
@@ -104,7 +106,7 @@ export function ServicesView({ openOnMount = false }: ServicesViewProps = {}) {
   const membersServiceId = membersMatch ? Number(membersMatch[1]) : null;
   const [services, setServices] = useState<ApiService[]>([]);
   const [serviceMembers, setServiceMembers] = useState<ApiServiceUser[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [perPage, setPerPage] = useState(15);
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'inactive'>('all');
   const [loading, setLoading] = useState(false);
@@ -149,8 +151,8 @@ export function ServicesView({ openOnMount = false }: ServicesViewProps = {}) {
   const loadServices = useCallback(() => fetchServices(searchTerm, perPage, activeFilter), [activeFilter, fetchServices, perPage, searchTerm]);
 
   useEffect(() => {
-    void fetchServices('', 15, 'all');
-  }, [fetchServices]);
+    void fetchServices(initialSearch, 15, 'all');
+  }, [fetchServices, initialSearch]);
 
   useEffect(() => {
     if ((openOnMount || ['/erp/services/new', '/erp/services/new'].includes(location.pathname)) && hasAnyRight(['services.create', 'services.manage'])) {
@@ -418,9 +420,6 @@ export function ServicesView({ openOnMount = false }: ServicesViewProps = {}) {
         title={t('services.managementTitle')}
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={resetFilters} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
-              <Filter className="mr-2 inline h-4 w-4" />{t('users.resetFilters')}
-            </button>
             <button onClick={() => void loadServices()} className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50">
               <RefreshCw className="mr-2 inline h-4 w-4" />{t('common.refresh')}
             </button>
@@ -432,34 +431,35 @@ export function ServicesView({ openOnMount = false }: ServicesViewProps = {}) {
           </div>
         }
       >
-        <div className="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 md:grid-cols-[minmax(0,1fr)_150px_150px_auto]">
-          <Input
-            label={t('common.search')}
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') void loadServices();
-            }}
-            placeholder={t('services.searchPlaceholder')}
-          />
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">{t('common.status')}</span>
-            <select value={activeFilter} onChange={(event) => setActiveFilter(event.target.value as typeof activeFilter)} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100">
+        <FilterBar
+          className="mb-4"
+          onReset={resetFilters}
+          hasActiveFilters={Boolean(searchTerm) || activeFilter !== 'all' || perPage !== 15}
+          actions={<Button size="sm" variant="dark" onClick={() => void loadServices()}>{t('common.search')}</Button>}
+        >
+          <FilterField label={t('common.search')} width="search">
+            <FilterInput
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') void loadServices();
+              }}
+              placeholder={t('services.searchPlaceholder')}
+            />
+          </FilterField>
+          <FilterField label={t('common.status')} width="sm">
+            <FilterSelect value={activeFilter} onChange={(event) => setActiveFilter(event.target.value as typeof activeFilter)}>
               <option value="all">{t('common.all')}</option>
               <option value="active">{t('services.active')}</option>
               <option value="inactive">{t('services.inactive')}</option>
-            </select>
-          </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700">{t('users.perPage')}</span>
-            <select value={perPage} onChange={(event) => setPerPage(Number(event.target.value))} className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100">
+            </FilterSelect>
+          </FilterField>
+          <FilterField label={t('users.perPage')} width="xs">
+            <FilterSelect value={perPage} onChange={(event) => setPerPage(Number(event.target.value))}>
               {[10, 15, 25, 50].map((value) => <option key={value} value={value}>{value}</option>)}
-            </select>
-          </label>
-          <div className="flex items-end">
-            <button onClick={() => void loadServices()} className="h-10 w-full rounded-lg bg-slate-900 px-4 text-sm font-medium text-white">{t('common.search')}</button>
-          </div>
-        </div>
+            </FilterSelect>
+          </FilterField>
+        </FilterBar>
 
         {error ? <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
 
