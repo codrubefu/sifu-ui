@@ -537,7 +537,11 @@
     "forceNotAppliedToFuture": "Forcing applies only to this occurrence; these members will be skipped on future occurrences.",
     "forcedParticipantsSummary": "Attendance forced for {{count}} members.",
     "forcedParticipant": "Forced / exception",
-    "forcedParticipantHint": "Enrolled or checked in by exception, without the required services."
+    "forcedParticipantHint": "Enrolled or checked in by exception, without the required services.",
+    "invoiceEventNotPayable": "The event has no payment configured (price/currency); an invoice cannot be issued.",
+    "invoiceParticipantCancelled": "The participation is cancelled; an invoice cannot be issued.",
+    "invoiceLabel": "Invoice {{number}}",
+    "downloadReceipt": "Receipt {{number}}"
   },
   "reports": {
     "members": "Members report",
@@ -622,7 +626,8 @@
       "outstanding": "Outstanding",
       "total": "Total",
       "reconciled": "Reconciled",
-      "unreconciled": "Unreconciled"
+      "unreconciled": "Unreconciled",
+      "byTypeSplit": "Services: {{service}} / Events: {{event}}"
     },
     "criteria": {
       "title": "Criteria",
@@ -688,7 +693,8 @@
       "completed": "Completed",
       "failed": "Failed"
     },
-    "eventParticipationFilterRequired": "Apply at least one filter (period, category, location or time range) to see the list."
+    "eventParticipationFilterRequired": "Apply at least one filter (period, category, location or time range) to see the list.",
+    "sourceEvent": "Event"
   },
   "members": {
     "title": "Member management",
@@ -736,7 +742,8 @@
     "type": "Service type",
     "types": {
       "membership": "Membership",
-      "access_pass": "Access pass"
+      "access_pass": "Access pass",
+      "event": "Event"
     },
     "expirationRule": "Expiration rule",
     "expirationRules": {
@@ -1048,7 +1055,29 @@
     "editCardTitle": "Edit {{label}} #{{id}}",
     "addCardTitle": "Add {{label}}",
     "loadingList": "Loading {{label}}...",
-    "emptyList": "No {{label}} match the current filter."
+    "emptyList": "No {{label}} match the current filter.",
+    "filters": {
+      "active": "Active",
+      "activeAll": "All",
+      "activeYes": "Active",
+      "activeNo": "Inactive",
+      "hasActiveService": "Active service",
+      "service": "Service",
+      "allServices": "All services",
+      "expiringIn": "Expires in",
+      "expiringAny": "Any time",
+      "expiringDays": "{{count}} days",
+      "grade": "Grade",
+      "allGrades": "All grades",
+      "location": "Location",
+      "allLocations": "All locations",
+      "documentExpired": "Expired documents",
+      "sort": "Sort",
+      "sortName": "Name",
+      "sortNewest": "Newest",
+      "sortOldest": "Oldest",
+      "serviceExpiringHint": "The selected service and the expiry are checked separately: the expiry may come from another active service."
+    }
   },
   "userDocuments": {
     "documents": "Documents",

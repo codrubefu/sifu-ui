@@ -537,7 +537,11 @@
     "forceNotAppliedToFuture": "Forțarea se aplică doar acestei apariții; la aparițiile viitoare acești membri vor fi săriți.",
     "forcedParticipantsSummary": "Prezență forțată pentru {{count}} membri.",
     "forcedParticipant": "Forțat / excepție",
-    "forcedParticipantHint": "Înscris sau prezent prin excepție, fără serviciile necesare."
+    "forcedParticipantHint": "Înscris sau prezent prin excepție, fără serviciile necesare.",
+    "invoiceEventNotPayable": "Evenimentul nu are plata configurata (pret/moneda), nu se poate emite factura.",
+    "invoiceParticipantCancelled": "Participarea este anulata, nu se poate emite factura.",
+    "invoiceLabel": "Factura {{number}}",
+    "downloadReceipt": "Chitanta {{number}}"
   },
   "reports": {
     "members": "Raport membri",
@@ -637,7 +641,8 @@
       "outstanding": "Restant",
       "total": "Total",
       "reconciled": "Reconciliat",
-      "unreconciled": "Nereconciliat"
+      "unreconciled": "Nereconciliat",
+      "byTypeSplit": "Servicii: {{service}} / Evenimente: {{event}}"
     },
     "serviceExpirationCategories": {
       "expiring_soon": "Expira curand",
@@ -688,7 +693,8 @@
       "completed": "Finalizat",
       "failed": "Eșuat"
     },
-    "eventParticipationFilterRequired": "Aplică cel puțin un filtru (perioadă, categorie, locație sau interval orar) ca să vezi lista."
+    "eventParticipationFilterRequired": "Aplică cel puțin un filtru (perioadă, categorie, locație sau interval orar) ca să vezi lista.",
+    "sourceEvent": "Eveniment"
   },
   "members": {
     "title": "Management membri",
@@ -736,7 +742,8 @@
     "type": "Tip serviciu",
     "types": {
       "membership": "Membership",
-      "access_pass": "Access pass"
+      "access_pass": "Access pass",
+      "event": "Eveniment"
     },
     "expirationRule": "Regula expirare",
     "expirationRules": {
@@ -1048,7 +1055,29 @@
     "editCardTitle": "Editare {{label}} #{{id}}",
     "addCardTitle": "Adaugare {{label}}",
     "loadingList": "Se incarca {{label}}...",
-    "emptyList": "Nu exista {{label}} pentru filtrul curent."
+    "emptyList": "Nu exista {{label}} pentru filtrul curent.",
+    "filters": {
+      "active": "Activ",
+      "activeAll": "Toti",
+      "activeYes": "Activ",
+      "activeNo": "Inactiv",
+      "hasActiveService": "Serviciu activ",
+      "service": "Serviciu",
+      "allServices": "Toate serviciile",
+      "expiringIn": "Expira in",
+      "expiringAny": "Oricand",
+      "expiringDays": "{{count}} zile",
+      "grade": "Grad",
+      "allGrades": "Toate gradele",
+      "location": "Locatie",
+      "allLocations": "Toate locatiile",
+      "documentExpired": "Documente expirate",
+      "sort": "Sortare",
+      "sortName": "Nume",
+      "sortNewest": "Cele mai noi",
+      "sortOldest": "Cele mai vechi",
+      "serviceExpiringHint": "Serviciul ales si expirarea se verifica separat: expirarea poate veni de la alt serviciu activ."
+    }
   },
   "userDocuments": {
     "documents": "Documente",

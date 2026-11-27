@@ -1,4 +1,4 @@
-import { CreditCard, Download, Plus, RefreshCw, Save, ShieldAlert, Trash2, X } from 'lucide-react';
+import { CreditCard, Download, FileText, Plus, RefreshCw, Save, ShieldAlert, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eventService, type ApiValidationError, type EventItem, type EventParticipant, type ParticipantStatus } from '../../../services/eventService';
@@ -25,6 +25,9 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
   const [attendancePdfLoading, setAttendancePdfLoading] = useState(false);
   const [attendancePdfError, setAttendancePdfError] = useState('');
   const [savingParticipantId, setSavingParticipantId] = useState<number | null>(null);
+  const [invoiceLoadingUserId, setInvoiceLoadingUserId] = useState<number | null>(null);
+  const [documentDownloadKey, setDocumentDownloadKey] = useState<string | null>(null);
+  const [documentError, setDocumentError] = useState('');
   const [participantDrafts, setParticipantDrafts] = useState<Record<number, { status: ParticipantStatus; notes: string }>>({});
   const permissions = usePermissions();
 
@@ -98,6 +101,51 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
     paymentsByParticipant.set(payment.model_id, [...current, payment]);
   });
 
+  const generateInvoice = async (userId: number) => {
+    setInvoiceLoadingUserId(userId);
+    setDocumentError('');
+    try {
+      await eventService.generateParticipantInvoice(id, userId);
+      await reload();
+      onNotify?.({ type: 'success', message: t('services.invoiceGenerated') });
+    } catch (err) {
+      const apiError = err as ApiValidationError;
+      setDocumentError(apiError.reason === 'event_not_payable'
+        ? t('events.invoiceEventNotPayable')
+        : apiError.reason === 'participant_cancelled'
+          ? t('events.invoiceParticipantCancelled')
+          : apiError.message || t('services.invoiceGenerateError'));
+    } finally {
+      setInvoiceLoadingUserId(null);
+    }
+  };
+
+  const downloadInvoice = async (userId: number, invoiceNumber: string, format: 'pdf' | 'xml') => {
+    setDocumentDownloadKey(`invoice-${userId}-${format}`);
+    setDocumentError('');
+    try {
+      downloadBlob(await eventService.downloadParticipantInvoice(id, userId, format), `${format === 'xml' ? 'efactura' : 'factura'}-${invoiceNumber}.${format}`);
+    } catch (err) {
+      setDocumentError(err instanceof Error ? err.message : t('services.invoiceDownloadError'));
+    } finally {
+      setDocumentDownloadKey(null);
+    }
+  };
+
+  const downloadReceipt = async (payment: ApiPayment) => {
+    setDocumentDownloadKey(`receipt-${payment.id}`);
+    setDocumentError('');
+    try {
+      downloadBlob(await paymentService.downloadReceipt(payment.id), `receipt-${payment.receipt_number ?? payment.id}.pdf`);
+    } catch (err) {
+      setDocumentError(err instanceof Error ? err.message : t('payments.receiptDownloadError'));
+    } finally {
+      setDocumentDownloadKey(null);
+    }
+  };
+
+  const eventRequiresPayment = Boolean(occurrence?.event?.requires_payment);
+
   const downloadAttendancePdf = async () => {
     setAttendancePdfLoading(true);
     setAttendancePdfError('');
@@ -131,6 +179,7 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
       {showAdd ? <AddParticipantsPanel occurrenceId={id} event={occurrence?.event} availableSlots={occurrence?.available_places} onClose={() => onShowAddChange(false)} onSaved={(summaryMessage) => { onShowAddChange(false); void reload(); onParticipantsChanged?.(); if (summaryMessage) onNotify?.({ type: 'success', message: summaryMessage }); }} /> : null}
       {error ? <p className="text-red-600">{error}</p> : null}
       {attendancePdfError ? <p className="mb-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{attendancePdfError}</p> : null}
+      {documentError ? <p className="mb-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{documentError}</p> : null}
       {paymentsError ? <p className="mb-3 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{paymentsError}</p> : null}
 
       <div className="mb-3 flex justify-end">
@@ -169,8 +218,25 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
                         <div key={payment.id} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
                           <p className="text-xs font-medium text-slate-900">{t('events.paymentLabel', { id: payment.id })} - {formatCurrency(payment.amount)}</p>
                           <p className="text-xs text-slate-500">{paymentMethodLabel(payment)} - {formatApiDate(payment.paid_at)}</p>
+                          {payment.status === 'confirmed' && payment.receipt_number ? (
+                            <button onClick={() => void downloadReceipt(payment)} disabled={documentDownloadKey === `receipt-${payment.id}`} className="mt-2 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 disabled:opacity-60">
+                              <Download className="h-3.5 w-3.5" />{t('events.downloadReceipt', { number: payment.receipt_number })}
+                            </button>
+                          ) : null}
                         </div>
                       )) : <p className="text-xs text-slate-400">{paymentsLoading ? t('events.loadingPayments') : t('events.noPayments')}</p>}
+                      {eventRequiresPayment && participant.invoice_number ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-medium text-slate-700">{t('events.invoiceLabel', { number: participant.invoice_number })}</span>
+                          <button onClick={() => void downloadInvoice(userId, participant.invoice_number ?? '', 'pdf')} disabled={documentDownloadKey === `invoice-${userId}-pdf`} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 disabled:opacity-60"><Download className="h-3.5 w-3.5" />{t('services.invoicePdf')}</button>
+                          <button onClick={() => void downloadInvoice(userId, participant.invoice_number ?? '', 'xml')} disabled={documentDownloadKey === `invoice-${userId}-xml`} className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-700 disabled:opacity-60"><Download className="h-3.5 w-3.5" />{t('services.invoiceXml')}</button>
+                        </div>
+                      ) : null}
+                      {eventRequiresPayment && !participant.invoice_number && permissions.canManageParticipants && participant.status !== 'cancelled' ? (
+                        <button onClick={() => void generateInvoice(userId)} disabled={invoiceLoadingUserId === userId} className="inline-flex items-center gap-1 rounded-md border border-indigo-200 bg-white px-2 py-1 text-xs font-medium text-indigo-700 disabled:opacity-60">
+                          <FileText className="h-3.5 w-3.5" />{invoiceLoadingUserId === userId ? t('services.generatingInvoice') : t('services.generateInvoice')}
+                        </button>
+                      ) : null}
                     </div>
                   </td>
                   <td className="py-4">{participant.user?.email ?? participant.email ?? '-'}</td>

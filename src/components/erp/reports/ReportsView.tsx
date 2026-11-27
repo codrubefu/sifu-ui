@@ -10,6 +10,7 @@ import {
   reportingService,
   type EventParticipationReport,
   type FinancialDocument,
+  type ReceivablesTotals,
   type FinancialReportAggregate,
   type FinancialReportFilters,
   type ReportExport,
@@ -401,6 +402,13 @@ export function ReportsView(props: ReportsViewProps) {
     }
   };
 
+  // Service vs. event split of the receivables KPIs (`receivables.by_type`).
+  const receivablesSplit = (key: keyof ReceivablesTotals) => {
+    const byType = report?.receivables.by_type;
+    if (!byType) return undefined;
+    return t('reports.kpis.byTypeSplit', { service: formatCurrency(byType.service?.[key] ?? 0), event: formatCurrency(byType.event?.[key] ?? 0) });
+  };
+
   const downloadDocument = async (document: FinancialDocument, format: 'pdf' | 'xml' = 'pdf') => {
     const key = `${document.type}-${document.id}-${format}`;
     setDocumentDownloadKey(key);
@@ -593,9 +601,9 @@ export function ReportsView(props: ReportsViewProps) {
                 <Kpi label={t('reports.kpis.refunded')} value={formatCurrency(report.totals.refunded)} />
                 <Kpi label={t('reports.kpis.net')} value={formatCurrency(report.totals.net)} />
                 <Kpi label={t('reports.kpis.renewals')} value={String(report.renewals)} />
-                <Kpi label={t('reports.kpis.invoiced')} value={formatCurrency(report.receivables.invoiced)} helper={t('reports.receivables')} />
-                <Kpi label={t('reports.kpis.paid')} value={formatCurrency(report.receivables.paid)} />
-                <Kpi label={t('reports.kpis.outstanding')} value={formatCurrency(report.receivables.outstanding)} />
+                <Kpi label={t('reports.kpis.invoiced')} value={formatCurrency(report.receivables.invoiced)} helper={[t('reports.receivables'), receivablesSplit('invoiced')].filter(Boolean).join(' - ')} />
+                <Kpi label={t('reports.kpis.paid')} value={formatCurrency(report.receivables.paid)} helper={receivablesSplit('paid')} />
+                <Kpi label={t('reports.kpis.outstanding')} value={formatCurrency(report.receivables.outstanding)} helper={receivablesSplit('outstanding')} />
                 <Kpi label={t('reports.kpis.unreconciled')} value={formatCurrency(report.bank_reconciliation.unreconciled)} helper={`${t('reports.kpis.reconciled')}: ${formatCurrency(report.bank_reconciliation.reconciled)}`} />
               </div>
               <div className="mt-5 h-72 rounded-lg border border-slate-200 bg-white p-4">
@@ -635,8 +643,8 @@ export function ReportsView(props: ReportsViewProps) {
                 <tbody>
                   {documents.length ? documents.map((document) => (
                     <tr key={`${document.type}-${document.id}`} className="border-b border-slate-100 transition-colors hover:bg-indigo-50/30">
-                      <td className="px-5 py-3 font-medium text-slate-900">{document.type_label}</td><td className="px-4 py-3 text-slate-600">{document.number}</td><td className="px-4 py-3 text-slate-600">{document.date}</td><td className="px-4 py-3 text-slate-600">{document.member || '-'}</td><td className="px-4 py-3 text-slate-600">{document.description}</td><td className="px-4 py-3 text-right font-medium text-slate-900">{formatCurrency(document.amount, document.currency ?? 'RON')}</td>
-                      <td className="px-5 py-3 text-right">{canExportReports ? <Button onClick={() => void downloadDocument(document, 'pdf')} disabled={documentDownloadKey === `${document.type}-${document.id}-pdf`} size="sm"><Download className="h-4 w-4" />PDF</Button> : null}{canExportReports && document.type === 'invoice' ? <Button onClick={() => void downloadDocument(document, 'xml')} disabled={documentDownloadKey === `${document.type}-${document.id}-xml`} size="sm"><Download className="h-4 w-4" />XML</Button> : null}</td>
+                      <td className="px-5 py-3 font-medium text-slate-900">{document.type_label}{document.source === 'event' ? <span className="ml-2 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{t('reports.sourceEvent')}</span> : null}</td><td className="px-4 py-3 text-slate-600">{document.number}</td><td className="px-4 py-3 text-slate-600">{document.date}</td><td className="px-4 py-3 text-slate-600">{document.member || '-'}</td><td className="px-4 py-3 text-slate-600">{document.description}</td><td className="px-4 py-3 text-right font-medium text-slate-900">{formatCurrency(document.amount, document.currency ?? 'RON')}</td>
+                      <td className="px-5 py-3 text-right">{canExportReports ? <Button onClick={() => void downloadDocument(document, 'pdf')} disabled={documentDownloadKey === `${document.type}-${document.id}-pdf`} size="sm"><Download className="h-4 w-4" />PDF</Button> : null}{canExportReports && (document.type === 'invoice' || document.type === 'event_invoice') ? <Button onClick={() => void downloadDocument(document, 'xml')} disabled={documentDownloadKey === `${document.type}-${document.id}-xml`} size="sm"><Download className="h-4 w-4" />XML</Button> : null}</td>
                     </tr>
                   )) : <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-500">{documentsLoading ? t('common.loading') : t('reports.noDocuments')}</td></tr>}
                 </tbody>

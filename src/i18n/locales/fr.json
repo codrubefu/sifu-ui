@@ -537,7 +537,11 @@
     "forceNotAppliedToFuture": "Le forçage s’applique uniquement à cette séance ; ces membres seront ignorés pour les séances futures.",
     "forcedParticipantsSummary": "Présence forcée pour {{count}} membres.",
     "forcedParticipant": "Forcé / exception",
-    "forcedParticipantHint": "Inscrit ou présent par exception, sans les services requis."
+    "forcedParticipantHint": "Inscrit ou présent par exception, sans les services requis.",
+    "invoiceEventNotPayable": "L'événement n'a pas de paiement configuré (prix/devise) ; impossible d'émettre la facture.",
+    "invoiceParticipantCancelled": "La participation est annulée ; impossible d'émettre la facture.",
+    "invoiceLabel": "Facture {{number}}",
+    "downloadReceipt": "Reçu {{number}}"
   },
   "reports": {
     "members": "Rapport des membres",
@@ -622,7 +626,8 @@
       "outstanding": "À encaisser",
       "total": "Total",
       "reconciled": "Rapproché",
-      "unreconciled": "Non rapproché"
+      "unreconciled": "Non rapproché",
+      "byTypeSplit": "Services : {{service}} / Événements : {{event}}"
     },
     "criteria": {
       "title": "Critères",
@@ -688,7 +693,8 @@
       "completed": "Terminé",
       "failed": "Échoué"
     },
-    "eventParticipationFilterRequired": "Appliquez au moins un filtre (période, catégorie, lieu ou plage horaire) pour voir la liste."
+    "eventParticipationFilterRequired": "Appliquez au moins un filtre (période, catégorie, lieu ou plage horaire) pour voir la liste.",
+    "sourceEvent": "Événement"
   },
   "members": {
     "title": "Gestion des membres",
@@ -736,7 +742,8 @@
     "type": "Type de service",
     "types": {
       "membership": "Abonnement",
-      "access_pass": "Pass d’accès"
+      "access_pass": "Pass d’accès",
+      "event": "Événement"
     },
     "expirationRule": "Règle d’expiration",
     "expirationRules": {
@@ -1048,7 +1055,29 @@
     "editCardTitle": "Modifier {{label}} n° {{id}}",
     "addCardTitle": "Ajouter {{label}}",
     "loadingList": "Chargement de {{label}}...",
-    "emptyList": "Aucun résultat pour {{label}} avec le filtre actuel."
+    "emptyList": "Aucun résultat pour {{label}} avec le filtre actuel.",
+    "filters": {
+      "active": "Actif",
+      "activeAll": "Tous",
+      "activeYes": "Actif",
+      "activeNo": "Inactif",
+      "hasActiveService": "Service actif",
+      "service": "Service",
+      "allServices": "Tous les services",
+      "expiringIn": "Expire dans",
+      "expiringAny": "N'importe quand",
+      "expiringDays": "{{count}} jours",
+      "grade": "Grade",
+      "allGrades": "Tous les grades",
+      "location": "Lieu",
+      "allLocations": "Tous les lieux",
+      "documentExpired": "Documents expirés",
+      "sort": "Tri",
+      "sortName": "Nom",
+      "sortNewest": "Plus récents",
+      "sortOldest": "Plus anciens",
+      "serviceExpiringHint": "Le service choisi et l'expiration sont vérifiés séparément : l'expiration peut venir d'un autre service actif."
+    }
   },
   "userDocuments": {
     "documents": "Documents",

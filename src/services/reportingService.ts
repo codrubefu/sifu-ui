@@ -18,6 +18,14 @@ export type FinancialReportFilters = {
   segment_id?: number;
 };
 
+export type ObligationType = 'service' | 'event';
+
+export type ReceivablesTotals = {
+  invoiced: number;
+  paid: number;
+  outstanding: number;
+};
+
 export type FinancialReportAggregate = {
   totals: {
     confirmed: number;
@@ -29,10 +37,9 @@ export type FinancialReportAggregate = {
     period: string;
     total: number;
   }>;
-  receivables: {
-    invoiced: number;
-    paid: number;
-    outstanding: number;
+  // Obligations from service assignments and from paid-event participations.
+  receivables: ReceivablesTotals & {
+    by_type?: Record<ObligationType, ReceivablesTotals>;
   };
   renewals: number;
   bank_reconciliation: {
@@ -56,7 +63,8 @@ export type ReportExport = {
   updated_at?: string | null;
 };
 
-export type FinancialDocumentType = 'invoice' | 'payment_note' | 'receipt';
+// `event_invoice`: on-demand invoice for an event participation (id = event_occurrence_user.id).
+export type FinancialDocumentType = 'invoice' | 'event_invoice' | 'payment_note' | 'receipt';
 
 export type FinancialDocument = {
   id: number;
@@ -70,6 +78,8 @@ export type FinancialDocument = {
   currency?: string | null;
   filename: string;
   xml_filename?: string | null;
+  source?: ObligationType | null;
+  event_id?: number | null;
 };
 
 export type ServiceExpirationCategory = 'expiring_soon' | 'expired' | 'suspended' | 'not_renewed';

@@ -2,7 +2,8 @@ import { relationLabels, mergeById, todayDate, serviceAssignmentsFromUser, servi
 import { ChevronLeft, ChevronRight, Download, Edit3, Eye, EyeOff, FileText, MoreVertical, Plus, RefreshCw, Save, ScanLine, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ApiClientError } from '../../../api/apiClient';
 import { Button, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, Textarea } from '../../primitives';
 import { erpApiService, type ApiActivity, type ApiCustomField, type ApiCustomFieldValue, type ApiCustomFieldValues, type ApiGrade, type ApiGroup, type ApiLocation, type ApiPaginated, type ApiPayment, type ApiService, type ApiUser, type ApiUserEvent, type ApiUserGrade, type ApiUserService, type ApiUserServiceAssignment } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
@@ -57,9 +58,37 @@ export type UserManagementViewProps = {
   newEntityLabel?: string;
   showGroupsInList?: boolean;
   useRelationTabs?: boolean;
-  // Initial list search (e.g. from `?search=` when opened from the global header search).
-  initialSearch?: string;
 };
+
+// List filters live in the URL query string (next to `?search=`), so they survive refresh.
+// Param names/values mirror the API contract on GET /clients, /users, /administrators.
+const LIST_FILTER_KEYS = ['active', 'has_active_service', 'service_id', 'service_expiring_days', 'grade_id', 'location_id', 'document_expired', 'sort'] as const;
+type ListFilterKey = typeof LIST_FILTER_KEYS[number];
+type ListQuery = Partial<Record<ListFilterKey | 'search', string>>;
+// Administrators only get the filters that make sense for staff accounts.
+const ADMIN_FILTER_KEYS: readonly ListFilterKey[] = ['active', 'location_id', 'sort'];
+// Filters rendered under "More filters" (counted in the badge).
+const MORE_FILTER_KEYS: readonly ListFilterKey[] = ['service_id', 'service_expiring_days', 'grade_id', 'location_id', 'document_expired', 'sort'];
+const EXPIRING_DAY_OPTIONS = ['7', '14', '30'];
+
+function listQueryFromParams(params: URLSearchParams, allowedKeys: readonly ListFilterKey[]) {
+  const query = new URLSearchParams();
+  const search = params.get('search')?.trim();
+  if (search) query.set('search', search);
+  allowedKeys.forEach((key) => {
+    const value = params.get(key);
+    if (value) query.set(key, value);
+  });
+  return query.toString();
+}
+
+function apiErrorMessage(err: unknown, fallback: string) {
+  if (err instanceof ApiClientError && err.errors) {
+    const details = Object.values(err.errors).flat().filter(Boolean);
+    if (details.length) return details.join(' ');
+  }
+  return err instanceof Error ? err.message : fallback;
+}
 
 const emptyForm: UserForm = {
   user_code: '',
@@ -418,7 +447,6 @@ export function UserManagementView({
   entityLabel,
   showGroupsInList = false,
   useRelationTabs = false,
-  initialSearch = '',
 }: UserManagementViewProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -443,7 +471,20 @@ export function UserManagementView({
   const [userEventsLoading, setUserEventsLoading] = useState(false);
   const [userEventsError, setUserEventsError] = useState('');
   const [customFields, setCustomFields] = useState<ApiCustomField[]>([]);
-  const [searchTerm, setSearchTerm] = useState(initialSearch);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const filterKeys = resource === 'administrators' ? ADMIN_FILTER_KEYS : LIST_FILTER_KEYS;
+  // Serialized list query (search + filters) derived from the URL; the single source of truth.
+  const listQuery = useMemo(() => listQueryFromParams(searchParams, filterKeys), [searchParams, filterKeys]);
+  const listFilters = useMemo<ListQuery>(() => Object.fromEntries(new URLSearchParams(listQuery)), [listQuery]);
+  const routeSearch = listFilters.search ?? '';
+  const [searchTerm, setSearchTerm] = useState(routeSearch);
+  const [syncedRouteSearch, setSyncedRouteSearch] = useState(routeSearch);
+  if (syncedRouteSearch !== routeSearch) {
+    // `?search=` changed from outside (e.g. global header search): refresh the draft input.
+    setSyncedRouteSearch(routeSearch);
+    setSearchTerm(routeSearch);
+  }
+  const lookupsRequestedRef = useRef(false);
   const [perPage, setPerPage] = useState(15);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState({ current_page: 1, last_page: 1, per_page: 15, total: 0 });
@@ -668,12 +709,12 @@ export function UserManagementView({
     }
   }, [canViewUserEvents, t]);
 
-  const fetchUsers = useCallback(async (search: string, limit: number, nextPage: number) => {
+  const fetchUsers = useCallback(async (query: ListQuery, limit: number, nextPage: number) => {
     setLoading(true);
     setError('');
     try {
       const payload = await erpApiService.listPaginated<ApiUser>(resource, {
-        search: search.trim(),
+        ...query,
         page: nextPage,
         per_page: limit,
       });
@@ -681,13 +722,14 @@ export function UserManagementView({
       setPagination(paginationFrom(payload, nextPage, limit));
       setPage(paginationFrom(payload, nextPage, limit).current_page);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('users.loadError', { label: resolvedCountLabel }));
+      // Invalid filter values come back as 422 with field errors; show them as-is.
+      setError(apiErrorMessage(err, t('users.loadError', { label: resolvedCountLabel })));
     } finally {
       setLoading(false);
     }
   }, [resolvedCountLabel, resource, t]);
 
-  const loadUsers = useCallback((nextPage = page) => fetchUsers(searchTerm, perPage, nextPage), [fetchUsers, searchTerm, perPage, page]);
+  const loadUsers = useCallback((nextPage = page) => fetchUsers(listFilters, perPage, nextPage), [fetchUsers, listFilters, perPage, page]);
 
   useEffect(() => {
     const term = parentSearchTerm.trim();
@@ -793,10 +835,14 @@ export function UserManagementView({
   }, [editing, loadServicePayments, loadUsers]);
 
   useEffect(() => {
-    void loadLookups();
-    void loadGrades();
-    void fetchUsers(initialSearch, 15, 1);
-  }, [fetchUsers, initialSearch, loadGrades, loadLookups]);
+    if (!lookupsRequestedRef.current) {
+      lookupsRequestedRef.current = true;
+      void loadLookups();
+      void loadGrades();
+    }
+    // Any change of the URL filters or page size reloads the list from page 1.
+    void fetchUsers(Object.fromEntries(new URLSearchParams(listQuery)), perPage, 1);
+  }, [fetchUsers, listQuery, perPage, loadGrades, loadLookups]);
 
   useEffect(() => {
     if (!paymentServiceId || paymentForm.id) return;
@@ -824,15 +870,39 @@ export function UserManagementView({
     void loadUserEvents(editing.id, userEventsPage);
   }, [activeFormTab, editing, loadUserEvents, userEventsPage]);
 
+  const updateListParams = (changes: ListQuery) => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      Object.entries(changes).forEach(([key, value]) => {
+        if (value) next.set(key, value);
+        else next.delete(key);
+      });
+      return next;
+    }, { replace: true });
+    setPage(1);
+  };
+
+  const submitSearch = () => {
+    const term = searchTerm.trim();
+    // Same term: the URL does not change, so reload explicitly.
+    if (term === routeSearch) void fetchUsers(listFilters, perPage, 1);
+    else updateListParams({ search: term });
+  };
+
   const resetFilters = () => {
     setSearchTerm('');
     setPerPage(15);
-    setPage(1);
-    void fetchUsers('', 15, 1);
+    updateListParams(Object.fromEntries(['search', ...LIST_FILTER_KEYS].map((key) => [key, ''])));
   };
 
+  const filterValue = (key: ListFilterKey) => listFilters[key] ?? '';
+  const visibleMoreKeys = MORE_FILTER_KEYS.filter((key) => filterKeys.includes(key) && (key !== 'grade_id' || canViewGrades));
+  const moreActiveCount = visibleMoreKeys.filter((key) => filterValue(key)).length;
+  const hasActiveListFilters = Boolean(routeSearch || searchTerm) || perPage !== 15 || filterKeys.some((key) => filterValue(key));
+  const listPath = () => ({ pathname: '/erp/members', search: location.search });
+
   const startCreate = () => {
-    if (resource === 'clients') navigate('/erp/members');
+    if (resource === 'clients') navigate(listPath());
     setEditing(null);
     setForm(emptyForm);
     setSuccess('');
@@ -869,7 +939,7 @@ export function UserManagementView({
 
   const startEdit = useCallback(async (user: ApiUser, updateUrl = true) => {
     if (updateUrl && resource === 'clients') {
-      navigate(`/erp/members/${user.id}`);
+      navigate({ pathname: `/erp/members/${user.id}`, search: location.search });
     }
     let selectedUser = user;
     try {
@@ -915,10 +985,10 @@ export function UserManagementView({
     setInvoiceDownloadKey(null);
     setFormOpen(true);
     void loadServicePayments(selectedUser, serviceAssignmentsFromUser(selectedUser));
-  }, [loadServicePayments, navigate, resource]);
+  }, [loadServicePayments, location.search, navigate, resource]);
 
   const closeForm = () => {
-    if (resource === 'clients') navigate('/erp/members');
+    if (resource === 'clients') navigate(listPath());
     setFormOpen(false);
     setEditing(null);
     setForm(emptyForm);
@@ -954,7 +1024,7 @@ export function UserManagementView({
     if (resource !== 'clients' || !routeUserId) return;
     const userId = Number(routeUserId);
     if (!Number.isFinite(userId) || userId <= 0) {
-      navigate('/erp/members', { replace: true });
+      navigate({ pathname: '/erp/members', search: location.search }, { replace: true });
       return;
     }
     if (editing?.id === userId && formOpen) return;
@@ -968,7 +1038,7 @@ export function UserManagementView({
       } catch (err) {
         if (!disposed) {
           setError(err instanceof Error ? err.message : t('users.loadError', { label: resolvedSingularLabel }));
-          navigate('/erp/members', { replace: true });
+          navigate({ pathname: '/erp/members', search: location.search }, { replace: true });
         }
       }
     };
@@ -977,7 +1047,7 @@ export function UserManagementView({
     return () => {
       disposed = true;
     };
-  }, [editing?.id, formOpen, navigate, resolvedSingularLabel, resource, routeUserId, startEdit, t]);
+  }, [editing?.id, formOpen, location.search, navigate, resolvedSingularLabel, resource, routeUserId, startEdit, t]);
 
   const persistServiceAssignments = async (nextServices: ApiUserServiceAssignment[]) => {
     if (!editing) return;
@@ -2039,33 +2109,101 @@ export function UserManagementView({
         <FilterBar
           className="mb-4"
           onReset={resetFilters}
-          hasActiveFilters={Boolean(searchTerm) || perPage !== 15}
-          actions={<Button size="sm" variant="dark" onClick={() => {
-            setPage(1);
-            void fetchUsers(searchTerm, perPage, 1);
-          }}>{t('common.search')}</Button>}
+          hasActiveFilters={hasActiveListFilters}
+          more={visibleMoreKeys.length ? (
+            <>
+              {visibleMoreKeys.includes('service_id') ? (
+                <FilterField label={t('users.filters.service')} width="lg">
+                  <FilterSelect value={filterValue('service_id')} onChange={(event) => updateListParams({ service_id: event.target.value })}>
+                    <option value="">{t('users.filters.allServices')}</option>
+                    {services.map((service) => <option key={service.id} value={service.id}>{service.name}</option>)}
+                  </FilterSelect>
+                </FilterField>
+              ) : null}
+              {visibleMoreKeys.includes('service_expiring_days') ? (
+                <FilterField label={t('users.filters.expiringIn')} width="sm">
+                  <FilterSelect value={filterValue('service_expiring_days')} onChange={(event) => updateListParams({ service_expiring_days: event.target.value })}>
+                    <option value="">{t('users.filters.expiringAny')}</option>
+                    {[...new Set([...EXPIRING_DAY_OPTIONS, filterValue('service_expiring_days')].filter(Boolean))].map((days) => (
+                      <option key={days} value={days}>{t('users.filters.expiringDays', { count: Number(days) })}</option>
+                    ))}
+                  </FilterSelect>
+                </FilterField>
+              ) : null}
+              {visibleMoreKeys.includes('grade_id') ? (
+                <FilterField label={t('users.filters.grade')}>
+                  <FilterSelect value={filterValue('grade_id')} onChange={(event) => updateListParams({ grade_id: event.target.value })}>
+                    <option value="">{t('users.filters.allGrades')}</option>
+                    {grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.name}</option>)}
+                  </FilterSelect>
+                </FilterField>
+              ) : null}
+              {visibleMoreKeys.includes('location_id') ? (
+                <FilterField label={t('users.filters.location')}>
+                  <FilterSelect value={filterValue('location_id')} onChange={(event) => updateListParams({ location_id: event.target.value })}>
+                    <option value="">{t('users.filters.allLocations')}</option>
+                    {locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                  </FilterSelect>
+                </FilterField>
+              ) : null}
+              {visibleMoreKeys.includes('document_expired') ? (
+                <FilterField label={t('users.filters.documentExpired')} width="sm">
+                  <FilterSelect value={filterValue('document_expired')} onChange={(event) => updateListParams({ document_expired: event.target.value })}>
+                    <option value="">{t('users.filters.activeAll')}</option>
+                    <option value="1">{t('common.yes')}</option>
+                    <option value="0">{t('common.no')}</option>
+                  </FilterSelect>
+                </FilterField>
+              ) : null}
+              {visibleMoreKeys.includes('sort') ? (
+                <FilterField label={t('users.filters.sort')} width="sm">
+                  <FilterSelect value={filterValue('sort')} onChange={(event) => updateListParams({ sort: event.target.value })}>
+                    <option value="">{t('users.filters.sortName')}</option>
+                    <option value="-created_at">{t('users.filters.sortNewest')}</option>
+                    <option value="created_at">{t('users.filters.sortOldest')}</option>
+                  </FilterSelect>
+                </FilterField>
+              ) : null}
+              {filterValue('service_id') && filterValue('service_expiring_days') ? (
+                <p className="basis-full text-xs text-amber-700">{t('users.filters.serviceExpiringHint')}</p>
+              ) : null}
+            </>
+          ) : undefined}
+          moreActiveCount={moreActiveCount}
+          actions={<Button size="sm" variant="dark" onClick={submitSearch}>{t('common.search')}</Button>}
         >
           <FilterField label={t('common.search')} width="search">
             <FilterInput
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  setPage(1);
-                  void fetchUsers(searchTerm, perPage, 1);
-                }
+                if (event.key === 'Enter') submitSearch();
               }}
               placeholder={t('users.searchPlaceholder')}
             />
           </FilterField>
+          <FilterField label={t('users.filters.active')} width="sm">
+            <FilterSelect value={filterValue('active')} onChange={(event) => updateListParams({ active: event.target.value })}>
+              <option value="">{t('users.filters.activeAll')}</option>
+              <option value="1">{t('users.filters.activeYes')}</option>
+              <option value="0">{t('users.filters.activeNo')}</option>
+            </FilterSelect>
+          </FilterField>
+          {filterKeys.includes('has_active_service') ? (
+            <FilterField label={t('users.filters.hasActiveService')} width="sm">
+              <FilterSelect value={filterValue('has_active_service')} onChange={(event) => updateListParams({ has_active_service: event.target.value })}>
+                <option value="">{t('users.filters.activeAll')}</option>
+                <option value="1">{t('common.yes')}</option>
+                <option value="0">{t('common.no')}</option>
+              </FilterSelect>
+            </FilterField>
+          ) : null}
           <FilterField label={t('users.perPage')} width="xs">
             <FilterSelect
               value={perPage}
               onChange={(event) => {
-                const nextPerPage = Number(event.target.value);
-                setPerPage(nextPerPage);
+                setPerPage(Number(event.target.value));
                 setPage(1);
-                void fetchUsers(searchTerm, nextPerPage, 1);
               }}
             >
               {[10, 15, 25, 50].map((value) => <option key={value} value={value}>{value}</option>)}
