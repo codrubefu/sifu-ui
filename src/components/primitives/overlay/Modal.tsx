@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import type React from 'react';
 import { cn } from '../../../utils/ui/cn';
 
@@ -28,7 +29,9 @@ export function Modal({ open, onClose, title, subtitle, maxWidthClassName = 'max
 
   if (!open) return null;
 
-  return (
+  // Portal to <body>: a modal opened from inside a table cell / mobile card would otherwise
+  // inherit its styles (overflow-wrap, descendant table rules) and its stacking context.
+  return createPortal(
     <div
       className="fixed inset-0 z-40 flex items-end justify-center bg-slate-950/40 backdrop-blur-[1px] sm:items-center sm:p-4"
       onMouseDown={(event) => {
@@ -40,7 +43,7 @@ export function Modal({ open, onClose, title, subtitle, maxWidthClassName = 'max
         aria-modal="true"
         aria-label={title}
         className={cn(
-          'flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-h-[calc(100vh-2rem)] sm:rounded-lg',
+          'flex max-h-[92dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-h-[calc(100vh-2rem)] sm:rounded-lg',
           maxWidthClassName,
         )}
       >
@@ -48,7 +51,7 @@ export function Modal({ open, onClose, title, subtitle, maxWidthClassName = 'max
           <span className="h-1.5 w-10 rounded-full bg-slate-200" />
         </div>
         {title || subtitle ? (
-          <div className="flex shrink-0 items-start justify-between gap-3 px-6 pb-4 pt-2 sm:pt-6">
+          <div className="flex shrink-0 items-start justify-between gap-3 px-4 pb-4 sm:px-6 pt-2 sm:pt-6">
             <div className="min-w-0">
               {title ? <h3 className="text-lg font-medium text-slate-900">{title}</h3> : null}
               {subtitle ? <p className="text-sm text-slate-500">{subtitle}</p> : null}
@@ -63,8 +66,9 @@ export function Modal({ open, onClose, title, subtitle, maxWidthClassName = 'max
             </button>
           </div>
         ) : null}
-        <div className="overflow-y-auto px-6 pb-6 pt-2">{children}</div>
+        <div className="min-w-0 overflow-y-auto overflow-x-hidden px-4 pb-6 pt-2 sm:px-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
