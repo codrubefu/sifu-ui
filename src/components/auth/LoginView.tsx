@@ -47,23 +47,23 @@ export function LoginView({ credentials, onChange, onSubmit, loading = false, er
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-200 p-4 sm:p-6">
       <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl shadow-slate-900/15 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="hidden bg-gradient-to-br from-[#172f3b] via-[#1a3a46] to-[#0f3d33] p-10 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="hidden bg-gradient-to-br from-[#172f3b] via-[#1a3a46] to-[#0f3d33] p-12 text-white lg:flex lg:flex-col lg:justify-between">
           <div>
             <SifuLogo />
             {organization ? (
-              <p className="mt-14 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/25">
+              <p className="mt-16 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/25">
                 <Building2 className="h-4 w-4" aria-hidden="true" /> {organization}
               </p>
             ) : null}
-            <h1 className="mt-6 text-4xl font-semibold leading-tight text-white">{heroTitle}</h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-100">{heroDescription}</p>
+            <h1 className="mt-8 text-4xl! font-semibold leading-tight text-white!">{heroTitle}</h1>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-white">{heroDescription}</p>
           </div>
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-3">
             {cards.map(({ icon: Icon, title, description: cardDescription }) => (
-              <div key={title} className="rounded-2xl border border-white/20 bg-white/10 p-4">
-                <Icon className="h-5 w-5 text-emerald-300" aria-hidden="true" />
-                <p className="mt-3 text-base font-semibold text-white">{title}</p>
-                <p className="mt-1 text-sm text-slate-200">{cardDescription}</p>
+              <div key={title} className="rounded-2xl border border-white/20 bg-white/10 p-5">
+                <Icon className="h-5 w-5 text-white" aria-hidden="true" />
+                <p className="mt-4 text-base font-semibold text-white">{title}</p>
+                <p className="mt-2 text-sm text-white">{cardDescription}</p>
               </div>
             ))}
           </div>
