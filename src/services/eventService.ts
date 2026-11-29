@@ -149,6 +149,7 @@ export type EventOccurrence = {
   start_datetime: string;
   end_datetime: string;
   status: OccurrenceStatus;
+  cancellation_reason?: string | null;
   participants_count: number;
   available_places: number | null;
   event?: EventItem;
@@ -192,6 +193,9 @@ export type EventFilters = {
   recurrence_type?: string;
   requires_active_service?: string;
   requires_payment?: string;
+  // Instructor filter: `mine=1` (authenticated user as instructor) wins over `instructor_id` on the API.
+  instructor_id?: string;
+  mine?: string;
   sort?: 'created_at' | 'start_date' | 'title';
   direction?: 'asc' | 'desc';
 };
@@ -201,6 +205,8 @@ export type OccurrenceFilters = {
   date_to?: string;
   status?: string;
   category_id?: string;
+  instructor_id?: string;
+  mine?: string;
   page?: number;
   per_page?: number;
 };
@@ -374,7 +380,7 @@ export const eventService = {
   getEventOccurrences: (eventId: number, params: OccurrenceFilters = {}) => request<Paginated<EventOccurrence>>(`/events/${eventId}/occurrences`, {}, params),
   getAllOccurrences: (params: OccurrenceFilters = {}) => request<Paginated<EventOccurrence>>('/event-occurrences', {}, params),
   getOccurrence: (id: number) => request<EventOccurrence>(`/event-occurrences/${id}`),
-  cancelOccurrence: (id: number) => request<EventOccurrence>(`/event-occurrences/${id}/cancel`, { method: 'PATCH' }),
+  cancelOccurrence: (id: number, reason?: string) => request<EventOccurrence>(`/event-occurrences/${id}/cancel`, { method: 'PATCH', body: JSON.stringify(reason ? { reason } : {}) }),
   getEligibleOccurrenceParticipants: (occurrenceId: number, params: EligibleParticipantFilters = {}) => request<Paginated<EventUser> | EventUser[]>(`/event-occurrences/${occurrenceId}/eligible-participants`, {}, params),
   getOccurrenceParticipants: (occurrenceId: number) => request<Paginated<EventParticipant> | EventParticipant[]>(`/event-occurrences/${occurrenceId}/participants`, {}, { per_page: 100 }),
   addOccurrenceParticipant: (occurrenceId: number, payload: AddParticipantPayload) => request<EventParticipant>(`/event-occurrences/${occurrenceId}/participants`, { method: 'POST', body: JSON.stringify(payload) }),

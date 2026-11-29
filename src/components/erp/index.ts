@@ -8,6 +8,7 @@ export { CustomFieldsView } from './custom-fields/CustomFieldsView';
 export { GradesView } from './grades/GradesView';
 export { DashboardView } from './dashboard/DashboardView';
 export { CheckInView } from './check-in/CheckInView';
+export { AttendanceView } from './attendance/AttendanceView';
 export { EventsModuleRoutes } from './events/EventsModule';
 export { MemberFormPage } from './members/MemberFormPage';
 export { MembersView } from './members/MembersView';

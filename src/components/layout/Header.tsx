@@ -19,7 +19,7 @@ export function Header({ onToggleSidebar, onLogout, organizationName }: HeaderPr
     <header className="app-header sticky top-0 z-20 border-b border-slate-200 bg-white/95 shadow-none backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1540px] items-center justify-between gap-4 px-4 sm:px-5 lg:px-6 xl:px-7">
       <div className="flex min-w-0 items-center gap-2.5">
-        <button onClick={onToggleSidebar} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm lg:hidden" aria-label={t('common.navigation', 'Deschide navigarea')} aria-controls="primary-navigation">
+        <button onClick={onToggleSidebar} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm" aria-label={t('header.toggleNavigation', 'Arată/ascunde meniul')} title={t('header.toggleNavigation', 'Arată/ascunde meniul')} aria-controls="primary-navigation">
           <Menu className="h-5 w-5" />
         </button>
         <div className="min-w-0">

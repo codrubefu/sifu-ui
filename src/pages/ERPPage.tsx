@@ -19,7 +19,7 @@ import type {
   Service,
 } from '../types/erp';
 
-const SECTION_IDS: SectionId[] = ['dashboard', 'profile-info', 'profile-security', 'profile-privacy', 'profile-announcements', 'profile-events', 'profile-services', 'profile-code', 'profile-grades', 'profile-documents', 'branches', 'location-groups', 'admins', 'access', 'custom-fields', 'grades', 'smtp-settings', 'email-templates', 'check-in', 'members', 'services', 'events', 'events/calendar', 'events/categories', 'articles', 'campaigns', 'announcements', 'sms', 'payments', 'reports'];
+const SECTION_IDS: SectionId[] = ['dashboard', 'profile-info', 'profile-security', 'profile-privacy', 'profile-announcements', 'profile-events', 'profile-services', 'profile-code', 'profile-grades', 'profile-documents', 'branches', 'location-groups', 'admins', 'access', 'custom-fields', 'grades', 'smtp-settings', 'email-templates', 'check-in', 'attendance', 'members', 'services', 'events', 'events/calendar', 'events/categories', 'articles', 'campaigns', 'announcements', 'sms', 'payments', 'reports'];
 const USE_LOCAL_ERP_CACHE = import.meta.env.VITE_USE_LOCAL_ERP_CACHE === 'true';
 const USE_LOCAL_ERP_SEED = import.meta.env.VITE_USE_LOCAL_ERP_SEED === 'true';
 
@@ -79,6 +79,18 @@ const emptyForms: {
   },
 };
 
+const SIDEBAR_COLLAPSED_KEY = 'sifu.sidebarCollapsed';
+const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
+
+function loadSidebarCollapsed() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 function loadStoredValue<T>(key: string, fallback: T): T {
   if (!USE_LOCAL_ERP_CACHE) return fallback;
   if (typeof window === 'undefined') return fallback;
@@ -134,6 +146,23 @@ export default function ERPAdminPanel() {
   const [current, setCurrent] = useState<SectionId>(resolvedRouteSection);
   const [profileChildId, setProfileChildId] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(loadSidebarCollapsed);
+
+  const toggleSidebar = () => {
+    if (window.matchMedia(DESKTOP_MEDIA_QUERY).matches) {
+      setSidebarCollapsed((value) => {
+        const next = !value;
+        try {
+          window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? '1' : '0');
+        } catch {
+          // Storage unavailable: keep the in-memory state only.
+        }
+        return next;
+      });
+      return;
+    }
+    setSidebarOpen((value) => !value);
+  };
   const [page, setPage] = useState<AppPage>({ section: 'list', mode: null });
 
   const [membersData, setMembersData] = useState<Member[]>(() => loadStoredValue(STORAGE_KEYS.members, []));
@@ -354,7 +383,7 @@ export default function ERPAdminPanel() {
   return (
     <div className="app-frame text-slate-900">
       <div className="flex min-h-[calc(100svh-40px)]">
-        <Sidebar organizationName={organizationName} current={current} setCurrent={handleSidebarChange} profileChildId={profileChildId} setProfileChildId={setProfileChildId} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <Sidebar organizationName={organizationName} current={current} setCurrent={handleSidebarChange} profileChildId={profileChildId} setProfileChildId={setProfileChildId} open={sidebarOpen} desktopHidden={sidebarCollapsed} onClose={() => setSidebarOpen(false)} />
         {sidebarOpen ? (
           <button
             aria-label="Close navigation"
@@ -363,7 +392,7 @@ export default function ERPAdminPanel() {
           />
         ) : null}
         <div className="min-w-0 flex-1">
-          <Header onToggleSidebar={() => setSidebarOpen((v) => !v)} onLogout={handleLogout} organizationName={organizationName} />
+          <Header onToggleSidebar={toggleSidebar} onLogout={handleLogout} organizationName={organizationName} />
           <Content
             current={current}
             profileChildId={profileChildId}

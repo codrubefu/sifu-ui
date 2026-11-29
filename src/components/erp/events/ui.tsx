@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type React from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EventCategory, EventItem, EventOccurrence, RecurrenceType } from '../../../services/eventService';
 import { Modal } from '../../primitives';
@@ -25,23 +26,37 @@ export function SelectField({ label, error, children, ...props }: React.SelectHT
   );
 }
 
+const statusTones: Record<string, string> = {
+  active: 'bg-emerald-100 text-emerald-700',
+  scheduled: 'bg-violet-100 text-violet-700',
+  completed: 'bg-slate-200 text-slate-700',
+  registered: 'bg-cyan-100 text-cyan-700',
+  attended: 'bg-emerald-100 text-emerald-700',
+  inactive: 'bg-slate-200 text-slate-700',
+  cancelled: 'bg-rose-100 text-rose-700',
+  no_show: 'bg-amber-100 text-amber-700',
+};
+
+// Event, occurrence and participant statuses share one badge; unknown values fall back
+// to the raw API string so a new backend status is still visible.
 export function StatusBadge({ status }: { status: string }) {
-  const tone = status.includes('cancel') || status === 'inactive' ? 'bg-red-50 text-red-700' : status === 'active' || status === 'scheduled' || status === 'registered' || status === 'attended' ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700';
-  return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${tone}`}>{status}</span>;
+  const { t } = useTranslation();
+  return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium leading-none ${statusTones[status] ?? 'bg-slate-100 text-slate-700'}`}>{t(`events.statuses.${status}`, { defaultValue: status })}</span>;
 }
 
 export function RecurrenceBadge({ type }: { type: RecurrenceType }) {
-  return <span className="inline-flex rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">{type}</span>;
+  const { t } = useTranslation();
+  return <span className="inline-flex whitespace-nowrap rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium leading-none text-indigo-700">{t(`events.recurrenceTypes.${type}`, { defaultValue: type })}</span>;
 }
 
 export function CategoryBadge({ category }: { category?: EventCategory | null }) {
   if (!category) return <span className="text-xs text-slate-400">-</span>;
-  return <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700"><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: category.color ?? '#64748b' }} />{category.name}</span>;
+  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium leading-none text-slate-700"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color ?? '#64748b' }} />{category.name}</span>;
 }
 
 export function ServiceRequirementBadge({ event }: { event: Pick<EventItem, 'requires_active_service' | 'service_groups'> }) {
   const { t } = useTranslation();
-  return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${event.requires_active_service ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-700'}`}>{serviceRequirementLabel(event, t)}</span>;
+  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium leading-tight ${event.requires_active_service ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>{serviceRequirementLabel(event, t)}</span>;
 }
 
 export function DeleteConfirmModal({ label, loading, onCancel, onConfirm }: { label: string; loading?: boolean; onCancel: () => void; onConfirm: () => void }) {
@@ -57,14 +72,28 @@ export function DeleteConfirmModal({ label, loading, onCancel, onConfirm }: { la
   );
 }
 
-export function CancelOccurrenceConfirmModal({ occurrence, loading, onCancel, onConfirm }: { occurrence: EventOccurrence; loading?: boolean; onCancel: () => void; onConfirm: () => void }) {
+const CANCEL_REASON_MAX_LENGTH = 500;
+
+export function CancelOccurrenceConfirmModal({ occurrence, loading, onCancel, onConfirm }: { occurrence: EventOccurrence; loading?: boolean; onCancel: () => void; onConfirm: (reason: string) => void }) {
   const { t } = useTranslation();
+  const [reason, setReason] = useState('');
   return (
     <Modal open onClose={onCancel} title={t('events.cancelOccurrenceConfirmTitle')} maxWidthClassName="max-w-md">
       <p className="text-sm text-slate-600">{t('events.cancelOccurrenceConfirm', { date: occurrence.occurrence_date })}</p>
+      <label className="mt-4 block text-sm font-medium text-slate-700" htmlFor="cancel-occurrence-reason">{t('events.cancelReasonLabel')}</label>
+      <textarea
+        id="cancel-occurrence-reason"
+        value={reason}
+        onChange={(e) => setReason(e.target.value)}
+        maxLength={CANCEL_REASON_MAX_LENGTH}
+        rows={3}
+        placeholder={t('events.cancelReasonPlaceholder')}
+        className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+      />
+      <p className="mt-1 text-xs text-slate-500">{t('events.cancelReasonHint', { count: CANCEL_REASON_MAX_LENGTH - reason.length })}</p>
       <div className="mt-6 flex justify-end gap-2">
         <button onClick={onCancel} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium">{t('common.cancel')}</button>
-        <button onClick={onConfirm} disabled={loading} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{t('events.cancelOccurrenceConfirmButton')}</button>
+        <button onClick={() => onConfirm(reason.trim())} disabled={loading} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-60">{t('events.cancelOccurrenceConfirmButton')}</button>
       </div>
     </Modal>
   );

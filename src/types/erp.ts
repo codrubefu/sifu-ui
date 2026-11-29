@@ -7,6 +7,7 @@ export type PaymentMethod = 'Card' | 'Numerar' | 'Transfer';
 export type SectionId =
   | 'dashboard'
   | 'check-in'
+  | 'attendance'
   | 'profile-info'
   | 'profile-security'
   | 'profile-privacy'

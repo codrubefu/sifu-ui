@@ -1,5 +1,6 @@
 import { BadgeEuro, Bell, CalendarClock, Check, ChevronLeft, ChevronRight, RefreshCw, UserCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { dashboardService, type DashboardPayload } from '../../../services/dashboardService';
@@ -85,6 +86,9 @@ export function DashboardView(props: DashboardViewProps) {
   const [loading, setLoading] = useState(false);
   const [announcementsLoading, setAnnouncementsLoading] = useState(false);
   const [weekLoading, setWeekLoading] = useState(false);
+  // null = not yet known. Instructors (at least one event with instructor_id = me) default to their own schedule.
+  const [isInstructor, setIsInstructor] = useState<boolean | null>(null);
+  const [weekOnlyMine, setWeekOnlyMine] = useState(false);
   const [markingAnnouncementId, setMarkingAnnouncementId] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [announcementsError, setAnnouncementsError] = useState('');
@@ -142,13 +146,28 @@ export function DashboardView(props: DashboardViewProps) {
     return grouped;
   }, [weekOccurrences]);
 
+  useEffect(() => {
+    let active = true;
+    eventService.getAllOccurrences({ mine: '1', per_page: 1 })
+      .then((payload) => {
+        if (!active) return;
+        const total = payload.meta?.total ?? payload.data?.length ?? 0;
+        setIsInstructor(total > 0);
+        setWeekOnlyMine(total > 0);
+      })
+      .catch(() => { if (active) setIsInstructor(false); });
+    return () => { active = false; };
+  }, []);
+
   const loadWeekOccurrences = useCallback(async () => {
+    if (isInstructor === null) return;
     setWeekLoading(true);
     setWeekError('');
     try {
       const payload = await eventService.getAllOccurrences({
         date_from: formatDateKey(weekRange.start),
         date_to: formatDateKey(weekRange.end),
+        mine: weekOnlyMine ? '1' : '',
         per_page: 200,
       });
       setWeekOccurrences(payload.data ?? []);
@@ -158,7 +177,7 @@ export function DashboardView(props: DashboardViewProps) {
     } finally {
       setWeekLoading(false);
     }
-  }, [weekRange.end, weekRange.start]);
+  }, [isInstructor, weekOnlyMine, weekRange.end, weekRange.start]);
 
   useEffect(() => {
     void loadWeekOccurrences();
@@ -235,6 +254,12 @@ export function DashboardView(props: DashboardViewProps) {
           <button type="button" onClick={() => setWeekAnchor((current) => addDays(current, -7))} className="rounded-lg border border-slate-200 p-2 text-slate-700"><ChevronLeft className="h-4 w-4" /></button>
           <button type="button" onClick={() => setWeekAnchor(new Date())} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700">Azi</button>
           <button type="button" onClick={() => setWeekAnchor((current) => addDays(current, 7))} className="rounded-lg border border-slate-200 p-2 text-slate-700"><ChevronRight className="h-4 w-4" /></button>
+          {isInstructor ? (
+            <div className="flex rounded-lg border border-slate-200 bg-white p-0.5">
+              <button type="button" onClick={() => setWeekOnlyMine(true)} aria-pressed={weekOnlyMine} className={`rounded-md px-3 py-1.5 text-sm font-medium ${weekOnlyMine ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}>{t('events.onlyMine')}</button>
+              <button type="button" onClick={() => setWeekOnlyMine(false)} aria-pressed={!weekOnlyMine} className={`rounded-md px-3 py-1.5 text-sm font-medium ${!weekOnlyMine ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}>{t('dashboard.wholeClub')}</button>
+            </div>
+          ) : null}
           <Button type="button" size="sm" onClick={() => void loadWeekOccurrences()} disabled={weekLoading}><RefreshCw size={16} />{t('common.refresh')}</Button>
         </div>
       )}
@@ -356,7 +381,7 @@ export function DashboardView(props: DashboardViewProps) {
         <StatCard title={t('dashboard.totalRevenue')} value={`${money(stats.total_revenue)} RON`} change={t('dashboard.paymentsCalculated')} helper={t('dashboard.persistentData')} icon={BadgeEuro} />
       </div>
 
-      <SectionCard title={formatDateKey(weekAnchor) === formatDateKey(new Date()) ? t('dashboard.todayTraining', 'Antrenamentele de azi') : t('dashboard.selectedDayTraining', 'Antrenamentele zilei selectate')} action={<a href="#weekly-calendar" className="text-xs text-indigo-600">{t('dashboard.viewSchedule', 'Vezi programul')} ↗</a>}>
+      <SectionCard title={formatDateKey(weekAnchor) === formatDateKey(new Date()) ? t('dashboard.todayTraining', 'Antrenamentele de azi') : t('dashboard.selectedDayTraining', 'Antrenamentele zilei selectate')} action={<span className="flex items-center gap-3">{canCheckIn ? <Link to="/erp/attendance" className="text-xs font-medium text-indigo-600">{t('attendance.takeAttendance')}</Link> : null}<a href="#weekly-calendar" className="text-xs text-indigo-600">{t('dashboard.viewSchedule', 'Vezi programul')} ↗</a></span>}>
           {weekError ? <Alert tone="error">{weekError}</Alert> : weekLoading ? <p className="py-5 text-sm text-slate-500">{t('common.loading')}</p> : (weekOccurrencesByDate.get(formatDateKey(weekAnchor)) ?? []).length ? (
             <div className="training-list">
               {[...(weekOccurrencesByDate.get(formatDateKey(weekAnchor)) ?? [])].sort((a, b) => a.start_datetime.localeCompare(b.start_datetime)).map((occurrence) => (

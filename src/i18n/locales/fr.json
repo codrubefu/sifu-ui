@@ -1,27 +1,30 @@
 {
   "menu": {
-    "dashboard": "Tableau de bord",
-    "organization": "Organisation",
-    "branches": "Organisations",
-    "locationGroups": "Agences",
-    "admins": "Administrateurs",
-    "access": "Groupes et droits",
+    "dashboard": "Accueil",
+    "organization": "Paramètres du club",
+    "branches": "Salles",
+    "locationGroups": "Groupes de salles",
+    "admins": "Instructeurs et staff",
+    "access": "Rôles et permissions",
     "customFields": "Champs personnalisés",
     "checkIn": "Pointage rapide",
-    "users": "Utilisateurs",
-    "services": "Services",
-    "grades": "Grades",
-    "events": "Événements",
+    "users": "Sportifs",
+    "services": "Abonnements et cours",
+    "grades": "Grades et examens",
+    "events": "Entraînements et événements",
     "eventsList": "Liste des événements",
-    "eventsCalendar": "Calendrier des événements",
+    "eventsCalendar": "Planning",
     "eventCategories": "Catégories d’événements",
     "articles": "Annonces",
     "campaigns": "Campagnes",
     "sms": "SMS et notifications",
-    "payments": "Paiements et facturation",
+    "payments": "Paiements et cotisations",
     "reports": "Rapports",
     "emailTemplates": "Modèles d’email",
-    "smtpSettings": "Paramètres SMTP"
+    "smtpSettings": "Paramètres SMTP",
+    "attendance": "Présences à l'entraînement",
+    "communication": "Communication",
+    "finance": "Finances"
   },
   "common": {
     "actions": "Actions",
@@ -80,7 +83,8 @@
       "administrators": "Administrateurs",
       "events": "Événements",
       "services": "Services"
-    }
+    },
+    "toggleNavigation": "Afficher/masquer le menu"
   },
   "quick": {
     "title": "Actions rapides",
@@ -174,14 +178,14 @@
   },
   "profile": {
     "unknownUser": "Utilisateur",
-    "codeTitle": "Code utilisateur",
+    "codeTitle": "Code d'accès",
     "menu": "Profil",
-    "info": "Informations",
+    "info": "Informations personnelles",
     "security": "Sécurité",
     "privacy": "Confidentialité",
     "announcements": "Annonces",
     "events": "Événements",
-    "services": "Services",
+    "services": "Abonnements",
     "infoTitle": "Informations du compte",
     "securityTitle": "Sécurité",
     "announcementsTitle": "Mes annonces",
@@ -250,7 +254,8 @@
       "pending": "En attente",
       "reserved": "Réservé",
       "consumed": "Consommé"
-    }
+    },
+    "wholeClub": "Tout le club"
   },
   "announcements": {
     "title": "Annonces",
@@ -271,7 +276,7 @@
     "save": "Enregistrer l’annonce"
   },
   "payments": {
-    "title": "Paiements et facturation",
+    "title": "Paiements et cotisations",
     "add": "Ajouter un paiement",
     "addInvoice": "Ajouter un paiement / une facture",
     "edit": "Modifier le paiement / la facture",
@@ -350,7 +355,7 @@
     }
   },
   "events": {
-    "title": "Événements",
+    "title": "Entraînements et événements",
     "managementTitle": "Gestion des événements",
     "event": "Événement",
     "create": "Créer",
@@ -545,7 +550,41 @@
     "invoiceEventNotPayable": "L'événement n'a pas de paiement configuré (prix/devise) ; impossible d'émettre la facture.",
     "invoiceParticipantCancelled": "La participation est annulée ; impossible d'émettre la facture.",
     "invoiceLabel": "Facture {{number}}",
-    "downloadReceipt": "Reçu {{number}}"
+    "downloadReceipt": "Reçu {{number}}",
+    "onlyMine": "Seulement les miens",
+    "cancelReasonLabel": "Message pour les participants (facultatif)",
+    "cancelReasonPlaceholder": "Ex. : La salle est fermée. Rendez-vous jeudi à l’heure habituelle.",
+    "cancelReasonHint": "Affiché dans la notification, après la date et l’heure de la séance. {{count}} caractères restants.",
+    "schedule": "Horaire",
+    "free": "Gratuit",
+    "statuses": {
+      "active": "Actif",
+      "inactive": "Inactif",
+      "cancelled": "Annulé",
+      "scheduled": "Programmé",
+      "completed": "Terminé",
+      "registered": "Inscrit",
+      "attended": "Présent",
+      "no_show": "Absent"
+    },
+    "recurrenceTypes": {
+      "once": "Unique",
+      "weekly": "Hebdomadaire",
+      "monthly": "Mensuel"
+    },
+    "sortOptions": {
+      "created_at": "Date de création",
+      "start_date": "Date de début",
+      "title": "Titre"
+    },
+    "directionOptions": {
+      "desc": "Décroissant",
+      "asc": "Croissant"
+    },
+    "participantStatus": "Statut du participant",
+    "selectAllOnPage": "Tout sélectionner sur cette page",
+    "paymentsAndDocuments": "Paiements et documents",
+    "addPayment": "Ajouter un paiement"
   },
   "reports": {
     "members": "Rapport des membres",
@@ -701,7 +740,7 @@
     "sourceEvent": "Événement"
   },
   "members": {
-    "title": "Gestion des membres",
+    "title": "Sportifs",
     "add": "Ajouter un membre",
     "countLabel": "membres",
     "singularLabel": "membre",
@@ -727,7 +766,7 @@
     "save": "Enregistrer le membre"
   },
   "services": {
-    "title": "Services",
+    "title": "Abonnements et cours",
     "managementTitle": "Gestion des services",
     "service": "Service",
     "add": "Ajouter un service",
@@ -823,7 +862,7 @@
     "save": "Enregistrer le service"
   },
   "admins": {
-    "title": "Gestion des administrateurs",
+    "title": "Instructeurs et staff",
     "add": "Ajouter un administrateur",
     "countLabel": "administrateurs",
     "singularLabel": "administrateur",
@@ -831,7 +870,7 @@
     "newEntityLabel": "un nouvel administrateur"
   },
   "branches": {
-    "title": "Organisations",
+    "title": "Salles",
     "add": "Ajouter une organisation",
     "edit": "Modifier l’organisation",
     "formSubtitle": "Le formulaire de l’organisation s’affiche séparément de la liste des organisations.",
@@ -857,7 +896,7 @@
     "deleteConfirm": "Supprimer l’organisation {{name}} ?"
   },
   "locationGroups": {
-    "title": "Agences",
+    "title": "Groupes de salles",
     "add": "Ajouter une agence",
     "edit": "Modifier l’agence",
     "formSubtitle": "Configurez les agences pour l’organisation opérationnelle et le filtrage.",
@@ -879,7 +918,7 @@
     "deleteConfirm": "Supprimer l’agence {{name}} ?"
   },
   "grades": {
-    "title": "Grades",
+    "title": "Grades et examens",
     "subtitle": "Configurez les grades de l’organisation et l’historique de leurs attributions.",
     "definitions": "Définitions des grades",
     "add": "Ajouter un grade",
@@ -909,10 +948,40 @@
     "historySaveError": "Impossible d’enregistrer l’attribution.",
     "historyDeleteError": "Impossible de supprimer l’attribution.",
     "deleteConfirm": "Supprimer {{name}} ? L’historique sera conservé.",
-    "historyDeleteConfirm": "Supprimer cette attribution ?"
+    "historyDeleteConfirm": "Supprimer cette attribution ?",
+    "bulkTitle": "Promotion groupée (examen)",
+    "bulkHint": "Choisissez le grade passé à l’examen : la liste montre les membres ayant le grade précédent et s’ils remplissent les critères. L’attribution est tout ou rien.",
+    "bulkFilter": "Rechercher un membre par nom ou e-mail",
+    "bulkSelectAll": "Tout sélectionner (affichés)",
+    "bulkSelected": "{{count}} sélectionnés",
+    "bulkSubmit": "Attribuer le grade",
+    "bulkConfirm": "Attribuer le grade {{grade}} à {{count}} membres ?",
+    "bulkResult": "Grade attribué à {{count}} membres.",
+    "bulkNothingSaved": "Rien n’a été enregistré. Corrigez et réessayez :",
+    "targetGrade": "Grade obtenu",
+    "selectEligible": "Sélectionner les éligibles",
+    "eligible": "Éligible",
+    "missingPrefix": "Manque : {{items}}",
+    "missing": {
+      "months": "{{count}} mois",
+      "attendances": "{{count}} présences"
+    },
+    "since": "{{grade}} depuis le {{date}}",
+    "noGradeYet": "Sans grade",
+    "attendancesSince": "{{count}} présences depuis",
+    "noCandidates": "Aucun membre n’a le grade précédent.",
+    "candidatesTotal": "{{count}} candidats",
+    "candidatesLoadError": "Impossible de charger les candidats.",
+    "ruleMonths": "au moins {{count}} mois dans le grade précédent",
+    "ruleAttendances": "au moins {{count}} présences depuis le grade précédent",
+    "noRules": "Aucun critère d’éligibilité pour ce grade.",
+    "position": "Ordre",
+    "minMonths": "Mois minimum dans le grade précédent",
+    "minAttendances": "Présences minimum depuis le grade précédent",
+    "orderHint": "L’ordre définit le grade précédent. Laissez vide à la création pour l’ajouter à la fin."
   },
   "access": {
-    "title": "Groupes et droits",
+    "title": "Rôles et permissions",
     "groups": "Groupes d’utilisateurs",
     "rights": "Droits",
     "accessRights": "Droits d’accès",
@@ -933,7 +1002,11 @@
     "loadError": "Impossible de charger les données.",
     "saveError": "Échec de l’enregistrement.",
     "deleteError": "Échec de la suppression.",
-    "deleteConfirm": "Supprimer l’enregistrement n° {{id}} ?"
+    "deleteConfirm": "Supprimer l’enregistrement n° {{id}} ?",
+    "instructorPreset": "Groupe Instructeur",
+    "instructorPresetHint": "Préremplit un groupe avec les droits typiques d'un instructeur : présences, check-in, grades, consultation des membres.",
+    "instructorPresetLabel": "Instructeur",
+    "instructorPresetDescription": "Présences, check-in, grades et consultation des membres, limités aux cours dont l’utilisateur est l’instructeur. Sans paiements, rapports ni exceptions de check-in."
   },
   "customFields": {
     "title": "Champs personnalisés",
@@ -1277,5 +1350,50 @@
       "event_attached": "Inscription à une séance",
       "payment_confirmed": "Paiement confirmé"
     }
+  },
+  "attendance": {
+    "title": "Présences à l'entraînement",
+    "subtitle": "Choisissez le cours, cochez les présents et enregistrez.",
+    "takeAttendance": "Faire l’appel",
+    "scopeLabel": "Cours affichés",
+    "onlyMine": "Seulement les miens",
+    "wholeClub": "Tout le club",
+    "noOccurrences": "Aucun cours prévu aujourd’hui.",
+    "emptyRoster": "La liste est vide. Ajoutez des membres avec la recherche ci-dessus.",
+    "loadError": "Impossible de charger les présences.",
+    "saveError": "Impossible d’enregistrer les présences.",
+    "saved": "Présences enregistrées.",
+    "savedWithRefusals": "Présences enregistrées. Membres refusés : {{count}} (voir le motif dans la liste).",
+    "add": "Ajouter",
+    "presentOf": "{{present}} présents sur {{total}}",
+    "allPresent": "Tous présents",
+    "exception": "Exception",
+    "notRegistered": "non inscrit",
+    "save": "Enregistrer les présences ({{count}})",
+    "status": {
+      "registered": "inscrit",
+      "attended": "présent",
+      "no_show": "absent",
+      "cancelled": "annulé"
+    },
+    "result": {
+      "attended": "Enregistré : présent",
+      "no_show": "Enregistré : absent",
+      "refused": "Refusé",
+      "already_present": "Déjà présent",
+      "skipped": "Inchangé"
+    },
+    "searchLabel": "Chercher dans la liste ou ajouter un membre",
+    "searchPlaceholder": "Nom, code ou téléphone",
+    "filteredCount": "{{count}} dans la liste du cours",
+    "searchClub": "Chercher « {{query}} » dans tout le club",
+    "clubResultsTitle": "Résultats du club — appuyez sur « Ajouter » à côté du membre",
+    "clubNoResults": "Aucun membre trouvé dans le club",
+    "clubNoResultsHint": "Vérifiez le nom ou essayez le code ou le téléphone.",
+    "alreadyInList": "déjà dans la liste",
+    "tick": "Cocher",
+    "addedTicked": "{{name}} a été ajouté(e) à la liste et coché(e). Pensez à enregistrer.",
+    "addedRefused": "{{name}} a été ajouté(e) à la liste mais ne peut pas être coché(e) : {{reason}}",
+    "noFilterMatch": "Personne dans la liste ne correspond. Cherchez dans tout le club."
   }
 }

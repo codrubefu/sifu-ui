@@ -1,4 +1,5 @@
 import type { EventItem, EventStatus, OccurrenceStatus, ParticipantStatus, Weekday } from '../../../services/eventService';
+import { deviceLocale, formatCurrency } from '../../../utils/erp/formatters';
 
 export type CalendarMode = 'month' | 'week';
 
@@ -87,4 +88,27 @@ export function calendarFetchRange(anchor: Date, mode: CalendarMode) {
     start: new Date(anchor.getFullYear(), anchor.getMonth(), 1),
     end: new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0),
   };
+}
+
+// The "Instructor" filter select combines `mine=1` and `instructor_id` into one value:
+// '' = all, 'mine' = only the authenticated user's events, '<id>' = a given instructor.
+export const INSTRUCTOR_FILTER_MINE = 'mine';
+
+export function instructorFilterValue(params: { mine?: string | null; instructor_id?: string | null }): string {
+  if (params.mine === '1') return INSTRUCTOR_FILTER_MINE;
+  return params.instructor_id ?? '';
+}
+
+export function instructorFilterParams(value: string): { mine: string; instructor_id: string } {
+  if (value === INSTRUCTOR_FILTER_MINE) return { mine: '1', instructor_id: '' };
+  return { mine: '', instructor_id: value };
+}
+
+// `payment_type` is a free 3-char currency code; Intl throws on unknown codes, so fall back to "amount CODE".
+export function formatEventPrice(amount: string | number, currency?: string | null) {
+  try {
+    return formatCurrency(amount, currency || 'RON', deviceLocale());
+  } catch {
+    return `${amount} ${currency ?? ''}`.trim();
+  }
 }

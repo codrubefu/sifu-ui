@@ -1,27 +1,30 @@
 {
   "menu": {
-    "dashboard": "Dashboard",
-    "organization": "Organizare",
-    "branches": "Organizatii",
-    "locationGroups": "Filiale",
-    "admins": "Administratori",
-    "access": "Grupuri si drepturi",
-    "customFields": "Campuri custom",
-    "checkIn": "Check-in rapid",
-    "users": "Utilizatori",
-    "services": "Servicii",
-    "grades": "Grade",
-    "events": "Evenimente",
+    "dashboard": "Acasă",
+    "organization": "Setări club",
+    "branches": "Săli",
+    "locationGroups": "Grupuri de săli",
+    "admins": "Instructori și staff",
+    "access": "Roluri și permisiuni",
+    "customFields": "Câmpuri personalizate",
+    "checkIn": "Check-in",
+    "users": "Sportivi",
+    "services": "Abonamente și cursuri",
+    "grades": "Grade și examene",
+    "events": "Antrenamente și evenimente",
     "eventsList": "Lista evenimente",
-    "eventsCalendar": "Calendar evenimente",
+    "eventsCalendar": "Orar",
     "eventCategories": "Categorii evenimente",
-    "articles": "Anunturi",
+    "articles": "Anunțuri",
     "campaigns": "Campanii",
-    "sms": "SMS si notificari",
-    "payments": "Plati si facturare",
+    "sms": "SMS și notificări",
+    "payments": "Plăți și cotizații",
     "reports": "Rapoarte",
     "emailTemplates": "Șabloane email",
-    "smtpSettings": "Setari SMTP"
+    "smtpSettings": "Setări SMTP",
+    "attendance": "Prezență la antrenament",
+    "communication": "Comunicare",
+    "finance": "Financiar"
   },
   "common": {
     "actions": "Actiuni",
@@ -80,7 +83,8 @@
       "administrators": "Administratori",
       "events": "Evenimente",
       "services": "Servicii"
-    }
+    },
+    "toggleNavigation": "Arată/ascunde meniul"
   },
   "quick": {
     "title": "Actiuni rapide",
@@ -174,14 +178,14 @@
   },
   "profile": {
     "unknownUser": "Utilizator",
-    "codeTitle": "Cod utilizator",
+    "codeTitle": "Cod de acces",
     "menu": "Profil",
-    "info": "Info",
-    "security": "Security",
-    "privacy": "Privacy",
-    "announcements": "Anunturi",
+    "info": "Date personale",
+    "security": "Securitate",
+    "privacy": "Confidențialitate",
+    "announcements": "Anunțuri",
     "events": "Evenimente",
-    "services": "Servicii",
+    "services": "Abonamente",
     "infoTitle": "Informatii cont",
     "securityTitle": "Security",
     "announcementsTitle": "Anunturile mele",
@@ -250,10 +254,11 @@
       "pending": "In asteptare",
       "reserved": "Rezervat",
       "consumed": "Consumat"
-    }
+    },
+    "wholeClub": "Tot clubul"
   },
   "announcements": {
-    "title": "Anunturi",
+    "title": "Anunțuri",
     "new": "Anunt nou",
     "add": "Adaugare anunt",
     "edit": "Editare anunt",
@@ -271,7 +276,7 @@
     "save": "Salveaza anunt"
   },
   "payments": {
-    "title": "Plati si facturare",
+    "title": "Plăți și cotizații",
     "add": "Adauga plata",
     "addInvoice": "Adaugare plata / factura",
     "edit": "Editare plata / factura",
@@ -315,7 +320,7 @@
     }
   },
   "sms": {
-    "title": "SMS si notificari",
+    "title": "SMS și notificări",
     "new": "SMS nou",
     "individual": "SMS individual",
     "individualDescription": "Trimitere catre un singur membru din profil sau lista.",
@@ -350,7 +355,7 @@
     }
   },
   "events": {
-    "title": "Evenimente",
+    "title": "Antrenamente și evenimente",
     "eventCategories": "Categorii evenimente",
     "managementTitle": "Management evenimente",
     "event": "Eveniment",
@@ -545,7 +550,41 @@
     "invoiceEventNotPayable": "Evenimentul nu are plata configurata (pret/moneda), nu se poate emite factura.",
     "invoiceParticipantCancelled": "Participarea este anulata, nu se poate emite factura.",
     "invoiceLabel": "Factura {{number}}",
-    "downloadReceipt": "Chitanta {{number}}"
+    "downloadReceipt": "Chitanta {{number}}",
+    "onlyMine": "Doar ale mele",
+    "cancelReasonLabel": "Mesaj pentru participanți (opțional)",
+    "cancelReasonPlaceholder": "Ex.: Sala este închisă. Ne vedem joi la ora obișnuită.",
+    "cancelReasonHint": "Apare în notificare, după data și ora ședinței. {{count}} caractere rămase.",
+    "schedule": "Program",
+    "free": "Fara plata",
+    "statuses": {
+      "active": "Activ",
+      "inactive": "Inactiv",
+      "cancelled": "Anulat",
+      "scheduled": "Programat",
+      "completed": "Finalizat",
+      "registered": "Inscris",
+      "attended": "Prezent",
+      "no_show": "Absent"
+    },
+    "recurrenceTypes": {
+      "once": "O singura data",
+      "weekly": "Saptamanal",
+      "monthly": "Lunar"
+    },
+    "sortOptions": {
+      "created_at": "Data crearii",
+      "start_date": "Data inceperii",
+      "title": "Titlu"
+    },
+    "directionOptions": {
+      "desc": "Descrescator",
+      "asc": "Crescator"
+    },
+    "participantStatus": "Status participant",
+    "selectAllOnPage": "Selecteaza toti de pe pagina",
+    "paymentsAndDocuments": "Plati si documente",
+    "addPayment": "Adauga plata"
   },
   "reports": {
     "members": "Raport membri",
@@ -701,7 +740,7 @@
     "sourceEvent": "Eveniment"
   },
   "members": {
-    "title": "Management membri",
+    "title": "Sportivi",
     "add": "Adaugare membru",
     "countLabel": "membri",
     "singularLabel": "membrul",
@@ -727,7 +766,7 @@
     "save": "Salveaza membru"
   },
   "services": {
-    "title": "Servicii",
+    "title": "Abonamente și cursuri",
     "managementTitle": "Management servicii",
     "service": "Serviciu",
     "add": "Adaugare serviciu",
@@ -823,7 +862,7 @@
     "save": "Salveaza serviciu"
   },
   "admins": {
-    "title": "Management administratori",
+    "title": "Instructori și staff",
     "add": "Adauga administrator",
     "countLabel": "administratori",
     "singularLabel": "administratorul",
@@ -831,7 +870,7 @@
     "newEntityLabel": "un administrator nou"
   },
   "branches": {
-    "title": "Organizatii",
+    "title": "Săli",
     "add": "Adauga organizatie",
     "edit": "Editare organizatie",
     "formSubtitle": "Formularul de organizatie este afisat separat fata de lista de organizatii.",
@@ -857,7 +896,7 @@
     "deleteConfirm": "Stergi organizatia {{name}}?"
   },
   "locationGroups": {
-    "title": "Filiale",
+    "title": "Grupuri de săli",
     "add": "Adauga filiala",
     "edit": "Editare filiala",
     "formSubtitle": "Configureaza filialele pentru organizare operationala si filtrare.",
@@ -879,8 +918,8 @@
     "deleteConfirm": "Stergi filiala {{name}}?"
   },
   "grades": {
-    "title": "Grade",
-    "subtitle": "Configureaza gradele organizatiei si istoricul obtinerii lor.",
+    "title": "Grade și examene",
+    "subtitle": "Configurează gradele organizației, examenele și istoricul obținerii lor.",
     "definitions": "Definitii grade",
     "add": "Adauga grad",
     "name": "Grad",
@@ -909,10 +948,40 @@
     "historySaveError": "Nu am putut salva obtinerea.",
     "historyDeleteError": "Nu am putut sterge obtinerea.",
     "deleteConfirm": "Stergi gradul {{name}}? Istoricul va ramane pastrat.",
-    "historyDeleteConfirm": "Stergi aceasta obtinere?"
+    "historyDeleteConfirm": "Stergi aceasta obtinere?",
+    "bulkTitle": "Promovare în bloc (examen)",
+    "bulkHint": "Alege gradul la care se dă examenul: lista arată membrii cu gradul anterior și dacă îndeplinesc criteriile. Atribuirea e totul-sau-nimic.",
+    "bulkFilter": "Caută membru după nume sau email",
+    "bulkSelectAll": "Selectează toți cei afișați",
+    "bulkSelected": "{{count}} selectați",
+    "bulkSubmit": "Atribuie gradul",
+    "bulkConfirm": "Atribui gradul {{grade}} pentru {{count}} membri?",
+    "bulkResult": "Grad atribuit pentru {{count}} membri.",
+    "bulkNothingSaved": "Nu s-a salvat nimic. Corectează și încearcă din nou:",
+    "targetGrade": "Gradul obținut",
+    "selectEligible": "Selectează eligibilii",
+    "eligible": "Eligibil",
+    "missingPrefix": "Lipsește: {{items}}",
+    "missing": {
+      "months": "{{count}} luni",
+      "attendances": "{{count}} prezențe"
+    },
+    "since": "{{grade}} din {{date}}",
+    "noGradeYet": "Fără grad",
+    "attendancesSince": "{{count}} prezențe de atunci",
+    "noCandidates": "Niciun membru nu are gradul anterior.",
+    "candidatesTotal": "{{count}} candidați",
+    "candidatesLoadError": "Nu am putut încărca candidații.",
+    "ruleMonths": "minim {{count}} luni în gradul anterior",
+    "ruleAttendances": "minim {{count}} prezențe de la gradul anterior",
+    "noRules": "Fără criterii de eligibilitate pentru acest grad.",
+    "position": "Ordine",
+    "minMonths": "Minim luni în gradul anterior",
+    "minAttendances": "Minim prezențe de la gradul anterior",
+    "orderHint": "Ordinea stabilește gradul anterior. Lasă gol la creare ca să fie adăugat la final."
   },
   "access": {
-    "title": "Grupuri si drepturi",
+    "title": "Roluri și permisiuni",
     "groups": "Grupuri de utilizatori",
     "rights": "Drepturi",
     "accessRights": "Drepturi acces",
@@ -933,10 +1002,14 @@
     "loadError": "Nu am putut incarca datele.",
     "saveError": "Salvarea a esuat.",
     "deleteError": "Stergerea a esuat.",
-    "deleteConfirm": "Stergi inregistrarea #{{id}}?"
+    "deleteConfirm": "Stergi inregistrarea #{{id}}?",
+    "instructorPreset": "Grup Instructor",
+    "instructorPresetHint": "Precompletează un grup cu drepturile tipice de instructor: prezență, check-in, grade, vizualizare membri.",
+    "instructorPresetLabel": "Instructor",
+    "instructorPresetDescription": "Prezență la antrenamente, check-in, grade și vizualizare membri, limitat la grupele unde utilizatorul este instructor. Fără plăți, rapoarte sau excepții la check-in."
   },
   "customFields": {
-    "title": "Campuri custom",
+    "title": "Câmpuri personalizate",
     "add": "Adauga camp custom",
     "edit": "Editare camp custom",
     "formSubtitle": "Configureaza campuri reutilizabile pentru inregistrarile organizatiei. Campurile de user folosesc implicit entity type users.",
@@ -1127,7 +1200,7 @@
     }
   },
   "checkIn": {
-    "title": "Check-in rapid",
+    "title": "Check-in",
     "subtitle": "Cauta dupa cod, telefon sau email si marcheaza prezenta la clasa curenta.",
     "currentClass": "Clasa curenta",
     "noOccurrences": "Nu exista clase active acum",
@@ -1182,7 +1255,7 @@
     }
   },
   "articles": {
-    "title": "Anunturi",
+    "title": "Anunțuri",
     "add": "Adauga anunt",
     "edit": "Editeaza anunt",
     "details": "Detalii anunt",
@@ -1230,7 +1303,7 @@
     "goToLogin": "Mergi la autentificare"
   },
   "smtpSettings": {
-    "title": "Setari SMTP",
+    "title": "Setări SMTP",
     "subtitle": "Configureaza serverul de email folosit pentru a trimite emailuri in numele acestei organizatii.",
     "host": "Server SMTP (host)",
     "port": "Port",
@@ -1277,5 +1350,50 @@
       "event_attached": "Înscriere la ședință",
       "payment_confirmed": "Plată confirmată"
     }
+  },
+  "attendance": {
+    "title": "Prezență la antrenament",
+    "subtitle": "Alege antrenamentul, bifează cine a venit și salvează.",
+    "takeAttendance": "Fă prezența",
+    "scopeLabel": "Antrenamente afișate",
+    "onlyMine": "Doar ale mele",
+    "wholeClub": "Tot clubul",
+    "noOccurrences": "Nu există antrenamente programate azi.",
+    "emptyRoster": "Lista e goală. Adaugă membrii cu căutarea de mai sus.",
+    "loadError": "Nu am putut încărca prezența.",
+    "saveError": "Nu am putut salva prezența.",
+    "saved": "Prezența a fost salvată.",
+    "savedWithRefusals": "Prezența a fost salvată. Membri refuzați: {{count}} (vezi motivul în listă).",
+    "add": "Adaugă",
+    "presentOf": "{{present}} prezenți din {{total}}",
+    "allPresent": "Toți prezenți",
+    "exception": "Excepție",
+    "notRegistered": "neînscris",
+    "save": "Salvează prezența ({{count}})",
+    "status": {
+      "registered": "înscris",
+      "attended": "prezent",
+      "no_show": "absent",
+      "cancelled": "anulat"
+    },
+    "result": {
+      "attended": "Salvat: prezent",
+      "no_show": "Salvat: absent",
+      "refused": "Refuzat",
+      "already_present": "Era deja prezent",
+      "skipped": "Neschimbat"
+    },
+    "searchLabel": "Caută în listă sau adaugă un membru",
+    "searchPlaceholder": "Nume, cod sau telefon",
+    "filteredCount": "{{count}} în lista grupei",
+    "searchClub": "Caută „{{query}}” în tot clubul",
+    "clubResultsTitle": "Rezultate în club — apasă „Adaugă” lângă membrul dorit",
+    "clubNoResults": "Niciun membru găsit în club",
+    "clubNoResultsHint": "Verifică numele sau încearcă după cod ori telefon.",
+    "alreadyInList": "deja în listă",
+    "tick": "Bifează",
+    "addedTicked": "{{name}} a fost adăugat(ă) în listă și bifat(ă). Nu uita să salvezi.",
+    "addedRefused": "{{name}} a fost adăugat(ă) în listă, dar nu poate fi bifat(ă): {{reason}}",
+    "noFilterMatch": "Nimeni din listă nu se potrivește. Caută în tot clubul."
   }
 }

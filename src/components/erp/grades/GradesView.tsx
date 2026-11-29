@@ -5,10 +5,25 @@ import { erpApiService, type ApiGrade, type ApiPaginated, type ApiUser, type Api
 import { useAuth } from '../../../context/useAuth';
 import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, Input, SectionCard, Select, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
 import { PageShell } from '../shared/PageShell';
+import { GradeBulkAssignPanel } from './GradeBulkAssignPanel';
 
-type GradeForm = { name: string; description: string; is_active: boolean };
+type GradeForm = { name: string; description: string; is_active: boolean; position: string; min_months_in_previous_grade: string; min_attendances_since_previous_grade: string };
 type UserGradeForm = { grade_id: string; obtained_at: string; description: string };
-const emptyGrade: GradeForm = { name: '', description: '', is_active: true };
+const emptyGrade: GradeForm = { name: '', description: '', is_active: true, position: '', min_months_in_previous_grade: '', min_attendances_since_previous_grade: '' };
+const optionalNumber = (value: string) => (value.trim() === '' ? null : Number(value));
+const numberField = (value: number | null | undefined) => (value === null || value === undefined ? '' : String(value));
+// Empty position on create lets the API append the grade at the end of the order.
+function gradePayload(form: GradeForm, creating: boolean) {
+  const position = optionalNumber(form.position);
+  return {
+    name: form.name,
+    description: form.description,
+    is_active: form.is_active,
+    ...(creating && position === null ? {} : { position }),
+    min_months_in_previous_grade: optionalNumber(form.min_months_in_previous_grade),
+    min_attendances_since_previous_grade: optionalNumber(form.min_attendances_since_previous_grade),
+  };
+}
 const emptyUserGrade: UserGradeForm = { grade_id: '', obtained_at: new Date().toISOString().slice(0, 10), description: '' };
 
 function pageData<T>(payload: ApiPaginated<T>) {
@@ -88,13 +103,13 @@ export function GradesView() {
   useEffect(() => { if (selectedUser) void loadHistory(selectedUser); else setHistory([]); }, [selectedUser, loadHistory]);
 
   const startCreateGrade = () => { setEditingGrade(null); setGradeForm(emptyGrade); setGradeFormOpen(true); setSuccess(''); };
-  const startEditGrade = (grade: ApiGrade) => { setEditingGrade(grade); setGradeForm({ name: grade.name, description: grade.description ?? '', is_active: grade.is_active }); setGradeFormOpen(true); setSuccess(''); };
+  const startEditGrade = (grade: ApiGrade) => { setEditingGrade(grade); setGradeForm({ name: grade.name, description: grade.description ?? '', is_active: grade.is_active, position: numberField(grade.position), min_months_in_previous_grade: numberField(grade.min_months_in_previous_grade), min_attendances_since_previous_grade: numberField(grade.min_attendances_since_previous_grade) }); setGradeFormOpen(true); setSuccess(''); };
   const saveGrade = async () => {
     setSaving(true); setError(''); setSuccess('');
     try {
       const saved = editingGrade
-        ? await erpApiService.update<ApiGrade>('grades', editingGrade.id, gradeForm)
-        : await erpApiService.create<ApiGrade>('grades', gradeForm);
+        ? await erpApiService.update<ApiGrade>('grades', editingGrade.id, gradePayload(gradeForm, false))
+        : await erpApiService.create<ApiGrade>('grades', gradePayload(gradeForm, true));
       setSelectedGrade(saved); setSuccess(t('common.saved')); await loadGrades();
     } catch (err) { setError(err instanceof Error ? err.message : t('grades.saveError')); } finally { setSaving(false); }
   };
@@ -126,16 +141,18 @@ export function GradesView() {
         <SectionCard title={t('grades.definitions')} action={canManage ? <button onClick={startCreateGrade} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white"><Plus className="mr-2 inline h-4 w-4" />{t('grades.add')}</button> : null}>
           <FilterBar className="mb-4" actions={<Button size="sm" onClick={() => void loadGrades()} className="w-9 px-0" aria-label={t('common.refresh')} title={t('common.refresh')}><RefreshCw className="h-4 w-4" /></Button>}><FilterField label={t('common.search')} width="search"><FilterInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('grades.searchPlaceholder')} /></FilterField></FilterBar>
           <div className="space-y-2">
-            {grades.map((grade) => <div key={grade.id} className={`flex items-center justify-between rounded-lg border p-3 ${selectedGrade?.id === grade.id ? 'border-indigo-300 bg-indigo-50' : 'border-slate-200'}`}><button onClick={() => { setSelectedGrade(grade); setGradeUsersPage(1); }} className="min-w-0 flex-1 text-left"><span className="font-medium text-slate-900">{grade.name}</span><span className="ml-2 text-xs text-slate-500">{grade.users_count ?? 0} {t('grades.users').toLowerCase()}</span><p className="truncate text-sm text-slate-500">{grade.description || '-'}</p></button>{canManage ? <div className="flex gap-1"><button onClick={() => startEditGrade(grade)} className="rounded border p-2"><Edit3 className="h-4 w-4" /></button><button onClick={() => void deleteGrade(grade)} className="rounded border border-red-100 p-2 text-red-600"><Trash2 className="h-4 w-4" /></button></div> : null}</div>)}
+            {grades.map((grade) => <div key={grade.id} className={`flex items-center justify-between rounded-lg border p-3 ${selectedGrade?.id === grade.id ? 'border-indigo-300 bg-indigo-50' : 'border-slate-200'}`}><button onClick={() => { setSelectedGrade(grade); setGradeUsersPage(1); }} className="min-w-0 flex-1 text-left">{grade.position ? <span className="mr-2 text-xs font-semibold text-slate-400">#{grade.position}</span> : null}<span className="font-medium text-slate-900">{grade.name}</span><span className="ml-2 text-xs text-slate-500">{grade.users_count ?? 0} {t('grades.users').toLowerCase()}</span><p className="truncate text-sm text-slate-500">{grade.description || '-'}</p></button>{canManage ? <div className="flex gap-1"><button onClick={() => startEditGrade(grade)} className="rounded border p-2"><Edit3 className="h-4 w-4" /></button><button onClick={() => void deleteGrade(grade)} className="rounded border border-red-100 p-2 text-red-600"><Trash2 className="h-4 w-4" /></button></div> : null}</div>)}
             {!loading && grades.length === 0 ? <p className="py-8 text-center text-sm text-slate-500">{t('grades.empty')}</p> : null}
           </div>
-          {gradeFormOpen ? <div className="mt-5 border-t pt-5"><div className="grid gap-3"><Input label={t('grades.name')} value={gradeForm.name} onChange={(event) => setGradeForm((prev) => ({ ...prev, name: event.target.value }))} /><Textarea label={t('grades.description')} value={gradeForm.description} onChange={(event) => setGradeForm((prev) => ({ ...prev, description: event.target.value }))} /><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={gradeForm.is_active} onChange={(event) => setGradeForm((prev) => ({ ...prev, is_active: event.target.checked }))} />{t('grades.active')}</label><div className="flex justify-end gap-2"><button onClick={() => setGradeFormOpen(false)} className="rounded-lg border px-3 py-2 text-sm"><X className="mr-2 inline h-4 w-4" />{t('common.cancel')}</button><button onClick={() => void saveGrade()} disabled={saving} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white"><Save className="mr-2 inline h-4 w-4" />{t('grades.save')}</button></div></div></div> : null}
+          {gradeFormOpen ? <div className="mt-5 border-t pt-5"><div className="grid gap-3"><Input label={t('grades.name')} value={gradeForm.name} onChange={(event) => setGradeForm((prev) => ({ ...prev, name: event.target.value }))} /><Textarea label={t('grades.description')} value={gradeForm.description} onChange={(event) => setGradeForm((prev) => ({ ...prev, description: event.target.value }))} /><div className="grid gap-3 sm:grid-cols-3"><Input type="number" min={1} label={t('grades.position')} value={gradeForm.position} onChange={(event) => setGradeForm((prev) => ({ ...prev, position: event.target.value }))} /><Input type="number" min={0} label={t('grades.minMonths')} value={gradeForm.min_months_in_previous_grade} onChange={(event) => setGradeForm((prev) => ({ ...prev, min_months_in_previous_grade: event.target.value }))} /><Input type="number" min={0} label={t('grades.minAttendances')} value={gradeForm.min_attendances_since_previous_grade} onChange={(event) => setGradeForm((prev) => ({ ...prev, min_attendances_since_previous_grade: event.target.value }))} /></div><p className="text-xs text-slate-500">{t('grades.orderHint')}</p><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={gradeForm.is_active} onChange={(event) => setGradeForm((prev) => ({ ...prev, is_active: event.target.checked }))} />{t('grades.active')}</label><div className="flex justify-end gap-2"><button onClick={() => setGradeFormOpen(false)} className="rounded-lg border px-3 py-2 text-sm"><X className="mr-2 inline h-4 w-4" />{t('common.cancel')}</button><button onClick={() => void saveGrade()} disabled={saving} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white"><Save className="mr-2 inline h-4 w-4" />{t('grades.save')}</button></div></div></div> : null}
         </SectionCard>
 
         <SectionCard title={selectedGrade ? t('grades.usersFor', { name: selectedGrade.name }) : t('grades.selectGrade')}>
           {selectedGrade ? <><TableShell><DataTable><thead><tr><TableHeadCell>{t('grades.user')}</TableHeadCell><TableHeadCell>{t('grades.email')}</TableHeadCell><TableHeadCell align="right">{t('common.actions')}</TableHeadCell></tr></thead><tbody>{gradeUsers.map((user) => <TableRow key={user.id}><TableCell label={t('grades.user')} className="font-medium">{user.first_name} {user.last_name}</TableCell><TableCell label={t('grades.email')}>{user.email}</TableCell><TableCell label={t('common.actions')} align="right"><button onClick={() => { setSelectedUser(user); setHistoryForm({ ...emptyUserGrade, grade_id: String(selectedGrade.id) }); setEditingHistory(null); }} className="rounded-lg border px-3 py-2 text-sm">{t('grades.history')}</button></TableCell></TableRow>)}{gradeUsers.length === 0 ? <EmptyTableRow colSpan={3}>{t('grades.noUsers')}</EmptyTableRow> : null}</tbody></DataTable></TableShell><div className="mt-3 flex justify-end gap-2 text-sm"><button disabled={gradeUsersPage <= 1} onClick={() => setGradeUsersPage((page) => page - 1)} className="rounded border px-3 py-1 disabled:opacity-40">&lt;</button><span className="px-2 py-1">{gradeUsersPage} / {gradeUsersLastPage}</span><button disabled={gradeUsersPage >= gradeUsersLastPage} onClick={() => setGradeUsersPage((page) => page + 1)} className="rounded border px-3 py-1 disabled:opacity-40">&gt;</button></div></> : <p className="py-12 text-center text-sm text-slate-500"><Award className="mx-auto mb-2 h-8 w-8 text-slate-300" />{t('grades.selectGrade')}</p>}
         </SectionCard>
       </div>
+
+      {canManage ? <div className="mt-5"><GradeBulkAssignPanel grades={grades} onDone={async () => { await loadGrades(); if (selectedGrade) await loadGradeUsers(selectedGrade, gradeUsersPage); if (selectedUser) await loadHistory(selectedUser); }} /></div> : null}
 
       <SectionCard title={selectedUser ? t('grades.historyFor', { name: `${selectedUser.first_name} ${selectedUser.last_name}` }) : t('grades.selectUser')} action={canManage && selectedUser ? <button onClick={() => { setEditingHistory(null); setHistoryForm(emptyUserGrade); setHistoryFormOpen(true); }} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white"><Plus className="mr-2 inline h-4 w-4" />{t('grades.addHistory')}</button> : null}>
         <div className="mb-5 max-w-md"><Select label={t('grades.user')} value={selectedUser?.id ?? ''} onChange={(event) => { const user = users.find((candidate) => candidate.id === Number(event.target.value)) ?? null; setSelectedUser(user); setEditingHistory(null); setHistoryForm(emptyUserGrade); }}>{users.length === 0 ? <option value="">{t('grades.selectUser')}</option> : <><option value="">{t('grades.selectUser')}</option>{users.map((user) => <option key={user.id} value={user.id}>{user.first_name} {user.last_name} ({user.email})</option>)}</>}</Select></div>

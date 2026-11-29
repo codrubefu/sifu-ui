@@ -51,9 +51,45 @@ export type CheckInResult = {
   candidates_truncated: boolean;
 };
 
+export type RosterVerdict = 'allowed' | 'refused' | 'requires_payment' | 'document_expired' | 'already_present';
+export type RosterParticipantStatus = 'registered' | 'attended' | 'no_show' | 'cancelled';
+
+// GET /event-occurrences/{id}/roster: participants ∪ recent attendees ∪ event group members.
+export type RosterEntry = {
+  user: {
+    id: number;
+    first_name: string | null;
+    last_name: string | null;
+    user_code: string | null;
+    current_grade: { id: number; name: string; obtained_at: string } | null;
+  };
+  participant_status: RosterParticipantStatus | null;
+  verdict: RosterVerdict;
+  access_allowed: boolean;
+  reason: string | null;
+  missing_service_groups: number[];
+};
+
+export type AttendanceResultCode = 'attended' | 'no_show' | 'refused' | 'already_present' | 'skipped';
+
+export type AttendanceResult = {
+  user_id: number;
+  result: AttendanceResultCode;
+  reason?: string | null;
+  missing_service_groups?: number[];
+};
+
+export type AttendancePayload = {
+  attended: number[];
+  absent: number[];
+  allow_override: number[];
+};
+
 export const checkInService = {
   recent: () => erpApiService.list<RecentCheckIn>('check-ins/recent'),
-  currentOccurrences: () => erpApiService.list<EventOccurrence>('check-ins/occurrences/current'),
+  currentOccurrences: (mine = false) => erpApiService.list<EventOccurrence>('check-ins/occurrences/current', { mine: mine ? 1 : undefined }),
+  roster: (occurrenceId: number) => erpApiService.list<RosterEntry>(`event-occurrences/${occurrenceId}/roster`),
+  recordAttendance: (occurrenceId: number, payload: AttendancePayload) => erpApiService.create<AttendanceResult[]>(`event-occurrences/${occurrenceId}/attendance`, payload),
   search: (query: string, occurrenceId?: number | null, userId?: number | null) => erpApiService.create<CheckInResult>('check-ins/search', { query, occurrence_id: occurrenceId ?? null, user_id: userId ?? null }),
   confirm: (userId: number, occurrenceId: number, allowOverride = false) => erpApiService.create<CheckInResult>('check-ins/confirm', { user_id: userId, occurrence_id: occurrenceId, allow_override: allowOverride }),
 };

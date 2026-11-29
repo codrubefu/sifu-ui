@@ -6,10 +6,12 @@ import {
   ChevronRight,
   CreditCard,
   CalendarDays,
+  ClipboardCheck,
   FileText,
   Info,
   KeyRound,
   ScanLine,
+  Settings,
   Megaphone,
   FileBarChart2,
   FolderTree,
@@ -37,6 +39,8 @@ type SidebarProps = {
   profileChildId: number | null;
   setProfileChildId: (id: number | null) => void;
   open: boolean;
+  /** Desktop only: the user hid the sidebar from the header toggle. */
+  desktopHidden?: boolean;
   onClose: () => void;
 };
 
@@ -85,25 +89,9 @@ const navGroups: readonly NavGroup[] = [
     items: [{ id: 'dashboard', labelKey: 'menu.dashboard', icon: LayoutDashboard }],
   },
   {
-    id: 'organization',
-    labelKey: 'menu.organization',
-    icon: Building2,
+    id: 'training',
     items: [
-      { id: 'branches', labelKey: 'menu.branches', icon: Building2, rights: ['locations.view', 'locations.manage'], module: 'locations' },
-      { id: 'location-groups', labelKey: 'menu.locationGroups', icon: FolderTree, rights: ['location_groups.view', 'location_groups.manage'] },
-      { id: 'admins', labelKey: 'menu.admins', icon: UserCheck, rights: ['users.view', 'users.manage'], module: 'users' },
-      { id: 'access', labelKey: 'menu.access', icon: ShieldCheck, rights: ['groups.view', 'groups.manage'], module: 'groups' },
-      { id: 'custom-fields', labelKey: 'menu.customFields', icon: SlidersHorizontal ,rights: ['custom-fields.view', 'custom-fields.manage'], module: 'custom-fields' },
-      { id: 'grades', labelKey: 'menu.grades', icon: Award, rights: ['grades.view', 'grades.manage'], module: 'grades' },
-      { id: 'email-templates', labelKey: 'menu.emailTemplates', icon: Mail, rights: ['email_templates.view', 'email_templates.manage'], module: 'email-templates' },
-      { id: 'smtp-settings', labelKey: 'menu.smtpSettings', icon: Mail, rights: ['smtp_settings.view', 'smtp_settings.manage'], module: 'smtp-settings' },
-    ],
-  },
-  {
-    id: 'management',
-    items: [
-      { id: 'members', labelKey: 'menu.users', icon: Users, rights: ['users.view', 'users.manage'], module: 'users' },
-      { id: 'services', labelKey: 'menu.services', icon: BadgeEuro, rights: ['services.view', 'services.manage'], module: 'services' },
+      { id: 'attendance', labelKey: 'menu.attendance', icon: ClipboardCheck, rights: ['checkins.manage', 'event_participants.manage'], module: 'events' },
       {
         id: 'events',
         labelKey: 'menu.events',
@@ -111,11 +99,42 @@ const navGroups: readonly NavGroup[] = [
         rights: ['events.view', 'events.manage'],
         module: 'events',
       },
+      { id: 'members', labelKey: 'menu.users', icon: Users, rights: ['users.view', 'users.manage'], module: 'users' },
+      { id: 'grades', labelKey: 'menu.grades', icon: Award, rights: ['grades.view', 'grades.manage'], module: 'grades' },
+    ],
+  },
+  {
+    id: 'finance',
+    labelKey: 'menu.finance',
+    icon: CreditCard,
+    items: [
+      { id: 'services', labelKey: 'menu.services', icon: BadgeEuro, rights: ['services.view', 'services.manage'], module: 'services' },
+      { id: 'payments', labelKey: 'menu.payments', icon: CreditCard, rights: ['payments.view', 'payments.manage'], module: 'payments' },
+      { id: 'reports', labelKey: 'menu.reports', icon: FileBarChart2, rights: ['reports.view', 'reports.manage'], module: 'reports' },
+    ],
+  },
+  {
+    id: 'communication',
+    labelKey: 'menu.communication',
+    icon: Megaphone,
+    items: [
       { id: 'articles', labelKey: 'menu.articles', icon: Bell, rights: ['articles.view', 'articles.manage'], module: 'articles' },
       { id: 'campaigns', labelKey: 'menu.campaigns', icon: Megaphone, rights: ['campaigns.view', 'campaigns.manage', 'reports.manage', 'users.manage'], module: 'campaigns' },
       { id: 'sms', labelKey: 'menu.sms', icon: MessageSquare, rights: ['sms.view', 'sms.manage'], module: 'services' },
-      { id: 'payments', labelKey: 'menu.payments', icon: CreditCard, rights: ['payments.view', 'payments.manage'], module: 'payments' },
-      { id: 'reports', labelKey: 'menu.reports', icon: FileBarChart2, rights: ['reports.view', 'reports.manage'], module: 'reports' },
+    ],
+  },
+  {
+    id: 'organization',
+    labelKey: 'menu.organization',
+    icon: Settings,
+    items: [
+      { id: 'admins', labelKey: 'menu.admins', icon: UserCheck, rights: ['users.view', 'users.manage'], module: 'users' },
+      { id: 'branches', labelKey: 'menu.branches', icon: Building2, rights: ['locations.view', 'locations.manage'], module: 'locations' },
+      { id: 'location-groups', labelKey: 'menu.locationGroups', icon: FolderTree, rights: ['location_groups.view', 'location_groups.manage'] },
+      { id: 'access', labelKey: 'menu.access', icon: ShieldCheck, rights: ['groups.view', 'groups.manage'], module: 'groups' },
+      { id: 'custom-fields', labelKey: 'menu.customFields', icon: SlidersHorizontal, rights: ['custom-fields.view', 'custom-fields.manage'], module: 'custom-fields' },
+      { id: 'email-templates', labelKey: 'menu.emailTemplates', icon: Mail, rights: ['email_templates.view', 'email_templates.manage'], module: 'email-templates' },
+      { id: 'smtp-settings', labelKey: 'menu.smtpSettings', icon: Mail, rights: ['smtp_settings.view', 'smtp_settings.manage'], module: 'smtp-settings' },
     ],
   },
 ];
@@ -136,7 +155,7 @@ function groupContainsCurrent(group: NavGroup, current: SectionId) {
   return group.items.some((item) => itemContainsCurrent(item, current));
 }
 
-export function Sidebar({ organizationName, current, setCurrent, profileChildId, setProfileChildId, open, onClose }: SidebarProps) {
+export function Sidebar({ organizationName, current, setCurrent, profileChildId, setProfileChildId, open, desktopHidden = false, onClose }: SidebarProps) {
   const [manualOpen, setManualOpen] = useState<Record<string, boolean>>({});
   const [openProfileRow, setOpenProfileRow] = useState<'self' | number | null>(null);
   const [trackedCurrent, setTrackedCurrent] = useState(current);
@@ -244,7 +263,7 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
   });
 
   return (
-    <aside id="primary-navigation" aria-label={t('common.navigation', 'Navigare principala')} className={cn('app-sidebar fixed inset-y-0 left-0 z-30 w-[min(88vw,20rem)] border-r border-slate-200 bg-white px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-none transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-[17rem] lg:translate-x-0', open ? 'translate-x-0 shadow-2xl shadow-slate-900/10' : '-translate-x-full')}>
+    <aside id="primary-navigation" aria-label={t('common.navigation', 'Navigare principala')} className={cn('app-sidebar fixed inset-y-0 left-0 z-30 w-[min(88vw,20rem)] border-r border-slate-200 bg-white px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] shadow-none transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-screen lg:w-[17rem] lg:translate-x-0', open ? 'translate-x-0 shadow-2xl shadow-slate-900/10' : '-translate-x-full', desktopHidden && 'lg:hidden')}>
       <div className="flex h-full flex-col">
         <div className="sidebar-brand">
           <span className="brand-seal" aria-hidden="true">s</span>

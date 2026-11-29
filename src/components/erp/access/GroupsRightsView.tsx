@@ -147,6 +147,20 @@ function readValue(item: ApiRecord, key: string) {
   return String(value);
 }
 
+// Preset „Instructor”: prezență, check-in, grade și lista de membri, fără plăți/rapoarte/override.
+// Doar precompletează formularul; administratorul poate ajusta drepturile înainte de salvare.
+// events.scope_own limits the instructor to the events they teach (API-side data scope).
+const INSTRUCTOR_PRESET_RIGHTS = [
+  'events.view',
+  'events.scope_own',
+  'event_participants.view',
+  'event_participants.manage',
+  'checkins.manage',
+  'grades.view',
+  'grades.manage',
+  'users.view',
+];
+
 const config: ResourceConfig = {
   labelKey: 'access.groups',
   titleKey: 'access.groups',
@@ -227,6 +241,20 @@ export function GroupsRightsView() {
   const startCreate = () => {
     setEditing(null);
     setForm(emptyForm(config));
+    setSuccess('');
+    setFormOpen(true);
+  };
+
+  const startCreateInstructor = () => {
+    const rightIds = rights.filter((right) => INSTRUCTOR_PRESET_RIGHTS.includes(right.name)).map((right) => right.id);
+    setEditing(null);
+    setForm({
+      ...emptyForm(config),
+      name: 'instructor',
+      label: t('access.instructorPresetLabel'),
+      description: t('access.instructorPresetDescription'),
+      right_ids: rightIds.join(','),
+    });
     setSuccess('');
     setFormOpen(true);
   };
@@ -391,6 +419,9 @@ export function GroupsRightsView() {
           <div className="flex items-center gap-2">
             <button onClick={() => loadItems(search)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">
               <RefreshCw className="h-4 w-4" /> {t('common.refresh')}
+            </button>
+            <button onClick={startCreateInstructor} disabled={rights.length === 0} title={t('access.instructorPresetHint')} className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 px-4 py-2 text-sm font-medium text-indigo-700 disabled:opacity-50">
+              <Plus className="h-4 w-4" /> {t('access.instructorPreset')}
             </button>
             <button onClick={startCreate} className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white">
               <Plus className="h-4 w-4" /> {t('access.new')}

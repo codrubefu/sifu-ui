@@ -7,6 +7,7 @@ import {
   AnnouncementsView,
   ArticlesModuleRoutes,
   BranchesView,
+  AttendanceView,
   CheckInView,
   CustomFieldsView,
   DashboardView,
@@ -113,6 +114,7 @@ export default function ERPContentRoutes({
       <Route path="custom-fields" element={<ProtectedRoute requiredRights={['custom-fields.view', 'custom-fields.manage']}><CustomFieldsView /></ProtectedRoute>} />
       <Route path="grades" element={<ProtectedRoute requiredRights={['grades.view', 'grades.manage']}><GradesView /></ProtectedRoute>} />
       <Route path="check-in" element={<ProtectedRoute requiredRights={['event_participants.manage', 'checkins.manage']}><CheckInView /></ProtectedRoute>} />
+      <Route path="attendance" element={<ProtectedRoute requiredRights={['event_participants.manage', 'checkins.manage']}><AttendanceView /></ProtectedRoute>} />
 
       <Route path="members" element={<UsersView />} />
       <Route path="members/:id" element={<UsersView />} />

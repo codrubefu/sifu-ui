@@ -1,27 +1,30 @@
 {
   "menu": {
-    "dashboard": "Dashboard",
-    "organization": "Organization",
-    "branches": "Organizations",
-    "locationGroups": "Branches",
-    "admins": "Administrators",
-    "access": "Groups and rights",
+    "dashboard": "Home",
+    "organization": "Club settings",
+    "branches": "Gyms",
+    "locationGroups": "Gym groups",
+    "admins": "Instructors and staff",
+    "access": "Roles and permissions",
     "customFields": "Custom fields",
     "checkIn": "Rapid check-in",
-    "users": "Users",
-    "services": "Services",
-    "grades": "Grades",
-    "events": "Events",
+    "users": "Athletes",
+    "services": "Memberships and classes",
+    "grades": "Grades and exams",
+    "events": "Training and events",
     "eventsList": "Events list",
-    "eventsCalendar": "Events calendar",
+    "eventsCalendar": "Schedule",
     "eventCategories": "Event categories",
     "articles": "Announcements",
     "campaigns": "Campaigns",
     "sms": "SMS and notifications",
-    "payments": "Payments and billing",
+    "payments": "Payments and fees",
     "reports": "Reports",
     "emailTemplates": "Email templates",
-    "smtpSettings": "SMTP settings"
+    "smtpSettings": "SMTP settings",
+    "attendance": "Training attendance",
+    "communication": "Communication",
+    "finance": "Finance"
   },
   "common": {
     "actions": "Actions",
@@ -80,7 +83,8 @@
       "administrators": "Administrators",
       "events": "Events",
       "services": "Services"
-    }
+    },
+    "toggleNavigation": "Show/hide menu"
   },
   "quick": {
     "title": "Quick actions",
@@ -174,14 +178,14 @@
   },
   "profile": {
     "unknownUser": "User",
-    "codeTitle": "User code",
+    "codeTitle": "Access code",
     "menu": "Profile",
-    "info": "Info",
+    "info": "Personal details",
     "security": "Security",
     "privacy": "Privacy",
     "announcements": "Announcements",
     "events": "Events",
-    "services": "Services",
+    "services": "Memberships",
     "infoTitle": "Account information",
     "securityTitle": "Security",
     "announcementsTitle": "My announcements",
@@ -250,7 +254,8 @@
       "pending": "Pending",
       "reserved": "Reserved",
       "consumed": "Consumed"
-    }
+    },
+    "wholeClub": "Whole club"
   },
   "announcements": {
     "title": "Announcements",
@@ -271,7 +276,7 @@
     "save": "Save announcement"
   },
   "payments": {
-    "title": "Payments and billing",
+    "title": "Payments and fees",
     "add": "Add payment",
     "addInvoice": "Add payment / invoice",
     "edit": "Edit payment / invoice",
@@ -350,7 +355,7 @@
     }
   },
   "events": {
-    "title": "Events",
+    "title": "Training and events",
     "managementTitle": "Events management",
     "event": "Event",
     "create": "Create",
@@ -545,7 +550,41 @@
     "invoiceEventNotPayable": "The event has no payment configured (price/currency); an invoice cannot be issued.",
     "invoiceParticipantCancelled": "The participation is cancelled; an invoice cannot be issued.",
     "invoiceLabel": "Invoice {{number}}",
-    "downloadReceipt": "Receipt {{number}}"
+    "downloadReceipt": "Receipt {{number}}",
+    "onlyMine": "Only mine",
+    "cancelReasonLabel": "Message for participants (optional)",
+    "cancelReasonPlaceholder": "E.g.: The gym is closed. See you on Thursday at the usual time.",
+    "cancelReasonHint": "Shown in the notification, after the session date and time. {{count}} characters left.",
+    "schedule": "Schedule",
+    "free": "Free",
+    "statuses": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "cancelled": "Cancelled",
+      "scheduled": "Scheduled",
+      "completed": "Completed",
+      "registered": "Registered",
+      "attended": "Attended",
+      "no_show": "No show"
+    },
+    "recurrenceTypes": {
+      "once": "One-time",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
+    "sortOptions": {
+      "created_at": "Created date",
+      "start_date": "Start date",
+      "title": "Title"
+    },
+    "directionOptions": {
+      "desc": "Descending",
+      "asc": "Ascending"
+    },
+    "participantStatus": "Participant status",
+    "selectAllOnPage": "Select all on this page",
+    "paymentsAndDocuments": "Payments & documents",
+    "addPayment": "Add payment"
   },
   "reports": {
     "members": "Members report",
@@ -701,7 +740,7 @@
     "sourceEvent": "Event"
   },
   "members": {
-    "title": "Member management",
+    "title": "Athletes",
     "add": "Add member",
     "countLabel": "members",
     "singularLabel": "member",
@@ -727,7 +766,7 @@
     "save": "Save member"
   },
   "services": {
-    "title": "Services",
+    "title": "Memberships and classes",
     "managementTitle": "Service management",
     "service": "Service",
     "add": "Add service",
@@ -823,7 +862,7 @@
     "save": "Save service"
   },
   "admins": {
-    "title": "Administrator management",
+    "title": "Instructors and staff",
     "add": "Add administrator",
     "countLabel": "administrators",
     "singularLabel": "administrator",
@@ -831,7 +870,7 @@
     "newEntityLabel": "a new administrator"
   },
   "branches": {
-    "title": "Organizations",
+    "title": "Gyms",
     "add": "Add organization",
     "edit": "Edit organization",
     "formSubtitle": "The organization form is shown separately from the organization list.",
@@ -857,7 +896,7 @@
     "deleteConfirm": "Delete organization {{name}}?"
   },
   "locationGroups": {
-    "title": "Branches",
+    "title": "Gym groups",
     "add": "Add branch",
     "edit": "Edit branch",
     "formSubtitle": "Configure branches for operational organization and filtering.",
@@ -879,7 +918,7 @@
     "deleteConfirm": "Delete branch {{name}}?"
   },
   "grades": {
-    "title": "Grades",
+    "title": "Grades and exams",
     "subtitle": "Configure organization grades and their award history.",
     "definitions": "Grade definitions",
     "add": "Add grade",
@@ -909,10 +948,40 @@
     "historySaveError": "Could not save the award.",
     "historyDeleteError": "Could not delete the award.",
     "deleteConfirm": "Delete {{name}}? History will be preserved.",
-    "historyDeleteConfirm": "Delete this award?"
+    "historyDeleteConfirm": "Delete this award?",
+    "bulkTitle": "Bulk promotion (exam)",
+    "bulkHint": "Pick the grade being examined: the list shows members holding the previous grade and whether they meet the criteria. The award is all-or-nothing.",
+    "bulkFilter": "Search member by name or email",
+    "bulkSelectAll": "Select all shown",
+    "bulkSelected": "{{count}} selected",
+    "bulkSubmit": "Assign grade",
+    "bulkConfirm": "Assign grade {{grade}} to {{count}} members?",
+    "bulkResult": "Grade assigned to {{count}} members.",
+    "bulkNothingSaved": "Nothing was saved. Fix and try again:",
+    "targetGrade": "Grade awarded",
+    "selectEligible": "Select eligible",
+    "eligible": "Eligible",
+    "missingPrefix": "Missing: {{items}}",
+    "missing": {
+      "months": "{{count}} months",
+      "attendances": "{{count}} attendances"
+    },
+    "since": "{{grade}} since {{date}}",
+    "noGradeYet": "No grade",
+    "attendancesSince": "{{count}} attendances since",
+    "noCandidates": "No member holds the previous grade.",
+    "candidatesTotal": "{{count}} candidates",
+    "candidatesLoadError": "Could not load candidates.",
+    "ruleMonths": "at least {{count}} months in the previous grade",
+    "ruleAttendances": "at least {{count}} attendances since the previous grade",
+    "noRules": "No eligibility criteria for this grade.",
+    "position": "Order",
+    "minMonths": "Minimum months in previous grade",
+    "minAttendances": "Minimum attendances since previous grade",
+    "orderHint": "The order defines the previous grade. Leave empty when creating to append it at the end."
   },
   "access": {
-    "title": "Groups and rights",
+    "title": "Roles and permissions",
     "groups": "User groups",
     "rights": "Rights",
     "accessRights": "Access rights",
@@ -933,7 +1002,11 @@
     "loadError": "Could not load data.",
     "saveError": "Save failed.",
     "deleteError": "Delete failed.",
-    "deleteConfirm": "Delete record #{{id}}?"
+    "deleteConfirm": "Delete record #{{id}}?",
+    "instructorPreset": "Instructor group",
+    "instructorPresetHint": "Prefills a group with typical instructor rights: attendance, check-in, grades, member view.",
+    "instructorPresetLabel": "Instructor",
+    "instructorPresetDescription": "Class attendance, check-in, grades and member viewing, limited to the classes the user teaches. No payments, reports or check-in overrides."
   },
   "customFields": {
     "title": "Custom fields",
@@ -1277,5 +1350,50 @@
       "event_attached": "Session registration",
       "payment_confirmed": "Payment confirmed"
     }
+  },
+  "attendance": {
+    "title": "Training attendance",
+    "subtitle": "Pick the class, tick who came and save.",
+    "takeAttendance": "Take attendance",
+    "scopeLabel": "Classes shown",
+    "onlyMine": "Only mine",
+    "wholeClub": "Whole club",
+    "noOccurrences": "No classes scheduled today.",
+    "emptyRoster": "The list is empty. Add members with the search above.",
+    "loadError": "Could not load attendance.",
+    "saveError": "Could not save attendance.",
+    "saved": "Attendance saved.",
+    "savedWithRefusals": "Attendance saved. Refused members: {{count}} (see the reason in the list).",
+    "add": "Add",
+    "presentOf": "{{present}} present out of {{total}}",
+    "allPresent": "All present",
+    "exception": "Exception",
+    "notRegistered": "not registered",
+    "save": "Save attendance ({{count}})",
+    "status": {
+      "registered": "registered",
+      "attended": "present",
+      "no_show": "absent",
+      "cancelled": "cancelled"
+    },
+    "result": {
+      "attended": "Saved: present",
+      "no_show": "Saved: absent",
+      "refused": "Refused",
+      "already_present": "Already present",
+      "skipped": "Unchanged"
+    },
+    "searchLabel": "Search the list or add a member",
+    "searchPlaceholder": "Name, code or phone",
+    "filteredCount": "{{count}} in the class list",
+    "searchClub": "Search \"{{query}}\" in the whole club",
+    "clubResultsTitle": "Club results — tap \"Add\" next to the member",
+    "clubNoResults": "No member found in the club",
+    "clubNoResultsHint": "Check the name or try the code or phone.",
+    "alreadyInList": "already in the list",
+    "tick": "Tick",
+    "addedTicked": "{{name}} was added to the list and ticked. Remember to save.",
+    "addedRefused": "{{name}} was added to the list but cannot be ticked: {{reason}}",
+    "noFilterMatch": "Nobody in the list matches. Search the whole club."
   }
 }

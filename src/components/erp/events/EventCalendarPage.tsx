@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { eventService, type EventOccurrence } from '../../../services/eventService';
 import { Button, ButtonLink, FilterBar, FilterField, FilterSelect, SectionCard } from '../../primitives';
 import { useEventReferenceData } from './hooks';
-import { addDays, calendarFetchRange, calendarRange, type CalendarMode, dateToDateInput, eventLocationLabel, formatDateKey, occurrenceStatuses, timeToHourMinute, weekdayLabelKeys, weekdays } from './helpers';
+import { addDays, calendarFetchRange, INSTRUCTOR_FILTER_MINE, instructorFilterParams, instructorFilterValue, calendarRange, type CalendarMode, dateToDateInput, eventLocationLabel, formatDateKey, occurrenceStatuses, timeToHourMinute, weekdayLabelKeys, weekdays } from './helpers';
 import { deviceLocale } from '../../../utils/erp/formatters';
 
 export function EventCalendarPage() {
@@ -20,6 +20,18 @@ export function EventCalendarPage() {
   }, [anchorParam]);
   const categoryId = searchParams.get('category_id') ?? '';
   const status = searchParams.get('status') ?? '';
+  const mine = searchParams.get('mine') ?? '';
+  const instructorId = searchParams.get('instructor_id') ?? '';
+  const setInstructorFilter = useCallback((value: string) => {
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      Object.entries(instructorFilterParams(value)).forEach(([key, paramValue]) => {
+        if (paramValue) params.set(key, paramValue);
+        else params.delete(key);
+      });
+      return params;
+    });
+  }, [setSearchParams]);
   const setMode = useCallback((next: CalendarMode) => {
     setSearchParams((prev) => {
       const params = new URLSearchParams(prev);
@@ -55,7 +67,7 @@ export function EventCalendarPage() {
       return params;
     });
   }, [setSearchParams]);
-  const { categories } = useEventReferenceData();
+  const { categories, instructors } = useEventReferenceData();
   const [occurrences, setOccurrences] = useState<EventOccurrence[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -81,6 +93,8 @@ export function EventCalendarPage() {
         date_to: formatDateKey(fetchRange.end),
         category_id: categoryId,
         status,
+        mine,
+        instructor_id: mine ? '' : instructorId,
         per_page: 500,
       });
       setOccurrences(payload.data ?? []);
@@ -89,7 +103,7 @@ export function EventCalendarPage() {
     } finally {
       setLoading(false);
     }
-  }, [categoryId, fetchRange.end, fetchRange.start, status, t]);
+  }, [categoryId, fetchRange.end, fetchRange.start, instructorId, mine, status, t]);
 
   useEffect(() => {
     void reload();
@@ -122,6 +136,7 @@ export function EventCalendarPage() {
         </div>
         <div className="flex h-9 min-w-0 items-center text-base font-medium capitalize text-slate-900 sm:flex-1">{title}</div>
         <FilterField label={t('events.category')} width="md"><FilterSelect value={categoryId} onChange={(event) => setCategoryId(event.target.value)}><option value="">{t('common.all')}</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</FilterSelect></FilterField>
+        <FilterField label={t('events.instructor')} width="md"><FilterSelect value={instructorFilterValue({ mine, instructor_id: instructorId })} onChange={(event) => setInstructorFilter(event.target.value)}><option value="">{t('common.all')}</option><option value={INSTRUCTOR_FILTER_MINE}>{t('events.onlyMine')}</option>{instructors.map((instructor) => <option key={instructor.id} value={instructor.id}>{instructor.name}</option>)}</FilterSelect></FilterField>
         <FilterField label={t('common.status')} width="md"><FilterSelect value={status} onChange={(event) => setStatus(event.target.value)}><option value="">{t('common.all')}</option>{occurrenceStatuses.map((item) => <option key={item}>{item}</option>)}</FilterSelect></FilterField>
       </FilterBar>
 

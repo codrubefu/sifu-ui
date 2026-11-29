@@ -34,6 +34,10 @@ export type ApiGrade = {
   name: string;
   description: string | null;
   is_active: boolean;
+  /** Order between grades; the previous grade is the one with the next lower position. */
+  position?: number | null;
+  min_months_in_previous_grade?: number | null;
+  min_attendances_since_previous_grade?: number | null;
   users_count?: number;
   created_at?: string | null;
   updated_at?: string | null;

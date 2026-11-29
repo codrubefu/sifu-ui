@@ -8,6 +8,7 @@ import { AnnouncementsView } from './announcements/AnnouncementsView';
 import { ArticlesModuleRoutes } from './articles/ArticlesModule';
 import { BranchesView } from './branches/BranchesView';
 import { CheckInView } from './check-in/CheckInView';
+import { AttendanceView } from './attendance/AttendanceView';
 import { CustomFieldsView } from './custom-fields/CustomFieldsView';
 import { GradesView } from './grades/GradesView';
 import { DashboardView } from './dashboard/DashboardView';
@@ -96,6 +97,8 @@ export default function Content({ current, profileChildId, page, membersData, se
         return <SmtpSettingsView />;
       case 'check-in':
         return <CheckInView />;
+      case 'attendance':
+        return <AttendanceView />;
       case 'services':
         return <ServicesView key={routeSearch} initialSearch={routeSearch} />;
       case 'events':
