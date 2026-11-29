@@ -85,6 +85,10 @@ Authentication state is provided through:
 
 Login stores the bearer token through `ErpApiService`/API helpers and loads the authenticated user through `GET /api/me`. `AuthProvider` also persists the current user in localStorage under `master-erp-auth-user` so route guards and menus can compute rights after refresh.
 
+Login screen branding: `ERPPage` passes the tenant name resolved via `GET /api/organizations/by-url` (`organizationName`) to `LoginView`. When it is available, the hero, title and description use the `login.*Organization` keys (`heroTitleOrganization`, `heroDescriptionOrganization`, `subtitleOrganization`, `descriptionOrganization`, interpolating `{{organization}}`); otherwise the generic `login.heroTitle`/`heroDescription`/`subtitle`/`description` keys are shown. The page displays the Sifu.ro logo (`brand-seal` + `brand-wordmark`, with `-sm` variants on mobile) and `login.brand` is `Sifu.ro`. Inputs have real `<label>`s, `autocomplete` and a visible focus ring.
+
+Public password pages: `/forgot-password` (`ForgotPasswordPage`) calls `POST /api/password/forgot`; `/set-password` (`SetPasswordPage`) consumes the reset token. `/forgot-password?email=...` prefills the email field. The backend uses that link in the account-created email, which it sends only when the organization has `send_user_created_email` enabled. The new user submits the form, receives a reset link and sets the first password.
+
 ## Authorization
 
 Rights expansion and checks live in:
@@ -95,6 +99,8 @@ Rights expansion and checks live in:
 - `src/components/layout/Sidebar.tsx`
 
 `permissions.ts` defines implied rights, for example `reports.manage` implies `reports.view` and `reports.export`, and `dashboard.manage` implies `dashboard.view`. If the authenticated user has no explicit rights in any group, the UI gives them `profile.view` by default so the self-profile sidebar section remains available. UI visibility must use the rights from `useAuth()` and should match the backend middleware for the same endpoint.
+
+**Modules disabled per organization.** `GET /api/me` returns `disabled_modules: string[]` (set by the platform operator via `php artisan organization:modules:set` in `sifu-api`). This has the highest priority: `extractUserRights()` drops every right of a disabled module after expansion (so `users.manage` no longer implies `user-documents.*` when `user-documents` is off), and `useAuth().isModuleEnabled(module)` lets screens check it explicitly. Sidebar items and profile sub-items carry an optional `module` and are hidden when it is disabled. `Content.tsx` shows the "unauthorized" message for profile sections of a disabled module (`profile-events`, `profile-services`, `profile-grades`, `profile-documents`). The member form's Documents tab (`MembersView.tsx`) is hidden too. The module → right-prefix map in `permissions.ts` mirrors `config/organization-access.php` → `right_groups` from the API.
 
 **Sidebar expand/collapse.** Collapsible nav groups (e.g. "Organizare") and nav items with children (e.g. "Evenimente") are closed by default and only auto-expand when they contain the currently active section; navigating to any other section resets manual expand/collapse state, so a branch you're not in always collapses back. The profile self/child row accordion follows the same rule (closes when leaving the profile section). This state lives entirely in `Sidebar.tsx` (`manualOpen`, `openProfileRow`), not in route/query state.
 

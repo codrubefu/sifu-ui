@@ -26,9 +26,21 @@ import { SmtpSettingsView } from './settings/SmtpSettingsView';
 import { SmsView } from './sms/SmsView';
 import { ServicesView } from './services/ServicesView';
 import { UsersView } from './users/UsersView';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../context/useAuth';
+
+/** Profile sections that belong to a module the platform can disable per organization. */
+const profileSectionModules: Partial<Record<string, string>> = {
+  'profile-events': 'events',
+  'profile-services': 'services',
+  'profile-grades': 'grades',
+  'profile-documents': 'user-documents',
+};
 
 export default function Content({ current, profileChildId, page, membersData, servicesData, announcementsData, paymentsData, activityData, navigateToForm, announcementForm, setAnnouncementForm, paymentForm, setPaymentForm, goBackToList, saveAnnouncement, saveAnnouncementAndClose, savePayment, savePaymentAndClose, formSuccess }: ContentProps) {
   const [searchParams] = useSearchParams();
+  const { isModuleEnabled } = useAuth();
+  const { t } = useTranslation();
   // `?search=` seeds the list filter (global header search); keyed so a new query remounts the list.
   const routeSearch = searchParams.get('search') ?? '';
   const view = useMemo(() => {
@@ -112,5 +124,10 @@ export default function Content({ current, profileChildId, page, membersData, se
     }
   }, [current, profileChildId, page, routeSearch, membersData, servicesData, announcementsData, paymentsData, activityData, navigateToForm, announcementForm, paymentForm, setAnnouncementForm, setPaymentForm, goBackToList, saveAnnouncement, saveAnnouncementAndClose, savePayment, savePaymentAndClose, formSuccess]);
 
-  return <main className="mx-auto w-full max-w-[1540px] space-y-5 p-4 sm:p-5 lg:p-6 xl:p-7">{view}</main>;
+  const sectionModule = profileSectionModules[current];
+  const content = sectionModule && !isModuleEnabled(sectionModule)
+    ? <p className="rounded-lg border border-slate-200 bg-white p-4 text-sm text-slate-600">{t('common.unauthorized')}</p>
+    : view;
+
+  return <main className="mx-auto w-full max-w-[1540px] space-y-5 p-4 sm:p-5 lg:p-6 xl:p-7">{content}</main>;
 }

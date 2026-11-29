@@ -44,6 +44,8 @@ type ProfileSubItem = {
   id: SectionId;
   labelKey: string;
   icon: LucideIcon;
+  /** Hidden when this module is disabled for the organization. */
+  module?: string;
 };
 
 const profileSelfSubItems: readonly ProfileSubItem[] = [
@@ -51,11 +53,11 @@ const profileSelfSubItems: readonly ProfileSubItem[] = [
   { id: 'profile-security', labelKey: 'profile.security', icon: KeyRound },
   { id: 'profile-privacy', labelKey: 'profile.privacy', icon: ShieldCheck },
   { id: 'profile-announcements', labelKey: 'profile.announcements', icon: Bell },
-  { id: 'profile-events', labelKey: 'profile.events', icon: CalendarDays },
-  { id: 'profile-services', labelKey: 'profile.services', icon: BadgeEuro },
+  { id: 'profile-events', labelKey: 'profile.events', icon: CalendarDays, module: 'events' },
+  { id: 'profile-services', labelKey: 'profile.services', icon: BadgeEuro, module: 'services' },
   { id: 'profile-code', labelKey: 'profile.codeTitle', icon: ScanLine },
-  { id: 'profile-grades', labelKey: 'users.grades', icon: Award },
-  { id: 'profile-documents', labelKey: 'userDocuments.documents', icon: FileText },
+  { id: 'profile-grades', labelKey: 'users.grades', icon: Award, module: 'grades' },
+  { id: 'profile-documents', labelKey: 'userDocuments.documents', icon: FileText, module: 'user-documents' },
 ];
 
 const profileChildSubItems: readonly ProfileSubItem[] = profileSelfSubItems.filter((item) => item.id !== 'profile-security');
@@ -65,6 +67,8 @@ type NavItem = {
   labelKey: string;
   icon: LucideIcon;
   rights?: string[];
+  /** Hidden when this module is disabled for the organization, whatever the rights. */
+  module?: string;
   children?: readonly NavItem[];
 };
 
@@ -85,32 +89,33 @@ const navGroups: readonly NavGroup[] = [
     labelKey: 'menu.organization',
     icon: Building2,
     items: [
-      { id: 'branches', labelKey: 'menu.branches', icon: Building2, rights: ['locations.view', 'locations.manage'] },
+      { id: 'branches', labelKey: 'menu.branches', icon: Building2, rights: ['locations.view', 'locations.manage'], module: 'locations' },
       { id: 'location-groups', labelKey: 'menu.locationGroups', icon: FolderTree, rights: ['location_groups.view', 'location_groups.manage'] },
-      { id: 'admins', labelKey: 'menu.admins', icon: UserCheck, rights: ['users.view', 'users.manage'] },
-      { id: 'access', labelKey: 'menu.access', icon: ShieldCheck, rights: ['groups.view', 'groups.manage'] },
-      { id: 'custom-fields', labelKey: 'menu.customFields', icon: SlidersHorizontal ,rights: ['custom-fields.view', 'custom-fields.manage'] },
-      { id: 'grades', labelKey: 'menu.grades', icon: Award, rights: ['grades.view', 'grades.manage'] },
-      { id: 'email-templates', labelKey: 'menu.emailTemplates', icon: Mail, rights: ['email_templates.view', 'email_templates.manage'] },
-      { id: 'smtp-settings', labelKey: 'menu.smtpSettings', icon: Mail, rights: ['smtp_settings.view', 'smtp_settings.manage'] },
+      { id: 'admins', labelKey: 'menu.admins', icon: UserCheck, rights: ['users.view', 'users.manage'], module: 'users' },
+      { id: 'access', labelKey: 'menu.access', icon: ShieldCheck, rights: ['groups.view', 'groups.manage'], module: 'groups' },
+      { id: 'custom-fields', labelKey: 'menu.customFields', icon: SlidersHorizontal ,rights: ['custom-fields.view', 'custom-fields.manage'], module: 'custom-fields' },
+      { id: 'grades', labelKey: 'menu.grades', icon: Award, rights: ['grades.view', 'grades.manage'], module: 'grades' },
+      { id: 'email-templates', labelKey: 'menu.emailTemplates', icon: Mail, rights: ['email_templates.view', 'email_templates.manage'], module: 'email-templates' },
+      { id: 'smtp-settings', labelKey: 'menu.smtpSettings', icon: Mail, rights: ['smtp_settings.view', 'smtp_settings.manage'], module: 'smtp-settings' },
     ],
   },
   {
     id: 'management',
     items: [
-      { id: 'members', labelKey: 'menu.users', icon: Users, rights: ['users.view', 'users.manage'] },
-      { id: 'services', labelKey: 'menu.services', icon: BadgeEuro, rights: ['services.view', 'services.manage'] },
+      { id: 'members', labelKey: 'menu.users', icon: Users, rights: ['users.view', 'users.manage'], module: 'users' },
+      { id: 'services', labelKey: 'menu.services', icon: BadgeEuro, rights: ['services.view', 'services.manage'], module: 'services' },
       {
         id: 'events',
         labelKey: 'menu.events',
         icon: CalendarDays,
         rights: ['events.view', 'events.manage'],
+        module: 'events',
       },
-      { id: 'articles', labelKey: 'menu.articles', icon: Bell, rights: ['articles.view', 'articles.manage'] },
-      { id: 'campaigns', labelKey: 'menu.campaigns', icon: Megaphone, rights: ['campaigns.view', 'campaigns.manage', 'reports.manage', 'users.manage'] },
-      { id: 'sms', labelKey: 'menu.sms', icon: MessageSquare, rights: ['sms.view', 'sms.manage'] },
-      { id: 'payments', labelKey: 'menu.payments', icon: CreditCard, rights: ['payments.view', 'payments.manage'] },
-      { id: 'reports', labelKey: 'menu.reports', icon: FileBarChart2, rights: ['reports.view', 'reports.manage'] },
+      { id: 'articles', labelKey: 'menu.articles', icon: Bell, rights: ['articles.view', 'articles.manage'], module: 'articles' },
+      { id: 'campaigns', labelKey: 'menu.campaigns', icon: Megaphone, rights: ['campaigns.view', 'campaigns.manage', 'reports.manage', 'users.manage'], module: 'campaigns' },
+      { id: 'sms', labelKey: 'menu.sms', icon: MessageSquare, rights: ['sms.view', 'sms.manage'], module: 'services' },
+      { id: 'payments', labelKey: 'menu.payments', icon: CreditCard, rights: ['payments.view', 'payments.manage'], module: 'payments' },
+      { id: 'reports', labelKey: 'menu.reports', icon: FileBarChart2, rights: ['reports.view', 'reports.manage'], module: 'reports' },
     ],
   },
 ];
@@ -141,7 +146,7 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
     if (!current.startsWith('profile-')) setOpenProfileRow(null);
   }
   const [children, setChildren] = useState<AuthenticatedUserChild[]>([]);
-  const { hasAnyRight, user } = useAuth();
+  const { hasAnyRight, isModuleEnabled, user } = useAuth();
   const { t } = useTranslation();
   const showProfileSection = hasAnyRight(['profile.view']);
 
@@ -179,7 +184,7 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
     };
   }, [open, onClose]);
 
-  const isItemAllowed = (item: NavItem) => !item.rights || hasAnyRight(item.rights);
+  const isItemAllowed = (item: NavItem) => (!item.module || isModuleEnabled(item.module)) && (!item.rights || hasAnyRight(item.rights));
   const visibleChildrenFor = (item: NavItem): NavItem[] => item.children
     ?.map((child) => ({ ...child, children: visibleChildrenFor(child) }))
     .filter((child) => isItemAllowed(child) || (child.children?.length ?? 0) > 0) ?? [];
@@ -291,7 +296,8 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
             <div className="space-y-1 border-t border-slate-100 pt-3">
               {profileRows.map((row) => {
                 const isOpen = openProfileRow === row.id;
-                const subItems = row.id === 'self' ? profileSelfSubItems : profileChildSubItems;
+                const subItems = (row.id === 'self' ? profileSelfSubItems : profileChildSubItems)
+                  .filter((item) => !item.module || isModuleEnabled(item.module));
 
                 return (
                   <div key={row.id} className="space-y-1">

@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { requestPasswordReset } from '../api/passwordResetApi';
 import { ForgotPasswordView } from '../components/auth/ForgotPasswordView';
 import { organizationConfigService } from '../services/OrganizationConfigService';
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
-  const [email, setEmail] = useState('');
+  const [searchParams] = useSearchParams();
+  // The account-created email links here with ?email=... so the user only has to submit.
+  const [email, setEmail] = useState(() => searchParams.get('email') ?? '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);

@@ -221,6 +221,8 @@ code {
 .sidebar-brand { flex-shrink: 0; display: flex; align-items: center; gap: 14px; padding: 14px 10px 32px; }
 .brand-seal { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid #dbe7e5; border-radius: 50%; font: italic 700 29px/1 Georgia, serif; transform: rotate(-15deg); }
 .brand-wordmark { font: 800 40px/1 'Segoe UI', Arial, sans-serif; letter-spacing: -2px; }
+.brand-seal-sm { width: 28px; height: 28px; border-color: currentColor; font-size: 23px; }
+.brand-wordmark-sm { font-size: 30px; letter-spacing: -1.5px; }
 .sidebar-organization { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 8px 10px 24px; font-size: 14px; }
 .organization-symbol { display: grid; place-items: center; flex-shrink: 0; width: 51px; height: 53px; border: 1px solid #41555e; background: #243d48; border-radius: 7px; }
 .app-sidebar nav { margin-top: 4px; min-height: 0; }

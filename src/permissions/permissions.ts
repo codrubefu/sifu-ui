@@ -23,6 +23,42 @@ const impliedRights: Record<string, string[]> = {
   'smtp_settings.manage': ['smtp_settings.view'],
 };
 
+/**
+ * Modules (zones) that the platform operator can disable per organization
+ * (API: config/organization-access.php → right_groups). A disabled module wins over
+ * every right, including rights implied client-side (e.g. users.manage → user-documents.*).
+ */
+const moduleRightPrefixes: Record<string, string[]> = {
+  users: ['users.'],
+  'user-documents': ['user-documents.'],
+  groups: ['groups.'],
+  rights: ['rights.'],
+  locations: ['locations.'],
+  services: ['services.', 'sms.view'],
+  articles: ['articles.'],
+  events: ['events.', 'event_participants.'],
+  payments: ['payments.'],
+  'custom-fields': ['custom-fields.'],
+  grades: ['grades.'],
+  campaigns: ['campaigns.'],
+  checkins: ['checkins.'],
+  dashboard: ['dashboard.'],
+  reports: ['reports.'],
+  segments: ['segments.'],
+  gdpr: ['gdpr.'],
+  'smtp-settings': ['smtp_settings.'],
+  'email-templates': ['email_templates.'],
+};
+
+function isRightInDisabledModule(rightName: RightName, disabledModules: ReadonlySet<string>) {
+  for (const module of disabledModules) {
+    if (moduleRightPrefixes[module]?.some((prefix) => (prefix.endsWith('.') ? rightName.startsWith(prefix) : rightName === prefix))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function expandRights(rights: Iterable<RightName>) {
   const expanded = new Set(rights);
   let changed = true;
@@ -54,7 +90,11 @@ export function hasAllRights(rights: Set<RightName>, rightNames: RightName[] = [
   return rightNames.every((right) => hasRight(rights, right));
 }
 
-export function extractUserRights(user: { groups?: Array<{ rights?: Array<{ name?: string }> }> } | null | undefined) {
+export function extractDisabledModules(user: { disabled_modules?: string[] } | null | undefined) {
+  return new Set(user?.disabled_modules ?? []);
+}
+
+export function extractUserRights(user: { groups?: Array<{ rights?: Array<{ name?: string }> }>; disabled_modules?: string[] } | null | undefined) {
   const baseRights = new Set<string>();
   user?.groups?.forEach((group) => {
     group.rights?.forEach((right) => {
@@ -66,5 +106,9 @@ export function extractUserRights(user: { groups?: Array<{ rights?: Array<{ name
     baseRights.add('profile.view');
   }
 
-  return expandRights(baseRights);
+  const disabledModules = extractDisabledModules(user);
+  const expanded = expandRights(baseRights);
+  if (disabledModules.size === 0) return expanded;
+
+  return new Set(Array.from(expanded).filter((right) => !isRightInDisabledModule(right, disabledModules)));
 }

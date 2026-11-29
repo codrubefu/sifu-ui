@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { ApiClientError } from '../api/apiClient';
 import { getAuthenticatedUser } from '../api/authApi';
 import { erpApiService, type AuthenticatedUser } from '../services/ErpApiService';
-import { extractUserRights, hasAllRights as hasAllRightsHelper, hasAnyRight as hasAnyRightHelper, hasRight as hasRightHelper } from '../permissions/permissions';
+import { extractDisabledModules, extractUserRights, hasAllRights as hasAllRightsHelper, hasAnyRight as hasAnyRightHelper, hasRight as hasRightHelper } from '../permissions/permissions';
 import { AuthContext, type AuthContextValue } from './authContextValue';
 
 const AUTH_USER_KEY = 'master-erp-auth-user';
@@ -31,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const rights = useMemo(() => extractUserRights(user as Parameters<typeof extractUserRights>[0]), [user]);
   const permissions = useMemo(() => Array.from(rights).sort(), [rights]);
+  const disabledModules = useMemo(() => extractDisabledModules(user as Parameters<typeof extractDisabledModules>[0]), [user]);
 
   const refreshUser = useCallback(async () => {
     if (!erpApiService.getToken()) {
@@ -85,7 +86,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     hasRight: (rightName) => hasRightHelper(rights, rightName),
     hasAnyRight: (rightNames) => hasAnyRightHelper(rights, rightNames),
     hasAllRights: (rightNames) => hasAllRightsHelper(rights, rightNames),
-  }), [clearAuthenticatedUser, error, loading, permissions, refreshUser, rights, setAuthenticatedUser, user]);
+    isModuleEnabled: (module) => !disabledModules.has(module),
+  }), [clearAuthenticatedUser, disabledModules, error, loading, permissions, refreshUser, rights, setAuthenticatedUser, user]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

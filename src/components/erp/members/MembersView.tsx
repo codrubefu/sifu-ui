@@ -454,7 +454,7 @@ export function UserManagementView({
   const { id: routeParamUserId } = useParams();
   const routePathUserId = location.pathname.match(/^\/erp\/members\/(\d+)$/)?.[1];
   const routeUserId = routeParamUserId ?? routePathUserId;
-  const { hasAnyRight } = useAuth();
+  const { hasAnyRight, isModuleEnabled } = useAuth();
   const [users, setUsers] = useState<ApiUser[]>([]);
   const [groups, setGroups] = useState<ApiGroup[]>([]);
   const [locations, setLocations] = useState<ApiLocation[]>([]);
@@ -572,9 +572,11 @@ export function UserManagementView({
   const canUseGdpr = hasAnyRight(['gdpr.export', 'gdpr.process']);
   const canExportGdpr = hasAnyRight(['gdpr.export', 'gdpr.process']);
   const canProcessGdpr = hasAnyRight(['gdpr.process']);
-  const canViewDocuments = hasAnyRight(['user-documents.view', 'user-documents.upload', 'user-documents.delete', 'users.manage']);
-  const canUploadDocuments = hasAnyRight(['user-documents.upload', 'users.manage']);
-  const canDeleteDocuments = hasAnyRight(['user-documents.delete', 'users.manage']);
+  // A module disabled for the organization wins over every right (users.manage included).
+  const documentsEnabled = isModuleEnabled('user-documents');
+  const canViewDocuments = documentsEnabled && hasAnyRight(['user-documents.view', 'user-documents.upload', 'user-documents.delete', 'users.manage']);
+  const canUploadDocuments = documentsEnabled && hasAnyRight(['user-documents.upload', 'users.manage']);
+  const canDeleteDocuments = documentsEnabled && hasAnyRight(['user-documents.delete', 'users.manage']);
   const canViewGrades = hasAnyRight(['grades.view', 'grades.manage']);
   const canManageGrades = hasAnyRight(['grades.manage']);
   const canViewUserEvents = hasAnyRight(['users.view']);

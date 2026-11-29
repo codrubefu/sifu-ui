@@ -1,5 +1,5 @@
 import React from 'react';
-import { Lock, User } from 'lucide-react';
+import { Building2, CreditCard, Layers, Lock, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
@@ -14,39 +14,70 @@ type LoginViewProps = {
   onSubmit: () => void;
   loading?: boolean;
   error?: string;
+  organizationName?: string;
 };
 
-export function LoginView({ credentials, onChange, onSubmit, loading = false, error }: LoginViewProps) {
+const inputClassName =
+  'w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-[#237c68] focus:ring-4 focus:ring-[#237c68]/20';
+
+function SifuLogo({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="flex items-center gap-3" aria-label="Sifu.ro">
+      <span className={compact ? 'brand-seal brand-seal-sm' : 'brand-seal'} aria-hidden="true">s</span>
+      <span className={compact ? 'brand-wordmark brand-wordmark-sm' : 'brand-wordmark'} aria-hidden="true">sifu.</span>
+    </div>
+  );
+}
+
+export function LoginView({ credentials, onChange, onSubmit, loading = false, error, organizationName }: LoginViewProps) {
   const { t } = useTranslation();
+  const organization = organizationName?.trim();
+
+  const heroTitle = organization ? t('login.heroTitleOrganization', { organization }) : t('login.heroTitle');
+  const heroDescription = organization ? t('login.heroDescriptionOrganization', { organization }) : t('login.heroDescription');
+  const subtitle = organization ? t('login.subtitleOrganization', { organization }) : t('login.subtitle');
+  const description = organization ? t('login.descriptionOrganization', { organization }) : t('login.description');
+
+  const cards = [
+    { icon: Building2, title: t('login.cardOrganization'), description: t('login.cardOrganizationDescription') },
+    { icon: Layers, title: t('login.cardServices'), description: t('login.cardServicesDescription') },
+    { icon: CreditCard, title: t('login.cardPayments'), description: t('login.cardPaymentsDescription') },
+  ];
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 p-6">
-      <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
+    <div className="flex min-h-screen items-center justify-center bg-slate-200 p-4 sm:p-6">
+      <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl shadow-slate-900/15 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="hidden bg-gradient-to-br from-[#172f3b] via-[#1a3a46] to-[#0f3d33] p-10 text-white lg:flex lg:flex-col lg:justify-between">
           <div>
-            <p className="text-sm font-medium normal-case tracking-normal text-white/70">{t('login.brand')}</p>
-            <h1 className="mt-5 text-4xl font-medium leading-tight">{t('login.heroTitle')}</h1>
-            <p className="mt-4 max-w-xl text-base text-white/80">{t('login.heroDescription')}</p>
+            <SifuLogo />
+            {organization ? (
+              <p className="mt-14 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white ring-1 ring-white/25">
+                <Building2 className="h-4 w-4" aria-hidden="true" /> {organization}
+              </p>
+            ) : null}
+            <h1 className="mt-6 text-4xl font-semibold leading-tight text-white">{heroTitle}</h1>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-100">{heroDescription}</p>
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {[
-              [t('login.cardOrganization'), t('login.cardOrganizationDescription')],
-              [t('login.cardServices'), t('login.cardServicesDescription')],
-              [t('login.cardPayments'), t('login.cardPaymentsDescription')],
-            ].map(([title, desc]) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                <p className="text-lg font-medium">{title}</p>
-                <p className="mt-1 text-sm text-white/70">{desc}</p>
+          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {cards.map(({ icon: Icon, title, description: cardDescription }) => (
+              <div key={title} className="rounded-2xl border border-white/20 bg-white/10 p-4">
+                <Icon className="h-5 w-5 text-emerald-300" aria-hidden="true" />
+                <p className="mt-3 text-base font-semibold text-white">{title}</p>
+                <p className="mt-1 text-sm text-slate-200">{cardDescription}</p>
               </div>
             ))}
           </div>
         </div>
-        <div className="p-8 md:p-12">
+        <div className="p-6 sm:p-8 md:p-12">
           <div className="mx-auto max-w-md">
             <div className="mb-8">
-                <p className="text-sm font-medium normal-case tracking-normal text-indigo-600">{t('login.title')}</p>
-              <h2 className="mt-3 text-3xl font-medium text-slate-900">{t('login.subtitle')}</h2>
-              <p className="mt-2 text-sm text-slate-500">{t('login.description')}</p>
+              <div className="mb-6 flex items-center gap-3 text-slate-900 lg:hidden">
+                <SifuLogo compact />
+                {organization ? <span className="truncate border-l border-slate-300 pl-3 text-sm font-semibold text-slate-700">{organization}</span> : null}
+              </div>
+              <p className="text-sm font-semibold text-[#1b6354]">{t('login.title')}</p>
+              <h2 className="mt-3 text-3xl font-semibold text-slate-900">{subtitle}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
             </div>
             <form
               className="space-y-5"
@@ -55,37 +86,55 @@ export function LoginView({ credentials, onChange, onSubmit, loading = false, er
                 onSubmit();
               }}
             >
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <div className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
-                  <User className="h-4 w-4 text-indigo-600" /> {t('login.email')}
+              <div>
+                <label htmlFor="login-email" className="mb-2 block text-sm font-medium text-slate-800">
+                  {t('login.email')}
+                </label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                  <input
+                    id="login-email"
+                    type="email"
+                    autoComplete="username"
+                    value={credentials.username}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('username', e.target.value)}
+                    placeholder={t('login.emailPlaceholder')}
+                    className={inputClassName}
+                  />
                 </div>
-                <input
-                  type="email"
-                  value={credentials.username}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('username', e.target.value)}
-                  placeholder={t('login.emailPlaceholder')}
-                  className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
-                />
               </div>
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <div className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700">
-                  <Lock className="h-4 w-4 text-indigo-600" /> {t('login.password')}
+              <div>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <label htmlFor="login-password" className="block text-sm font-medium text-slate-800">
+                    {t('login.password')}
+                  </label>
+                  <Link to="/forgot-password" className="rounded text-sm font-medium text-[#1b6354] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#237c68]/40">
+                    {t('login.forgotPassword')}
+                  </Link>
                 </div>
-                <input
-                  type="password"
-                  value={credentials.password}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('password', e.target.value)}
-                  placeholder={t('login.passwordPlaceholder')}
-                  className="w-full border-0 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
-                />
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                  <input
+                    id="login-password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={credentials.password}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange('password', e.target.value)}
+                    placeholder={t('login.passwordPlaceholder')}
+                    className={inputClassName}
+                  />
+                </div>
               </div>
-              <div className="text-right">
-                <Link to="/forgot-password" className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
-                  {t('login.forgotPassword')}
-                </Link>
-              </div>
-              {error ? <p className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
-              <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#237c68] px-4 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#1b6354] disabled:cursor-not-allowed disabled:opacity-60">
+              {error ? (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                  {error}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-xl bg-[#1b6354] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#14503f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#237c68]/30 disabled:cursor-not-allowed disabled:opacity-60"
+              >
                 {loading ? t('login.loading') : t('login.submit')}
               </button>
             </form>

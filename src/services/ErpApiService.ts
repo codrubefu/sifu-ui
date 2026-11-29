@@ -13,6 +13,8 @@ export type ApiUser = {
   parent_user_id?: number | null;
   parent?: ApiUser | null;
   groups?: ApiGroup[];
+  /** Only on GET /me: modules disabled for the organization; they override every right. */
+  disabled_modules?: string[];
   locations?: ApiLocation[];
   services?: ApiUserService[];
   active_services?: ApiUserService[];

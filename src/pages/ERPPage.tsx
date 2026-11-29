@@ -344,7 +344,7 @@ export default function ERPAdminPanel() {
     if (pathname !== '/login') {
       return <Navigate to="/login" replace state={{ from: pathname }} />;
     }
-    return <LoginView credentials={credentials} onChange={(field, value) => setCredentials((prev) => ({ ...prev, [field]: value }))} onSubmit={handleLogin} loading={authLoading} error={authError} />;
+    return <LoginView credentials={credentials} onChange={(field, value) => setCredentials((prev) => ({ ...prev, [field]: value }))} onSubmit={handleLogin} loading={authLoading} error={authError} organizationName={organizationName} />;
   }
 
   if (pathname === '/login') {
