@@ -112,7 +112,7 @@ export function PaymentsView(props: PaymentsViewProps) {
           <span className="pb-2 text-sm font-medium text-slate-600">{loading ? t('common.loading') : t('payments.showingCount', { count: payments.length, total: meta.total })}</span>
         </div>
         <TableShell>
-          <DataTable className="sm:min-w-[1100px]">
+          <DataTable minWidth="sm:min-w-[1100px]">
             <thead><tr><TableHeadCell>{t('users.firstName')}</TableHeadCell><TableHeadCell>{t('users.lastName')}</TableHeadCell><TableHeadCell>{t('common.status')}</TableHeadCell><TableHeadCell>{t('payments.paymentType')}</TableHeadCell><TableHeadCell>{t('payments.provider')}</TableHeadCell><TableHeadCell>{t('payments.receipt')}</TableHeadCell><TableHeadCell>{t('payments.linkedModel')}</TableHeadCell><TableHeadCell>{t('payments.amount')}</TableHeadCell><TableHeadCell>{t('payments.paidAt')}</TableHeadCell><TableHeadCell>{t('payments.lifecycle')}</TableHeadCell><TableHeadCell>{t('payments.admin')}</TableHeadCell><TableHeadCell align="right">{t('common.actions')}</TableHeadCell></tr></thead>
             <tbody>{payments.length ? payments.map((payment) => {
               const modelLink = resolvePaymentModelLink(payment, t);

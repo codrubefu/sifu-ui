@@ -5,7 +5,7 @@ import { eventService, type ApiValidationError, type EventItem, type EventPartic
 import type { ApiPayment } from '../../../services/ErpApiService';
 import { paymentService } from '../../../services/paymentService';
 import { formatApiDate, formatCurrency, formatDeviceDate, formatDeviceDateTime, paymentMethodLabel } from '../../../utils/erp/formatters';
-import { Alert, Button } from '../../primitives';
+import { Alert, Button, DataTable, EmptyTableRow, TableCell, TableHeadCell, TableRow } from '../../primitives';
 import { useEventParticipants, usePermissions } from './hooks';
 import { downloadBlob, participantStatuses } from './helpers';
 import { participantName, participantPaymentModelId, participantUserId } from './participantHelpers';
@@ -179,15 +179,15 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
         </div>
       ) : null}
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
+      <div className="sm:overflow-x-auto">
+        <DataTable minWidth="sm:min-w-full">
           <thead>
-            <tr className="border-b border-slate-100 text-xs font-medium text-slate-500">
-              <th className="px-4 py-2.5">{t('users.user')}</th>
-              <th className="px-4 py-2.5">{t('common.status')}</th>
-              <th className="px-4 py-2.5">{t('events.paymentsAndDocuments')}</th>
-              <th className="px-4 py-2.5">{t('events.notes')}</th>
-              <th className="px-4 py-2.5 text-right">{t('common.actions')}</th>
+            <tr>
+              <TableHeadCell>{t('users.user')}</TableHeadCell>
+              <TableHeadCell>{t('common.status')}</TableHeadCell>
+              <TableHeadCell>{t('events.paymentsAndDocuments')}</TableHeadCell>
+              <TableHeadCell>{t('events.notes')}</TableHeadCell>
+              <TableHeadCell align="right">{t('common.actions')}</TableHeadCell>
             </tr>
           </thead>
           <tbody>
@@ -200,15 +200,15 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
               const email = participant.user?.email ?? participant.email;
 
               return (
-                <tr key={userId} className="border-b border-slate-100 align-top last:border-b-0 hover:bg-slate-50/60">
-                  <td className="px-4 py-3">
+                <TableRow key={userId}>
+                  <TableCell className="max-sm:rounded-t-lg max-sm:bg-slate-50">
                     <p className="font-medium text-slate-900">{participantName(participant)}</p>
                     {email ? <p className="text-xs text-slate-500">{email}</p> : null}
                     {participant.registered_at ? <p className="mt-0.5 text-xs text-slate-400">{t('users.registeredAt')}: {formatDeviceDateTime(participant.registered_at)}</p> : null}
                     {participant.access_override ? <span title={t('events.forcedParticipantHint')} className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800"><ShieldAlert className="h-3.5 w-3.5" />{t('events.forcedParticipant')}</span> : null}
-                  </td>
-                  <td className="px-4 py-3">{permissions.canManageParticipants ? <select value={draft.status} onChange={(e) => updateDraft(userId, { status: e.target.value as ParticipantStatus })} aria-label={t('common.status')} className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100">{participantStatuses.map((status) => <option key={status} value={status}>{t(`events.statuses.${status}`)}</option>)}</select> : <StatusBadge status={participant.status} />}</td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell label={t('common.status')}>{permissions.canManageParticipants ? <select value={draft.status} onChange={(e) => updateDraft(userId, { status: e.target.value as ParticipantStatus })} aria-label={t('common.status')} className="h-10 w-full rounded-lg sm:h-9 sm:w-auto border border-slate-200 bg-white px-3 text-sm outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100">{participantStatuses.map((status) => <option key={status} value={status}>{t(`events.statuses.${status}`)}</option>)}</select> : <StatusBadge status={participant.status} />}</TableCell>
+                  <TableCell label={t('events.paymentsAndDocuments')}>
                     <div className="space-y-1.5">
                       {participantPayments.length ? participantPayments.map((payment) => (
                         <div key={payment.id}>
@@ -229,20 +229,20 @@ export function OccurrenceParticipantsPanel({ occurrenceId, showAdd, onShowAddCh
                         <button onClick={() => void generateInvoice(userId)} disabled={invoiceLoadingUserId === userId} className={linkButton}><FileText className="h-3.5 w-3.5" />{invoiceLoadingUserId === userId ? t('services.generatingInvoice') : t('services.generateInvoice')}</button>
                       ) : null}
                     </div>
-                  </td>
-                  <td className="px-4 py-3">{permissions.canManageParticipants ? <textarea value={draft.notes} onChange={(e) => updateDraft(userId, { notes: e.target.value })} rows={1} aria-label={t('events.notes')} className="block min-h-9 w-full min-w-48 rounded-lg border border-slate-200 px-3 py-1.5 text-sm outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100" /> : <span className="text-slate-600">{participant.notes || '-'}</span>}</td>
-                  <td className="px-4 py-3">{permissions.canManageParticipants ? (
-                    <div className="flex justify-end gap-2">
-                      <Button size="sm" variant={dirty ? 'primary' : 'secondary'} className="w-9 px-0" onClick={() => void saveParticipant(userId)} disabled={!dirty || savingParticipantId === userId} title={t('common.save')} aria-label={t('common.save')}><Save className="h-4 w-4" /></Button>
-                      <Button size="sm" className="w-9 px-0" onClick={() => setPaymentParticipant(participant)} title={t('events.addPayment')} aria-label={t('events.addPayment')}><CreditCard className="h-4 w-4" /></Button>
-                      <Button size="sm" variant="danger" className="w-9 px-0" onClick={() => void remove(userId)} title={t('common.delete')} aria-label={t('common.delete')}><Trash2 className="h-4 w-4" /></Button>
+                  </TableCell>
+                  <TableCell label={t('events.notes')}>{permissions.canManageParticipants ? <textarea value={draft.notes} onChange={(e) => updateDraft(userId, { notes: e.target.value })} rows={1} aria-label={t('events.notes')} className="block min-h-9 w-full rounded-lg sm:min-w-48 border border-slate-200 px-3 py-1.5 text-sm outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100" /> : <span className="text-slate-600">{participant.notes || '-'}</span>}</TableCell>
+                  <TableCell align="right" hideOnMobile={!permissions.canManageParticipants}>{permissions.canManageParticipants ? (
+                    <div className="flex gap-2 sm:justify-end">
+                      <Button size="sm" variant={dirty ? 'primary' : 'secondary'} className="h-10 flex-1 px-0 sm:h-auto sm:w-9 sm:flex-none" onClick={() => void saveParticipant(userId)} disabled={!dirty || savingParticipantId === userId} title={t('common.save')} aria-label={t('common.save')}><Save className="h-4 w-4" /></Button>
+                      <Button size="sm" className="h-10 flex-1 px-0 sm:h-auto sm:w-9 sm:flex-none" onClick={() => setPaymentParticipant(participant)} title={t('events.addPayment')} aria-label={t('events.addPayment')}><CreditCard className="h-4 w-4" /></Button>
+                      <Button size="sm" variant="danger" className="h-10 flex-1 px-0 sm:h-auto sm:w-9 sm:flex-none" onClick={() => void remove(userId)} title={t('common.delete')} aria-label={t('common.delete')}><Trash2 className="h-4 w-4" /></Button>
                     </div>
-                  ) : null}</td>
-                </tr>
+                  ) : null}</TableCell>
+                </TableRow>
               );
-            }) : <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-500">{loading ? t('common.loading') : t('events.noParticipants')}</td></tr>}
+            }) : <EmptyTableRow colSpan={5}>{loading ? t('common.loading') : t('events.noParticipants')}</EmptyTableRow>}
           </tbody>
-        </table>
+        </DataTable>
       </div>
 
       {paymentParticipant ? <ParticipantPaymentModal participant={paymentParticipant} occurrence={occurrence} onClose={() => setPaymentParticipant(null)} onSaved={() => { setPaymentParticipant(null); void loadOccurrencePayments(); }} /> : null}

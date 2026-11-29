@@ -5,7 +5,7 @@ import { eventService, type ApiValidationError, type EventItem, type EventUser, 
 import { participantStatuses } from './helpers';
 import { usePermissions } from './hooks';
 import { hasActiveService, summarizeFutureOccurrences, userLabel, usersFromPayload } from './participantHelpers';
-import { Alert, Button, Modal } from '../../primitives';
+import { Alert, Button, DataTable, EmptyTableRow, Modal, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { Pagination, SelectField, TextField } from './ui';
 import { describeMissingServiceGroups, futureSkipServiceLines, participantErrorMessage } from './serviceGroups';
 
@@ -129,26 +129,26 @@ export function AddParticipantsPanel({ occurrenceId, event, availableSlots, onCl
           <SelectField label={t('events.participantStatus')} value={status} onChange={(e) => setStatus(e.target.value as ParticipantStatus)} disabled={blocked}>{participantStatuses.map((s) => <option key={s} value={s}>{t(`events.statuses.${s}`)}</option>)}</SelectField>
         </div>
         <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={applyToFuture} onChange={(e) => setApplyToFuture(e.target.checked)} className="h-4 w-4 accent-indigo-600" />{t('events.applyToFutureOccurrences')}</label>
-        <div className="overflow-x-auto rounded-lg border border-slate-200">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-medium text-slate-500"><tr>
-              <th className="w-12 px-4 py-2.5"><input type="checkbox" checked={allPageSelected} onChange={(e) => setUsersSelected(selectableUsers, e.target.checked)} disabled={!selectableUsers.length || blocked} aria-label={t('events.selectAllOnPage')} className="h-4 w-4 accent-indigo-600" /></th>
-              <th className="px-4 py-2.5">{t('users.user')}</th>
-              <th className="px-4 py-2.5">{t('members.phone')}</th>
-              <th className="px-4 py-2.5">{t('services.service')}</th>
+        <TableShell>
+          <DataTable minWidth="sm:min-w-full">
+            <thead><tr>
+              <TableHeadCell className="w-12"><input type="checkbox" checked={allPageSelected} onChange={(e) => setUsersSelected(selectableUsers, e.target.checked)} disabled={!selectableUsers.length || blocked} aria-label={t('events.selectAllOnPage')} className="h-4 w-4 accent-indigo-600" /></TableHeadCell>
+              <TableHeadCell>{t('users.user')}</TableHeadCell>
+              <TableHeadCell>{t('members.phone')}</TableHeadCell>
+              <TableHeadCell>{t('services.service')}</TableHeadCell>
             </tr></thead>
             <tbody>
               {users.length ? users.map((u) => (
-                <tr key={u.id} onClick={() => { if (!blocked && canSelect(u)) setUsersSelected([u], !(u.id in selected)); }} className={`border-t border-slate-100 ${canSelect(u) && !blocked ? 'cursor-pointer hover:bg-slate-50' : ''} ${u.id in selected ? 'bg-indigo-50/60 hover:bg-indigo-50' : !isEligible(u) ? 'bg-red-50/30' : ''}`}>
-                  <td className="px-4 py-2.5" onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={u.id in selected} onChange={(e) => setUsersSelected([u], e.target.checked)} disabled={blocked || !canSelect(u)} title={canSelect(u) ? undefined : t('events.forceNotAllowedHint')} aria-label={userLabel(u)} className="h-4 w-4 accent-indigo-600 disabled:cursor-not-allowed" /></td>
-                  <td className="px-4 py-2.5"><p className="font-medium text-slate-900">{userLabel(u)}</p>{u.email ? <p className="text-xs text-slate-500">{u.email}</p> : null}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">{u.phone || '-'}</td>
-                  <td className="px-4 py-2.5">{serviceCell(u)}</td>
-                </tr>
-              )) : <tr><td colSpan={4} className="px-4 py-8 text-center text-slate-500">{loadingUsers ? t('events.loadingUsers') : t('events.noUsers')}</td></tr>}
+                <TableRow key={u.id} onClick={() => { if (!blocked && canSelect(u)) setUsersSelected([u], !(u.id in selected)); }} className={`relative ${canSelect(u) && !blocked ? 'cursor-pointer' : ''} ${u.id in selected ? 'bg-indigo-50/60 max-sm:border-indigo-300' : !isEligible(u) ? 'bg-red-50/30' : ''}`}>
+                  <TableCell className="absolute right-0 top-0 max-sm:border-b-0 sm:static"><span onClick={(e) => e.stopPropagation()} className="block"><input type="checkbox" checked={u.id in selected} onChange={(e) => setUsersSelected([u], e.target.checked)} disabled={blocked || !canSelect(u)} title={canSelect(u) ? undefined : t('events.forceNotAllowedHint')} aria-label={userLabel(u)} className="h-5 w-5 accent-indigo-600 disabled:cursor-not-allowed sm:h-4 sm:w-4" /></span></TableCell>
+                  <TableCell className="max-sm:pr-12"><p className="font-medium text-slate-900">{userLabel(u)}</p>{u.email ? <p className="text-xs text-slate-500">{u.email}</p> : null}</TableCell>
+                  <TableCell label={t('members.phone')} className="text-slate-600 sm:whitespace-nowrap">{u.phone || '-'}</TableCell>
+                  <TableCell label={t('services.service')}>{serviceCell(u)}</TableCell>
+                </TableRow>
+              )) : <EmptyTableRow colSpan={4}>{loadingUsers ? t('events.loadingUsers') : t('events.noUsers')}</EmptyTableRow>}
             </tbody>
-          </table>
-        </div>
+          </DataTable>
+        </TableShell>
         <div className="flex flex-col gap-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
           <span>{usersMeta.total ? t('events.usersCount', { count: usersMeta.total }) : t('events.noResults')} · <span className="font-medium text-slate-900">{t('events.selected', { count: selectedUserIds.length })}</span></span>
           <Pagination page={usersMeta.current_page} lastPage={usersMeta.last_page} onPage={setUsersPage} />

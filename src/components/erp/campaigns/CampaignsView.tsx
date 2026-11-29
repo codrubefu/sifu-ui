@@ -1,6 +1,6 @@
 import { CalendarClock, Eye, RefreshCw, Save, Send, XCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Input, SectionCard, Select, Textarea } from '../../primitives';
+import { Alert, Button, DataTable, EmptyTableRow, Input, SectionCard, Select, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
 import { campaignsService, type Campaign, type CampaignChannel, type CampaignPayload, type CampaignPreview, type CampaignStatistics } from '../../../services/campaignsService';
 import { segmentsService, type Segment } from '../../../services/segmentsService';
 
@@ -186,33 +186,31 @@ export function CampaignsView() {
 
       <SectionCard title="Campanii" action={<Button type="button" onClick={() => void loadCampaigns()} disabled={loading}><RefreshCw className="h-4 w-4" />Refresh</Button>}>
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_420px]">
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-            <table className="min-w-[900px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-              <thead className="bg-slate-50 text-xs normal-case text-slate-500">
-                <tr><th className="border-b border-slate-200 px-5 py-3">Campanie</th><th className="border-b border-slate-200 px-4 py-3">Canal</th><th className="border-b border-slate-200 px-4 py-3">Status</th><th className="border-b border-slate-200 px-4 py-3">Programata</th><th className="border-b border-slate-200 px-5 py-3 text-right">Actiuni</th></tr>
+          <TableShell>
+            <DataTable minWidth="sm:min-w-[900px]">
+              <thead>
+                <tr><TableHeadCell>Campanie</TableHeadCell><TableHeadCell>Canal</TableHeadCell><TableHeadCell>Status</TableHeadCell><TableHeadCell>Programata</TableHeadCell><TableHeadCell align="right">Actiuni</TableHeadCell></tr>
               </thead>
               <tbody>
                 {campaigns.length ? campaigns.map((campaign) => (
-                  <tr key={campaign.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                    <td className="px-5 py-3"><p className="font-medium text-slate-900">{campaign.name}</p><p className="text-xs text-slate-500">{campaign.subject || segmentName(campaign.segment_id)}</p></td>
-                    <td className="px-4 py-3 text-slate-600">{campaign.channel}</td>
-                    <td className="px-4 py-3 text-slate-600">{campaign.status}</td>
-                    <td className="px-4 py-3 text-slate-600">{campaign.scheduled_at?.slice(0, 16) ?? '-'}</td>
-                    <td className="px-5 py-3">
+                  <TableRow key={campaign.id}>
+                    <TableCell><p className="font-medium text-slate-900">{campaign.name}</p><p className="text-xs text-slate-500">{campaign.subject || segmentName(campaign.segment_id)}</p></TableCell>
+                    <TableCell label={'Canal'} className="text-slate-600">{campaign.channel}</TableCell>
+                    <TableCell label={'Status'} className="text-slate-600">{campaign.status}</TableCell>
+                    <TableCell label={'Programata'} className="text-slate-600">{campaign.scheduled_at?.slice(0, 16) ?? '-'}</TableCell>
+                    <TableCell label={'Actiuni'}>
                       <div className="flex flex-wrap justify-end gap-2">
                         <Button type="button" size="sm" onClick={() => selectCampaign(campaign)}>Edit</Button>
                         <Button type="button" size="sm" onClick={() => void loadPreview(campaign)}><Eye className="h-4 w-4" />Preview</Button>
                         <Button type="button" size="sm" onClick={() => void loadStatistics(campaign)}>Stats</Button>
                         {campaign.status === 'scheduled' ? <Button type="button" size="sm" variant="danger" onClick={() => void cancel(campaign)}><XCircle className="h-4 w-4" />Cancel</Button> : null}
                       </div>
-                    </td>
-                  </tr>
-                )) : <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-500">{loading ? 'Se incarca...' : 'Nu exista campanii.'}</td></tr>}
+                    </TableCell>
+                  </TableRow>
+                )) : <EmptyTableRow colSpan={5}>{loading ? 'Se incarca...' : 'Nu exista campanii.'}</EmptyTableRow>}
               </tbody>
-            </table>
-            </div>
-          </div>
+            </DataTable>
+          </TableShell>
 
           <div className="space-y-4">
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">

@@ -1,6 +1,6 @@
 import { Download, RefreshCw, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, Input, SectionCard, Select } from '../../primitives';
+import { Alert, Button, DataTable, EmptyTableRow, Input, SectionCard, Select, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { gdprService, type ConsentRecord, type GdprDataAccess, type GdprExport, type GdprRequest } from '../../../services/gdprService';
 import type { NotificationChannel } from '../../../services/notificationService';
 import { formatDeviceDateTime } from '../../../utils/erp/formatters';
@@ -227,16 +227,14 @@ export function PrivacyPanel({ userId, childId, administrative = false, canExpor
             <div className="flex items-end"><Button type="button" onClick={() => void recordConsent()} disabled={loading} className="w-full"><ShieldCheck className="h-4 w-4" />Inregistreaza</Button></div>
           </div>
         ) : null}
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-          <table className="min-w-[760px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-            <thead className="bg-slate-50 text-slate-500"><tr><th className="border-b border-slate-200 px-5 py-3">Scop</th><th className="border-b border-slate-200 px-4 py-3">Canal</th><th className="border-b border-slate-200 px-4 py-3">Versiune</th><th className="border-b border-slate-200 px-4 py-3">Status</th><th className="border-b border-slate-200 px-5 py-3">Data</th></tr></thead>
+        <TableShell>
+          <DataTable minWidth="sm:min-w-[760px]">
+            <thead><tr><TableHeadCell>Scop</TableHeadCell><TableHeadCell>Canal</TableHeadCell><TableHeadCell>Versiune</TableHeadCell><TableHeadCell>Status</TableHeadCell><TableHeadCell>Data</TableHeadCell></tr></thead>
             <tbody>
-              {consents.length ? consents.map((item) => <tr key={item.id} className="border-b border-slate-100 transition-colors hover:bg-indigo-50/30"><td className="px-5 py-3">{item.purpose}</td><td className="px-4 py-3">{item.channel}</td><td className="px-4 py-3">{item.policy_version}</td><td className="px-4 py-3">{item.granted ? 'granted' : 'withdrawn'}</td><td className="px-5 py-3">{formatDate(item.occurred_at)}</td></tr>) : <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-500">{loading ? 'Se incarca...' : 'Nu exista consimtaminte.'}</td></tr>}
+              {consents.length ? consents.map((item) => <TableRow key={item.id}><TableCell>{item.purpose}</TableCell><TableCell label={'Canal'}>{item.channel}</TableCell><TableCell label={'Versiune'}>{item.policy_version}</TableCell><TableCell label={'Status'}>{item.granted ? 'granted' : 'withdrawn'}</TableCell><TableCell label={'Data'}>{formatDate(item.occurred_at)}</TableCell></TableRow>) : <EmptyTableRow colSpan={5}>{loading ? 'Se incarca...' : 'Nu exista consimtaminte.'}</EmptyTableRow>}
             </tbody>
-          </table>
-          </div>
-        </div>
+          </DataTable>
+        </TableShell>
       </SectionCard>
 
       {administrative && canProcess ? (

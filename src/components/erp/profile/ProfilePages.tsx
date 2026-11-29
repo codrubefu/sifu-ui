@@ -14,7 +14,7 @@ import {
 import { useAuth } from '../../../context/useAuth';
 import type { ApiCustomFieldValue, ApiPaginated, ApiService, ApiUserGrade, AuthenticatedUser } from '../../../services/ErpApiService';
 import { articlesService, type Article } from '../../../services/articlesService';
-import { Alert, Button, Input, SectionCard, StatusBadge } from '../../primitives';
+import { Alert, Button, DataTable, EmptyTableRow, Input, SectionCard, StatusBadge, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { PrivacyPanel } from './PrivacyPanel';
 import { formatDeviceDate } from '../../../utils/erp/formatters';
 
@@ -363,30 +363,35 @@ export function ProfileEventsPage({ childId }: { childId?: number } = {}) {
   return (
     <SectionCard title={t('profile.eventsTitle')} action={<button onClick={() => void loadEvents()} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">{t('common.refresh')}</button>}>
       {error ? <Alert tone="error" className="mb-4">{error}</Alert> : null}
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
+      <TableShell>
+        <DataTable minWidth="sm:min-w-full">
           <thead>
-            <tr className="border-b border-slate-200 text-slate-500">
-              <th className="pb-3 font-medium">{t('profile.event')}</th>
-              <th className="pb-3 font-medium">{t('profile.startsAt')}</th>
-              <th className="pb-3 font-medium">{t('profile.endsAt')}</th>
-              <th className="pb-3 font-medium">{t('common.status')}</th>
+            <tr>
+              <TableHeadCell>{t('profile.event')}</TableHeadCell>
+              <TableHeadCell>{t('profile.startsAt')}</TableHeadCell>
+              <TableHeadCell>{t('profile.endsAt')}</TableHeadCell>
+              <TableHeadCell>{t('common.status')}</TableHeadCell>
             </tr>
           </thead>
           <tbody>
             {events.length ? events.map((event) => (
-              <tr key={event.id} className="border-b border-slate-100">
-                <td className="py-4 font-medium text-slate-900"><CalendarDays className="mr-2 inline h-4 w-4 text-indigo-600" />{eventTitle(event)}</td>
-                <td className="py-4 text-slate-600">{formatDate(eventStart(event))}</td>
-                <td className="py-4 text-slate-600">{formatDate(eventEnd(event))}</td>
-                <td className="py-4">{event.status ? <StatusBadge status={event.status} /> : '-'}</td>
-              </tr>
+              <TableRow key={event.id}>
+                <TableCell className="font-medium text-slate-900">
+                  <div className="flex items-start justify-between gap-2">
+                    <span><CalendarDays className="mr-2 inline h-4 w-4 text-indigo-600" />{eventTitle(event)}</span>
+                    {event.status ? <span className="shrink-0 sm:hidden"><StatusBadge status={event.status} /></span> : null}
+                  </div>
+                </TableCell>
+                <TableCell label={t('profile.startsAt')} className="text-slate-600">{formatDate(eventStart(event))}</TableCell>
+                <TableCell label={t('profile.endsAt')} className="text-slate-600">{formatDate(eventEnd(event))}</TableCell>
+                <TableCell label={t('common.status')} hideOnMobile>{event.status ? <StatusBadge status={event.status} /> : '-'}</TableCell>
+              </TableRow>
             )) : (
-              <tr><td colSpan={4} className="py-10 text-center text-sm text-slate-500">{loading ? t('common.loading') : t('profile.noEvents')}</td></tr>
+              <EmptyTableRow colSpan={4}>{loading ? t('common.loading') : t('profile.noEvents')}</EmptyTableRow>
             )}
           </tbody>
-        </table>
-      </div>
+        </DataTable>
+      </TableShell>
     </SectionCard>
   );
 }
@@ -416,47 +421,49 @@ export function ProfileServicesPage({ childId }: { childId?: number } = {}) {
   return (
     <SectionCard title={t('profile.servicesTitle')} action={<button onClick={() => void loadServices()} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">{t('common.refresh')}</button>}>
       {error ? <Alert tone="error" className="mb-4">{error}</Alert> : null}
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
+      <TableShell>
+        <DataTable minWidth="sm:min-w-[900px]">
           <thead>
-            <tr className="border-b border-slate-200 text-slate-500">
-              <th className="pb-3 font-medium">{t('services.service')}</th>
-              <th className="pb-3 font-medium">{t('services.price')}</th>
-              <th className="pb-3 font-medium">{t('services.duration')}</th>
-              <th className="pb-3 font-medium">{t('users.startDate')}</th>
-              <th className="pb-3 font-medium">{t('users.expires')}</th>
-              <th className="pb-3 font-medium">{t('services.accesses')}</th>
-              <th className="pb-3 font-medium">{t('services.resumeAt')}</th>
-              <th className="pb-3 font-medium">{t('common.status')}</th>
+            <tr>
+              <TableHeadCell>{t('services.service')}</TableHeadCell>
+              <TableHeadCell>{t('services.price')}</TableHeadCell>
+              <TableHeadCell>{t('services.duration')}</TableHeadCell>
+              <TableHeadCell>{t('users.startDate')}</TableHeadCell>
+              <TableHeadCell>{t('users.expires')}</TableHeadCell>
+              <TableHeadCell>{t('services.accesses')}</TableHeadCell>
+              <TableHeadCell>{t('services.resumeAt')}</TableHeadCell>
+              <TableHeadCell>{t('common.status')}</TableHeadCell>
             </tr>
           </thead>
           <tbody>
             {services.length ? services.map((service) => (
-              <tr key={service.id} className="border-b border-slate-100 align-top">
-                <td className="max-w-[360px] py-4">
-                  <p className="font-medium text-slate-900">{service.name}</p>
+              <TableRow key={service.id}>
+                <TableCell className="sm:max-w-[360px]">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium text-slate-900">{service.name}</p>
+                    <span className="shrink-0 sm:hidden"><StatusBadge status={t(`services.assignmentStatuses.${serviceStatus(service)}`)} /></span>
+                  </div>
                   <p className="mt-1 text-xs text-slate-500">#{service.id}</p>
                   <p className="mt-1 text-sm text-slate-600">{service.description || '-'}</p>
-                </td>
-                <td className="py-4 font-medium text-slate-900">{service.price} {service.currency}</td>
-                <td className="py-4 text-slate-600">{service.duration_days ? t('services.days', { count: service.duration_days }) : t('services.noAutoExpiry')}</td>
-                <td className="py-4 text-slate-600">{formatDate(service.start_date ?? service.pivot?.start_date)}</td>
-                <td className="py-4 text-slate-600">{formatDate(service.expires_at ?? service.pivot?.expires_at)}</td>
-                <td className="py-4 text-slate-600">{serviceAccesses(service)}</td>
-                <td className="py-4 text-slate-600">{formatDate(service.resume_at ?? service.pivot?.resume_at)}</td>
-                <td className="py-4">
+                  {service.status_reason ?? service.pivot?.status_reason ? <p className="mt-1 text-xs text-slate-500 sm:hidden">{service.status_reason ?? service.pivot?.status_reason}</p> : null}
+                </TableCell>
+                <TableCell label={t('services.price')} className="font-medium text-slate-900">{service.price} {service.currency}</TableCell>
+                <TableCell label={t('services.duration')} className="text-slate-600">{service.duration_days ? t('services.days', { count: service.duration_days }) : t('services.noAutoExpiry')}</TableCell>
+                <TableCell label={t('users.startDate')} className="text-slate-600">{formatDate(service.start_date ?? service.pivot?.start_date)}</TableCell>
+                <TableCell label={t('users.expires')} className="font-medium text-slate-900 sm:font-normal sm:text-slate-600">{formatDate(service.expires_at ?? service.pivot?.expires_at)}</TableCell>
+                <TableCell label={t('services.accesses')} className="text-slate-600">{serviceAccesses(service)}</TableCell>
+                <TableCell label={t('services.resumeAt')} className="text-slate-600">{formatDate(service.resume_at ?? service.pivot?.resume_at)}</TableCell>
+                <TableCell label={t('common.status')} hideOnMobile>
                   <StatusBadge status={t(`services.assignmentStatuses.${serviceStatus(service)}`)} />
                   {service.status_reason ?? service.pivot?.status_reason ? <p className="mt-1 text-xs text-slate-500">{service.status_reason ?? service.pivot?.status_reason}</p> : null}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )) : (
-              <tr>
-                <td colSpan={8} className="py-10 text-center text-sm text-slate-500">{loading ? t('common.loading') : t('profile.noServices')}</td>
-              </tr>
+              <EmptyTableRow colSpan={8}>{loading ? t('common.loading') : t('profile.noServices')}</EmptyTableRow>
             )}
           </tbody>
-        </table>
-      </div>
+        </DataTable>
+      </TableShell>
     </SectionCard>
   );
 }
@@ -528,33 +535,33 @@ export function ProfileGradesPage({ childId }: { childId?: number } = {}) {
   return (
     <SectionCard title={t('users.grades')} action={<Button type="button" onClick={() => void loadGrades()} disabled={loading}>{t('common.refresh')}</Button>}>
       {error ? <Alert tone="error" className="mb-4">{error}</Alert> : null}
-      <div className="overflow-x-auto rounded-lg border border-slate-200">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-500">
+      <TableShell>
+        <DataTable minWidth="sm:min-w-full">
+          <thead>
             <tr>
-              <th className="px-4 py-3">{t('users.grade')}</th>
-              <th className="px-4 py-3">{t('users.gradeObtainedAt')}</th>
-              <th className="px-4 py-3">{t('users.gradeDescription')}</th>
+              <TableHeadCell>{t('users.grade')}</TableHeadCell>
+              <TableHeadCell>{t('users.gradeObtainedAt')}</TableHeadCell>
+              <TableHeadCell>{t('users.gradeDescription')}</TableHeadCell>
             </tr>
           </thead>
           <tbody>
             {gradeHistory.map((record) => (
-              <tr key={record.id} className="border-t border-slate-100">
-                <td className="px-4 py-3 font-medium">
+              <TableRow key={record.id}>
+                <TableCell className="font-medium text-slate-900">
                   <Award className="mr-2 inline h-4 w-4 text-indigo-600" />
                   {record.grade?.name ?? record.grade_id}
                   {record.id === gradeHistory[0]?.id ? <span className="ml-2 rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">{t('users.activeGrade')}</span> : null}
-                </td>
-                <td className="px-4 py-3">{formatDate(record.obtained_at)}</td>
-                <td className="px-4 py-3">{record.description || '-'}</td>
-              </tr>
+                </TableCell>
+                <TableCell label={t('users.gradeObtainedAt')}>{formatDate(record.obtained_at)}</TableCell>
+                <TableCell label={t('users.gradeDescription')}>{record.description || '-'}</TableCell>
+              </TableRow>
             ))}
             {gradeHistory.length === 0 ? (
-              <tr><td colSpan={3} className="px-4 py-10 text-center text-sm text-slate-500">{loading ? t('common.loading') : t('users.noGrades')}</td></tr>
+              <EmptyTableRow colSpan={3}>{loading ? t('common.loading') : t('users.noGrades')}</EmptyTableRow>
             ) : null}
           </tbody>
-        </table>
-      </div>
+        </DataTable>
+      </TableShell>
     </SectionCard>
   );
 }

@@ -2,7 +2,7 @@ import { Edit3, Plus, RefreshCw, Save, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Button, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, Textarea } from '../../primitives';
+import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
 import { erpApiService, type ApiService, type ApiServiceUser, type ServiceExpirationRule, type ServiceType } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
 import { formatDeviceDate } from '../../../utils/erp/formatters';
@@ -376,39 +376,33 @@ export function ServicesView({ openOnMount = false, initialSearch = '' }: Servic
             {serviceUsersLoading ? t('services.loadingMembers') : t('services.showingMembers', { count: usersForSelectedService.length })}
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-            <table className="min-w-[760px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
+          <TableShell className="mt-4">
+<DataTable minWidth="sm:min-w-[760px]">
               <thead>
-                <tr className="bg-slate-50 text-xs normal-case text-slate-500">
-                  <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('payments.member')}</th>
-                  <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('users.contact')}</th>
-                  <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('common.status')}</th>
+                <tr>
+                  <TableHeadCell>{t('payments.member')}</TableHeadCell>
+                  <TableHeadCell>{t('users.contact')}</TableHeadCell>
+                  <TableHeadCell>{t('common.status')}</TableHeadCell>
                 </tr>
               </thead>
               <tbody>
                 {usersForSelectedService.length > 0 ? usersForSelectedService.map((user) => (
-                  <tr key={user.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                    <td className="px-5 py-3">
+                  <TableRow key={user.id}>
+                    <TableCell>
                       <p className="font-medium text-slate-900">{userName(user)}</p>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">
+                    </TableCell>
+                    <TableCell label={t('users.contact')} className="text-slate-600">
                       <p>{user.email}</p>
                       <p className="text-xs text-slate-500">{user.phone || '-'}</p>
-                    </td>
-                    <td className="px-5 py-3"><StatusBadge status={user.active ? t('users.statusActive') : t('users.statusInactive')} /></td>
-                  </tr>
+                    </TableCell>
+                    <TableCell label={t('common.status')}><StatusBadge status={user.active ? t('users.statusActive') : t('users.statusInactive')} /></TableCell>
+                  </TableRow>
                 )) : (
-                  <tr>
-                    <td colSpan={3} className="py-10 text-center text-sm text-slate-500">
-                      {serviceUsersLoading ? t('services.loadingMembersShort') : t('services.noMembers')}
-                    </td>
-                  </tr>
+                  <EmptyTableRow colSpan={3}>{serviceUsersLoading ? t('services.loadingMembersShort') : t('services.noMembers')}</EmptyTableRow>
                 )}
               </tbody>
-            </table>
-            </div>
-          </div>
+            </DataTable>
+          </TableShell>
         </SectionCard>
       </PageShell>
     );
@@ -467,40 +461,39 @@ export function ServicesView({ openOnMount = false, initialSearch = '' }: Servic
           {t('services.showingCount', { count: services.length })}
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-          <table className="min-w-[1050px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
+        <TableShell>
+<DataTable minWidth="sm:min-w-[1050px]">
             <thead>
-              <tr className="bg-slate-50 text-xs normal-case text-slate-500">
-                <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('services.service')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('services.price')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('services.limits')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('services.members')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('common.status')}</th>
-                <th className="border-b border-slate-200 px-5 py-3 font-medium text-right">{t('common.actions')}</th>
+              <tr>
+                <TableHeadCell>{t('services.service')}</TableHeadCell>
+                <TableHeadCell>{t('services.price')}</TableHeadCell>
+                <TableHeadCell>{t('services.limits')}</TableHeadCell>
+                <TableHeadCell>{t('services.members')}</TableHeadCell>
+                <TableHeadCell>{t('common.status')}</TableHeadCell>
+                <TableHeadCell align="right">{t('common.actions')}</TableHeadCell>
               </tr>
             </thead>
             <tbody>
               {services.length > 0 ? services.map((service) => (
-                <tr key={service.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                  <td className="max-w-[320px] px-5 py-3">
+                <TableRow key={service.id}>
+                  <TableCell className="sm:max-w-[320px]">
                     <p className="font-medium text-slate-900">{service.name}</p>
                     <p className="text-xs text-slate-500">#{service.id} - {t('branches.updated')} {formatDeviceDate(service.updated_at)}</p>
                     <p className="mt-1 text-xs font-medium text-slate-500">{serviceTypeLabel(service.type, t)} - {expirationRuleLabel(service.expiration_rule, t)}</p>
                     <p className="mt-1 text-sm text-slate-600">{service.description || '-'}</p>
-                  </td>
-                  <td className="px-4 py-3 font-medium text-slate-900">{service.price} {service.currency}</td>
-                  <td className="px-4 py-3 text-slate-600">
+                  </TableCell>
+                  <TableCell label={t('services.price')} className="font-medium text-slate-900">{service.price} {service.currency}</TableCell>
+                  <TableCell label={t('services.limits')} className="text-slate-600">
                     <p>{t('services.duration')}: {service.duration_days ? t('services.days', { count: service.duration_days }) : t('services.noAutoExpiry')}</p>
                     {service.expiration_rule === 'fixed_date' ? <p>{t('services.fixedExpiresAt')}: {formatDeviceDate(service.fixed_expires_at)}</p> : null}
                     <p>{t('services.gracePeriodDays')}: {service.grace_period_days ?? 0}</p>
                     <p>{t('services.maxAccesses')}: {service.max_accesses ?? '-'}</p>
                     <p>{t('branches.users')}: {service.max_users ?? '-'}</p>
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{service.users_count ?? service.users?.length ?? '-'}</td>
-                  <td className="px-4 py-3"><StatusBadge status={service.is_active ? t('users.statusActive') : t('users.statusInactive')} /></td>
-                  <td className="px-5 py-3 text-right">
-                    <div className="flex justify-end gap-2">
+                  </TableCell>
+                  <TableCell label={t('services.members')} className="text-slate-600">{service.users_count ?? service.users?.length ?? '-'}</TableCell>
+                  <TableCell label={t('common.status')}><StatusBadge status={service.is_active ? t('users.statusActive') : t('users.statusInactive')} /></TableCell>
+                  <TableCell align="right">
+                    <div className="flex flex-wrap gap-2 sm:justify-end">
                       <button onClick={() => openUsersPanel(service)} className="inline-flex items-center rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                         {t('services.members')}
                       </button>
@@ -525,17 +518,14 @@ export function ServicesView({ openOnMount = false, initialSearch = '' }: Servic
                         </>
                       )}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )) : (
-                <tr>
-                  <td colSpan={7} className="py-10 text-center text-sm text-slate-500">{loading ? t('services.loadingList') : t('services.empty')}</td>
-                </tr>
+                <EmptyTableRow colSpan={6}>{loading ? t('services.loadingList') : t('services.empty')}</EmptyTableRow>
               )}
             </tbody>
-          </table>
-          </div>
-        </div>
+          </DataTable>
+        </TableShell>
       </SectionCard>
 
     </div>

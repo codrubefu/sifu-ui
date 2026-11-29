@@ -1,7 +1,7 @@
 import { Download, FileText, RefreshCw, Trash2, Upload } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Input, SectionCard, Textarea } from '../../primitives';
+import { Button, DataTable, EmptyTableRow, Input, SectionCard, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
 import { erpApiService, type ApiLocation, type ApiUserDocument, type ApiUserDocumentCategory } from '../../../services/ErpApiService';
 
 const categories: ApiUserDocumentCategory[] = ['membership_request', 'identity_document', 'gdpr_agreement', 'certificate', 'contract', 'photo', 'other'];
@@ -201,36 +201,35 @@ export function UserDocumentsPanel({ userId, locations = [], canUpload, canDelet
         <div className="mb-4 flex justify-end">
           <Button onClick={() => void loadDocuments()} disabled={loading}><RefreshCw className="h-4 w-4" />{loading ? t('common.loading') : t('common.refresh')}</Button>
         </div>
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-          <table className="min-w-[920px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-            <thead className="bg-slate-50 text-slate-500">
+        <TableShell>
+          <DataTable minWidth="sm:min-w-[920px]">
+            <thead>
               <tr>
-                <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('userDocuments.document')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('userDocuments.category')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('userDocuments.expires')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('userDocuments.file')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('userDocuments.operator')}</th>
-                <th className="border-b border-slate-200 px-5 py-3 font-medium text-right">{t('common.actions')}</th>
+                <TableHeadCell>{t('userDocuments.document')}</TableHeadCell>
+                <TableHeadCell>{t('userDocuments.category')}</TableHeadCell>
+                <TableHeadCell>{t('userDocuments.expires')}</TableHeadCell>
+                <TableHeadCell>{t('userDocuments.file')}</TableHeadCell>
+                <TableHeadCell>{t('userDocuments.operator')}</TableHeadCell>
+                <TableHeadCell align="right">{t('common.actions')}</TableHeadCell>
               </tr>
             </thead>
             <tbody>
               {documents.length ? documents.map((document) => (
-                <tr key={document.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                  <td className="px-5 py-3">
+                <TableRow key={document.id}>
+                  <TableCell>
                     <p className="font-medium text-slate-900"><FileText className="mr-2 inline h-4 w-4" />{document.title}</p>
                     <p className="text-xs text-slate-500">{document.description || '-'}</p>
                     {document.replaces_document_id ? <p className="mt-1 text-xs text-slate-500">{t('userDocuments.replaces', { id: document.replaces_document_id })}</p> : null}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{t(`userDocuments.categories.${document.category}`)}</td>
-                  <td className="px-4 py-3 text-slate-600">{document.expires_at ?? '-'}</td>
-                  <td className="px-4 py-3 text-slate-600">
+                  </TableCell>
+                  <TableCell label={t('userDocuments.category')} className="text-slate-600">{t(`userDocuments.categories.${document.category}`)}</TableCell>
+                  <TableCell label={t('userDocuments.expires')} className="text-slate-600">{document.expires_at ?? '-'}</TableCell>
+                  <TableCell label={t('userDocuments.file')} className="text-slate-600">
                     <p>{document.original_name}</p>
                     <p className="text-xs text-slate-500">{document.mime_type} - {formatBytes(document.size)}</p>
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{document.uploader ? `${document.uploader.first_name ?? ''} ${document.uploader.last_name ?? ''}`.trim() || document.uploader.email : '-'}</td>
-                  <td className="px-5 py-3 text-right">
-                    <div className="flex flex-wrap justify-end gap-2">
+                  </TableCell>
+                  <TableCell label={t('userDocuments.operator')} className="text-slate-600">{document.uploader ? `${document.uploader.first_name ?? ''} ${document.uploader.last_name ?? ''}`.trim() || document.uploader.email : '-'}</TableCell>
+                  <TableCell align="right">
+                    <div className="flex flex-wrap gap-2 sm:justify-end">
                       <Button onClick={() => void downloadDocument(document)} size="sm"><Download className="h-4 w-4" />{t('userDocuments.download')}</Button>
                       {canUpload ? <Button onClick={() => {
                         setReplaceTarget(document);
@@ -245,17 +244,14 @@ export function UserDocumentsPanel({ userId, locations = [], canUpload, canDelet
                       }} size="sm"><RefreshCw className="h-4 w-4" />{t('userDocuments.replace')}</Button> : null}
                       {canDelete ? <Button onClick={() => void deleteDocument(document)} size="sm" variant="danger"><Trash2 className="h-4 w-4" />{t('common.delete')}</Button> : null}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )) : (
-                <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-500">{loading ? t('userDocuments.loading') : t('userDocuments.empty')}</td>
-                </tr>
+                <EmptyTableRow colSpan={6}>{loading ? t('userDocuments.loading') : t('userDocuments.empty')}</EmptyTableRow>
               )}
             </tbody>
-          </table>
-          </div>
-        </div>
+          </DataTable>
+        </TableShell>
       </SectionCard>
     </div>
   );

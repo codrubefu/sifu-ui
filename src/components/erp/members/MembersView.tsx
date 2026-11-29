@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiClientError } from '../../../api/apiClient';
-import { Button, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, Textarea } from '../../primitives';
+import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
 import { erpApiService, type ApiActivity, type ApiCustomField, type ApiCustomFieldValue, type ApiCustomFieldValues, type ApiGrade, type ApiGroup, type ApiLocation, type ApiPaginated, type ApiPayment, type ApiService, type ApiUser, type ApiUserEvent, type ApiUserGrade, type ApiUserService, type ApiUserServiceAssignment } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
 import { PaymentPopup, type PaymentPopupValues } from '../payments/PaymentPopup';
@@ -1630,38 +1630,25 @@ export function UserManagementView({
                     {parentSearchTerm.trim() ? (
                       <div className="mt-2 overflow-hidden rounded-lg border border-slate-200">
                         <div className="max-h-64 overflow-y-auto">
-                          <table className="min-w-full text-left text-sm">
-                            <thead className="sticky top-0 bg-slate-50 text-slate-500">
-                              <tr>
-                                <th className="px-3 py-2">{t('users.firstName')}</th>
-                                <th className="px-3 py-2">{t('users.lastName')}</th>
-                                <th className="px-3 py-2">{t('members.email')}</th>
-                                <th className="px-3 py-2">{t('members.phone')}</th>
-                                <th className="px-3 py-2" />
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {parentSearchResults.map((candidate) => (
-                                <tr key={candidate.id} className="border-t border-slate-100 hover:bg-slate-50">
-                                  <td className="px-3 py-2">{candidate.first_name}</td>
-                                  <td className="px-3 py-2">{candidate.last_name}</td>
-                                  <td className="px-3 py-2 text-slate-500">{candidate.email || '-'}</td>
-                                  <td className="px-3 py-2 text-slate-500">{candidate.phone || '-'}</td>
-                                  <td className="px-3 py-2 text-right">
-                                    <button type="button" onClick={() => selectParentUser(candidate)} className="text-sm font-medium text-indigo-600 hover:text-indigo-700">
-                                      {t('users.selectParentUser', 'Selecteaza')}
-                                    </button>
-                                  </td>
-                                </tr>
-                              ))}
-                              {!parentSearchLoading && parentSearchResults.length === 0 ? (
-                                <tr><td colSpan={5} className="px-3 py-4 text-center text-sm text-slate-500">{t('users.noParentUserResults', 'Niciun rezultat')}</td></tr>
-                              ) : null}
-                              {parentSearchLoading ? (
-                                <tr><td colSpan={5} className="px-3 py-4 text-center text-sm text-slate-500">{t('common.loading')}</td></tr>
-                              ) : null}
-                            </tbody>
-                          </table>
+                          <ul className="divide-y divide-slate-100 text-sm">
+                            {parentSearchResults.map((candidate) => (
+                              <li key={candidate.id}>
+                                <button type="button" onClick={() => selectParentUser(candidate)} className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-slate-50">
+                                  <span className="min-w-0">
+                                    <span className="block font-medium text-slate-900">{candidate.first_name} {candidate.last_name}</span>
+                                    <span className="block break-all text-xs text-slate-500">{[candidate.email, candidate.phone].filter(Boolean).join(' · ') || '-'}</span>
+                                  </span>
+                                  <span className="shrink-0 text-sm font-medium text-indigo-600">{t('users.selectParentUser', 'Selecteaza')}</span>
+                                </button>
+                              </li>
+                            ))}
+                            {!parentSearchLoading && parentSearchResults.length === 0 ? (
+                              <li className="px-3 py-4 text-center text-sm text-slate-500">{t('users.noParentUserResults', 'Niciun rezultat')}</li>
+                            ) : null}
+                            {parentSearchLoading ? (
+                              <li className="px-3 py-4 text-center text-sm text-slate-500">{t('common.loading')}</li>
+                            ) : null}
+                          </ul>
                         </div>
                       </div>
                     ) : null}
@@ -1773,12 +1760,12 @@ export function UserManagementView({
                   <div className="flex items-end gap-2 md:col-span-3"><Button onClick={() => void saveUserGrade()} disabled={gradeSaving || !gradeForm.grade_id || !gradeForm.obtained_at} variant="primary"><Save className="h-4 w-4" />{gradeSaving ? t('common.saving') : editingGrade ? t('common.save') : t('users.addGrade')}</Button>{editingGrade ? <Button onClick={() => { setEditingGrade(null); setGradeForm({ grade_id: '', obtained_at: todayDate(), description: '' }); }}>{t('common.cancel')}</Button> : null}</div>
                 </div>
               ) : null}
-              <div className="overflow-x-auto rounded-lg border border-slate-200"><table className="min-w-full text-left text-sm"><thead className="bg-slate-50 text-slate-500"><tr><th className="px-4 py-3">{t('users.grade')}</th><th className="px-4 py-3">{t('users.gradeObtainedAt')}</th><th className="px-4 py-3">{t('users.gradeDescription')}</th><th className="px-4 py-3 text-right">{t('common.actions')}</th></tr></thead><tbody>{gradeHistory.map((record) => <tr key={record.id} className="border-t border-slate-100"><td className="px-4 py-3 font-medium">{record.grade?.name ?? record.grade_id}{record.id === gradeHistory[0]?.id ? <span className="ml-2 rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">{t('users.activeGrade')}</span> : null}</td><td className="px-4 py-3">{formatDate(record.obtained_at)}</td><td className="px-4 py-3">{record.description || '-'}</td><td className="px-4 py-3 text-right">{canManageGrades ? <div className="flex justify-end gap-2"><button onClick={() => { setEditingGrade(record); setGradeForm({ grade_id: String(record.grade_id), obtained_at: record.obtained_at, description: record.description ?? '' }); }} className="rounded-lg border p-2"><Edit3 className="h-4 w-4" /></button><button onClick={() => void deleteUserGrade(record)} className="rounded-lg border border-red-100 p-2 text-red-600"><Trash2 className="h-4 w-4" /></button></div> : null}</td></tr>)}{gradeHistory.length === 0 ? <tr><td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-500">{t('users.noGrades')}</td></tr> : null}</tbody></table></div>
+              <TableShell><DataTable minWidth="sm:min-w-[640px]"><thead><tr><TableHeadCell>{t('users.grade')}</TableHeadCell><TableHeadCell>{t('users.gradeObtainedAt')}</TableHeadCell><TableHeadCell>{t('users.gradeDescription')}</TableHeadCell><TableHeadCell align="right">{t('common.actions')}</TableHeadCell></tr></thead><tbody>{gradeHistory.map((record) => <TableRow key={record.id}><TableCell className="font-medium text-slate-900">{record.grade?.name ?? record.grade_id}{record.id === gradeHistory[0]?.id ? <span className="ml-2 rounded-full bg-emerald-50 px-2 py-1 text-xs text-emerald-700">{t('users.activeGrade')}</span> : null}</TableCell><TableCell label={t('users.gradeObtainedAt')}>{formatDate(record.obtained_at)}</TableCell><TableCell label={t('users.gradeDescription')}>{record.description || '-'}</TableCell><TableCell align="right" hideOnMobile={!canManageGrades}>{canManageGrades ? <div className="flex gap-2 sm:justify-end"><button onClick={() => { setEditingGrade(record); setGradeForm({ grade_id: String(record.grade_id), obtained_at: record.obtained_at, description: record.description ?? '' }); }} className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border p-2 sm:h-auto sm:flex-none" aria-label={t('common.edit')}><Edit3 className="h-4 w-4" /></button><button onClick={() => void deleteUserGrade(record)} className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-red-100 p-2 text-red-600 sm:h-auto sm:flex-none" aria-label={t('common.delete')}><Trash2 className="h-4 w-4" /></button></div> : null}</TableCell></TableRow>)}{gradeHistory.length === 0 ? <EmptyTableRow colSpan={4}>{t('users.noGrades')}</EmptyTableRow> : null}</tbody></DataTable></TableShell>
             </div>
           ) : activeFormTab === 'events' && editing ? (
             <div className="space-y-4">
               {userEventsError ? <p className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{userEventsError}</p> : null}
-              <div className="overflow-x-auto rounded-lg border border-slate-200"><table className="min-w-[900px] w-full text-left text-sm"><thead className="bg-slate-50 text-slate-500"><tr><th className="px-4 py-3">{t('users.event')}</th><th className="px-4 py-3">{t('users.eventDate')}</th><th className="px-4 py-3">{t('users.eventStatus')}</th><th className="px-4 py-3">{t('users.participantStatus')}</th><th className="px-4 py-3">{t('users.registeredAt')}</th><th className="px-4 py-3">{t('users.eventNotes')}</th></tr></thead><tbody>{userEvents.map((event) => <tr key={event.id} className="border-t border-slate-100"><td className="px-4 py-3 font-medium">{event.event?.title ?? `#${event.event_id}`}</td><td className="px-4 py-3">{formatDeviceDateTime(event.start_datetime)} - {formatDeviceDateTime(event.end_datetime)}</td><td className="px-4 py-3"><StatusBadge status={event.status} /></td><td className="px-4 py-3"><StatusBadge status={event.participant_status ?? '-'} /></td><td className="px-4 py-3">{formatDeviceDateTime(event.registered_at)}</td><td className="px-4 py-3">{event.notes || '-'}</td></tr>)}{userEvents.length === 0 ? <tr><td colSpan={6} className="px-4 py-10 text-center text-sm text-slate-500">{userEventsLoading ? t('common.loading') : t('users.noEvents')}</td></tr> : null}</tbody></table></div>
+              <TableShell><DataTable minWidth="sm:min-w-[900px]"><thead><tr><TableHeadCell>{t('users.event')}</TableHeadCell><TableHeadCell>{t('users.eventDate')}</TableHeadCell><TableHeadCell>{t('users.eventStatus')}</TableHeadCell><TableHeadCell>{t('users.participantStatus')}</TableHeadCell><TableHeadCell>{t('users.registeredAt')}</TableHeadCell><TableHeadCell>{t('users.eventNotes')}</TableHeadCell></tr></thead><tbody>{userEvents.map((event) => <TableRow key={event.id}><TableCell className="font-medium text-slate-900">{event.event?.title ?? `#${event.event_id}`}</TableCell><TableCell label={t('users.eventDate')}>{formatDeviceDateTime(event.start_datetime)} - {formatDeviceDateTime(event.end_datetime)}</TableCell><TableCell label={t('users.eventStatus')}><StatusBadge status={event.status} /></TableCell><TableCell label={t('users.participantStatus')}><StatusBadge status={event.participant_status ?? '-'} /></TableCell><TableCell label={t('users.registeredAt')}>{formatDeviceDateTime(event.registered_at)}</TableCell><TableCell label={t('users.eventNotes')}>{event.notes || '-'}</TableCell></TableRow>)}{userEvents.length === 0 ? <EmptyTableRow colSpan={6}>{userEventsLoading ? t('common.loading') : t('users.noEvents')}</EmptyTableRow> : null}</tbody></DataTable></TableShell>
               <div className="flex items-center justify-end gap-2 text-sm text-slate-600"><button onClick={() => setUserEventsPage((page) => page - 1)} disabled={userEventsLoading || userEventsPage <= 1} className="rounded-lg border border-slate-200 px-3 py-2 disabled:opacity-40">{t('users.previousPage')}</button><span>{t('users.pageOf', { page: userEventsPage, lastPage: userEventsLastPage })}</span><button onClick={() => setUserEventsPage((page) => page + 1)} disabled={userEventsLoading || userEventsPage >= userEventsLastPage} className="rounded-lg border border-slate-200 px-3 py-2 disabled:opacity-40">{t('users.nextPage')}</button></div>
             </div>
           ) : activeFormTab === 'privacy' && editing ? (
@@ -1797,36 +1784,32 @@ export function UserManagementView({
                 <FilterField label="to" width="md"><FilterInput type="date" value={activityFilters.to} onChange={(event) => setActivityFilters((prev) => ({ ...prev, to: event.target.value }))} /></FilterField>
               </FilterBar>
               {activityError ? <p className="rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{activityError}</p> : null}
-              <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-                <div className="overflow-x-auto">
-                <table className="min-w-[920px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-                  <thead className="bg-slate-50 text-slate-500">
+              <TableShell>
+                <DataTable minWidth="sm:min-w-[920px]">
+                  <thead>
                     <tr>
-                      <th className="border-b border-slate-200 px-5 py-3 font-medium">type</th>
-                      <th className="border-b border-slate-200 px-4 py-3 font-medium">model</th>
-                      <th className="border-b border-slate-200 px-4 py-3 font-medium">actor</th>
-                      <th className="border-b border-slate-200 px-4 py-3 font-medium">created_at</th>
-                      <th className="border-b border-slate-200 px-5 py-3 font-medium">new_values</th>
+                      <TableHeadCell>type</TableHeadCell>
+                      <TableHeadCell>model</TableHeadCell>
+                      <TableHeadCell>actor</TableHeadCell>
+                      <TableHeadCell>created_at</TableHeadCell>
+                      <TableHeadCell>new_values</TableHeadCell>
                     </tr>
                   </thead>
                   <tbody>
                     {activities.length ? activities.map((activity) => (
-                      <tr key={activity.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                        <td className="px-5 py-3 font-medium text-slate-900">{activity.type}</td>
-                        <td className="px-4 py-3 text-slate-600">{activity.model_type ?? '-'} #{activity.model_id ?? '-'}</td>
-                        <td className="px-4 py-3 text-slate-600">{activity.actor_id ?? '-'}</td>
-                        <td className="px-4 py-3 text-slate-600">{formatDate(activity.created_at)}</td>
-                        <td className="max-w-[360px] px-5 py-3 text-xs text-slate-600"><pre className="whitespace-pre-wrap font-mono">{JSON.stringify(activity.new_values ?? {}, null, 2)}</pre></td>
-                      </tr>
+                      <TableRow key={activity.id}>
+                        <TableCell className="font-medium text-slate-900 max-sm:rounded-t-lg max-sm:bg-slate-50">{activity.type}</TableCell>
+                        <TableCell label="model" className="text-slate-600">{activity.model_type ?? '-'} #{activity.model_id ?? '-'}</TableCell>
+                        <TableCell label="actor" className="text-slate-600">{activity.actor_id ?? '-'}</TableCell>
+                        <TableCell label="created_at" className="text-slate-600">{formatDate(activity.created_at)}</TableCell>
+                        <TableCell label="new_values" className="text-xs text-slate-600 sm:max-w-[360px]"><pre className="whitespace-pre-wrap break-all font-mono">{JSON.stringify(activity.new_values ?? {}, null, 2)}</pre></TableCell>
+                      </TableRow>
                     )) : (
-                      <tr>
-                        <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-500">{activityLoading ? 'Se incarca activitatea...' : 'Nu exista activitate.'}</td>
-                      </tr>
+                      <EmptyTableRow colSpan={5}>{activityLoading ? 'Se incarca activitatea...' : 'Nu exista activitate.'}</EmptyTableRow>
                     )}
                   </tbody>
-                </table>
-                </div>
-              </div>
+                </DataTable>
+              </TableShell>
             </div>
           ) : (
             <div className="space-y-6">
@@ -1876,16 +1859,15 @@ export function UserManagementView({
 
               <div>
                 <h3 className="mb-3 text-sm font-medium text-slate-900">{t('users.currentServices')}</h3>
-                <div className="rounded-lg border border-slate-200 bg-white shadow-sm">
-                  <div className="overflow-x-auto">
-                  <table className="min-w-[980px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-                    <thead className="bg-slate-50 text-slate-500">
+                <TableShell>
+                  <DataTable minWidth="sm:min-w-[980px]">
+                    <thead>
                       <tr>
-                        <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('services.service')}</th>
-                        <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('users.added')}</th>
-                        <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('users.expires')}</th>
-                        <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('common.status')}</th>
-                        <th className="border-b border-slate-200 px-5 py-3 font-medium text-right">{t('common.actions')}</th>
+                        <TableHeadCell>{t('services.service')}</TableHeadCell>
+                        <TableHeadCell>{t('users.added')}</TableHeadCell>
+                        <TableHeadCell>{t('users.expires')}</TableHeadCell>
+                        <TableHeadCell>{t('common.status')}</TableHeadCell>
+                        <TableHeadCell align="right">{t('common.actions')}</TableHeadCell>
                       </tr>
                     </thead>
                     <tbody>
@@ -1906,9 +1888,12 @@ export function UserManagementView({
                             : payment.service_id === assignment.id
                         ));
                         return (
-                          <tr key={assignment.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                            <td className="px-5 py-3">
-                              <p className="font-medium text-slate-900">{service?.name ?? `#${assignment.id}`}</p>
+                          <TableRow key={assignment.id}>
+                            <TableCell>
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="font-medium text-slate-900">{service?.name ?? `#${assignment.id}`}</p>
+                                <span className="shrink-0 sm:hidden"><StatusBadge status={assignmentStatusLabel(lifecycleStatus, t)} /></span>
+                              </div>
                               <p className="text-xs text-slate-500">{service?.duration_days ? t('services.days', { count: service.duration_days }) : t('services.noAutoExpiry')}</p>
                               <p className="text-xs text-slate-500">{t('services.invoiceNumber')}: {assignment.invoice_number ?? '-'}</p>
                               <p className="text-xs text-slate-500">{t('services.billNumber')}: {assignment.bill_number ?? '-'}</p>
@@ -1936,37 +1921,37 @@ export function UserManagementView({
                                   <p className="text-xs text-slate-500">Nu exista plati atasate.</p>
                                 )}
                               </div>
-                            </td>
-                            <td className="px-4 py-3">
+                            </TableCell>
+                            <TableCell label={t('users.added')}>
                               <DateWithTextInput
                                 label={t('users.startDate')}
                                 value={assignment.start_date ?? ''}
                                 onChange={(value) => updateServiceStartDate(assignment.id, value)}
                                 disabled={serviceSaving}
                               />
-                            </td>
-                            <td className="px-4 py-3 text-slate-600">{expiresAt ? formatDate(expiresAt) : t('services.noAutoExpiry')}</td>
-                            <td className="px-4 py-3">
-                              <StatusBadge status={assignmentStatusLabel(lifecycleStatus, t)} />
-                              <div className="mt-2 space-y-1 text-xs text-slate-500">
+                            </TableCell>
+                            <TableCell label={t('users.expires')} className="text-slate-600">{expiresAt ? formatDate(expiresAt) : t('services.noAutoExpiry')}</TableCell>
+                            <TableCell label={t('common.status')}>
+                              <span className="hidden sm:inline"><StatusBadge status={assignmentStatusLabel(lifecycleStatus, t)} /></span>
+                              <div className="space-y-1 text-xs text-slate-500 sm:mt-2">
                                 <p>{t('services.accesses')}: {maxAccesses ? `${accessesUsed} / ${maxAccesses}` : '-'}</p>
                                 {resumeAt ? <p>{t('services.resumeAt')}: {formatDate(resumeAt)}</p> : null}
                                 {statusReason ? <p>{t('services.statusReason')}: {statusReason}</p> : null}
                               </div>
-                            </td>
-                            <td className="px-5 py-3 text-right">
-                              <div className="relative inline-block text-left">
+                            </TableCell>
+                            <TableCell align="right">
+                              <div className="relative inline-block w-full text-left sm:w-auto">
                                 <button
                                   type="button"
                                   onClick={() => setOpenServiceActionsId((currentId) => (currentId === assignment.id ? null : assignment.id))}
-                                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 sm:h-9 sm:w-auto"
                                   aria-expanded={openServiceActionsId === assignment.id}
                                 >
                                   <MoreVertical className="h-4 w-4" />
                                   {t('common.actions')}
                                 </button>
                                 {openServiceActionsId === assignment.id ? (
-                                  <div className="absolute right-0 z-40 mt-2 w-56 overflow-hidden rounded-lg border border-slate-200 bg-white p-1.5 text-left shadow-xl shadow-slate-900/10">
+                                  <div className="absolute left-0 right-0 z-40 mt-2 overflow-hidden sm:left-auto sm:w-56 rounded-lg border border-slate-200 bg-white p-1.5 text-left shadow-xl shadow-slate-900/10">
                                     <button type="button" onClick={() => { setOpenServiceActionsId(null); selectServiceForPayment(assignment.id); }} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
                                       <Plus className="h-4 w-4" />Adauga plata noua
                                     </button>
@@ -2032,50 +2017,48 @@ export function UserManagementView({
                                   </div>
                                 </div>
                               ) : null}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       }) : (
-                        <tr>
-                          <td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-500">{t('users.noAttachedServices')}</td>
-                        </tr>
+                        <EmptyTableRow colSpan={5}>{t('users.noAttachedServices')}</EmptyTableRow>
                       )}
                     </tbody>
-                  </table>
-                  </div>
-                </div>
+                  </DataTable>
+                </TableShell>
               </div>
 
               <div>
                 <h3 className="mb-3 text-sm font-medium text-slate-900">{t('users.serviceHistory')}</h3>
-                <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-                  <div className="overflow-x-auto">
-                  <table className="min-w-[760px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-                    <thead className="bg-slate-50 text-slate-500">
+                <TableShell>
+                  <DataTable minWidth="sm:min-w-[760px]">
+                    <thead>
                       <tr>
-                        <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('services.service')}</th>
-                        <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('users.added')}</th>
-                        <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('users.expires')}</th>
-                        <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('common.status')}</th>
+                        <TableHeadCell>{t('services.service')}</TableHeadCell>
+                        <TableHeadCell>{t('users.added')}</TableHeadCell>
+                        <TableHeadCell>{t('users.expires')}</TableHeadCell>
+                        <TableHeadCell>{t('common.status')}</TableHeadCell>
                       </tr>
                     </thead>
                     <tbody>
                       {serviceHistoryRows(editing).length ? serviceHistoryRows(editing).map((item) => (
-                        <tr key={`${item.service_id}-${item.id ?? item.start_date}`} className="border-b border-slate-100 transition-colors hover:bg-indigo-50/30">
-                          <td className="px-5 py-3 font-medium text-slate-900">{item.name}</td>
-                          <td className="px-4 py-3 text-slate-600">{formatDate(item.start_date)}</td>
-                          <td className="px-4 py-3 text-slate-600">{item.expires_at ? formatDate(item.expires_at) : t('services.noAutoExpiry')}</td>
-                          <td className="px-5 py-3"><StatusBadge status={assignmentStatusLabel(item.status, t)} /></td>
-                        </tr>
+                        <TableRow key={`${item.service_id}-${item.id ?? item.start_date}`}>
+                          <TableCell className="font-medium text-slate-900">
+                            <div className="flex items-start justify-between gap-2">
+                              <span>{item.name}</span>
+                              <span className="shrink-0 sm:hidden"><StatusBadge status={assignmentStatusLabel(item.status, t)} /></span>
+                            </div>
+                          </TableCell>
+                          <TableCell label={t('users.added')} className="text-slate-600">{formatDate(item.start_date)}</TableCell>
+                          <TableCell label={t('users.expires')} className="text-slate-600">{item.expires_at ? formatDate(item.expires_at) : t('services.noAutoExpiry')}</TableCell>
+                          <TableCell label={t('common.status')} hideOnMobile><StatusBadge status={assignmentStatusLabel(item.status, t)} /></TableCell>
+                        </TableRow>
                       )) : (
-                        <tr>
-                          <td colSpan={4} className="px-4 py-10 text-center text-sm text-slate-500">{t('users.noServiceHistory')}</td>
-                        </tr>
+                        <EmptyTableRow colSpan={4}>{t('users.noServiceHistory')}</EmptyTableRow>
                       )}
                     </tbody>
-                  </table>
-                  </div>
-                </div>
+                  </DataTable>
+                </TableShell>
               </div>
             </div>
           )}
@@ -2219,60 +2202,59 @@ export function UserManagementView({
           {t('users.showingCount', { count: pagination.total || users.length, label: resolvedCountLabel })}
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-          <table className="min-w-[1120px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
+        <TableShell>
+          <DataTable minWidth="sm:min-w-[1120px]">
             <thead>
-              <tr className="bg-slate-50 text-xs normal-case text-slate-500">
-                <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('users.user')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('users.contact')}</th>
-                {showGroupsInList ? <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('users.groups')}</th> : null}
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('users.services')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('articles.locations')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('common.status')}</th>
-                <th className="border-b border-slate-200 px-5 py-3 font-medium text-right">{t('common.actions')}</th>
+              <tr>
+                <TableHeadCell>{t('users.user')}</TableHeadCell>
+                <TableHeadCell>{t('users.contact')}</TableHeadCell>
+                {showGroupsInList ? <TableHeadCell>{t('users.groups')}</TableHeadCell> : null}
+                <TableHeadCell>{t('users.services')}</TableHeadCell>
+                <TableHeadCell>{t('articles.locations')}</TableHeadCell>
+                <TableHeadCell>{t('common.status')}</TableHeadCell>
+                <TableHeadCell align="right">{t('common.actions')}</TableHeadCell>
               </tr>
             </thead>
             <tbody>
               {users.length > 0 ? users.map((user) => (
-                <tr key={user.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                  <td className="px-5 py-3">
-                    <p className="font-medium text-slate-900">{userName(user)}</p>
+                <TableRow key={user.id}>
+                  <TableCell className="max-sm:rounded-t-lg max-sm:bg-slate-50">
+                    <div className="flex items-start justify-between gap-2">
+                      <button type="button" onClick={() => void startEdit(user)} className="min-w-0 text-left font-medium text-slate-900 hover:text-indigo-700">{userName(user)}</button>
+                      <span className="shrink-0 sm:hidden"><StatusBadge status={user.active ? t('users.statusActive') : t('users.statusInactive')} /></span>
+                    </div>
                     {user.parent ? (
                       <p className="mt-1 text-xs text-slate-500">{t('users.parentUser')}: {userName(user.parent)}</p>
                     ) : null}
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">
-                    <p>{user.email}</p>
-                    <p className="text-xs text-slate-500">{user.phone || '-'}</p>
-                  </td>
-                  {showGroupsInList ? <td className="max-w-[260px] px-4 py-3 text-slate-600">{relationLabels(user.groups)}</td> : null}
-                  <td className="max-w-[260px] px-4 py-3 text-slate-600">
+                  </TableCell>
+                  <TableCell label={t('users.contact')} className="text-slate-600">
+                    {user.email ? <a href={`mailto:${user.email}`} className="block hover:text-indigo-700">{user.email}</a> : <p>-</p>}
+                    {user.phone ? <a href={`tel:${user.phone}`} className="mt-0.5 block text-xs text-slate-500 hover:text-indigo-700 max-sm:text-sm max-sm:font-medium max-sm:text-indigo-700">{user.phone}</a> : <p className="text-xs text-slate-500">-</p>}
+                  </TableCell>
+                  {showGroupsInList ? <TableCell label={t('users.groups')} className="text-slate-600 sm:max-w-[260px]">{relationLabels(user.groups)}</TableCell> : null}
+                  <TableCell label={t('users.services')} className="text-slate-600 sm:max-w-[260px]">
                     <p>{userServiceLabels(user)}</p>
                     <div className="mt-2"><StatusBadge status={hasActiveService(user) ? t('users.statusActive') : t('users.noActiveService')} /></div>
-                  </td>
-                  <td className="max-w-[260px] px-4 py-3 text-slate-600">{relationLabels(user.locations)}</td>
-                  <td className="px-4 py-3"><StatusBadge status={user.active ? t('users.statusActive') : t('users.statusInactive')} /></td>
-                  <td className="px-5 py-3 text-right">
-                    <div className="flex justify-end gap-2">
-                      <button onClick={() => void startEdit(user)} className="inline-flex h-9 items-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                  </TableCell>
+                  <TableCell label={t('articles.locations')} className="text-slate-600 sm:max-w-[260px]">{relationLabels(user.locations)}</TableCell>
+                  <TableCell label={t('common.status')} hideOnMobile><StatusBadge status={user.active ? t('users.statusActive') : t('users.statusInactive')} /></TableCell>
+                  <TableCell align="right">
+                    <div className="flex gap-2 sm:justify-end">
+                      <button onClick={() => void startEdit(user)} className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:h-9 sm:flex-none">
                         <Edit3 className="mr-2 h-4 w-4" />{t('common.edit')}
                       </button>
-                      <button onClick={() => void deleteUser(user)} className="inline-flex h-9 items-center rounded-lg border border-red-100 px-3 text-sm font-medium text-red-600 hover:bg-red-50">
+                      <button onClick={() => void deleteUser(user)} className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-red-100 px-3 text-sm font-medium text-red-600 hover:bg-red-50 sm:h-9 sm:flex-none">
                         <Trash2 className="mr-2 h-4 w-4" />{t('common.delete')}
                       </button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )) : (
-                <tr>
-                  <td colSpan={showGroupsInList ? 7 : 6} className="py-10 text-center text-sm text-slate-500">{loading ? t('users.loadingList', { label: resolvedCountLabel }) : t('users.emptyList', { label: resolvedCountLabel })}</td>
-                </tr>
+                <EmptyTableRow colSpan={showGroupsInList ? 7 : 6}>{loading ? t('users.loadingList', { label: resolvedCountLabel }) : t('users.emptyList', { label: resolvedCountLabel })}</EmptyTableRow>
               )}
             </tbody>
-          </table>
-          </div>
-        </div>
+          </DataTable>
+        </TableShell>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
           <span>{t('users.pageOf', { page: pagination.current_page, lastPage: pagination.last_page })}</span>

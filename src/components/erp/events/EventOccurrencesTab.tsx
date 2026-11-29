@@ -3,7 +3,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { eventService, type EventOccurrence, type OccurrenceFilters } from '../../../services/eventService';
-import { Button, FilterBar, FilterField, FilterInput, FilterSelect, Toast } from '../../primitives';
+import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, FilterSelect, TableCell, TableHeadCell, TableRow, Toast } from '../../primitives';
 import { useEventOccurrences, usePermissions } from './hooks';
 import { occurrenceStatuses } from './helpers';
 import { CancelOccurrenceConfirmModal, StatusBadge } from './ui';
@@ -100,25 +100,36 @@ export function EventOccurrencesTab({ eventId }: { eventId: number }) {
         <FilterField label={t('common.status')} width="md"><FilterSelect value={filters.status} onChange={(e) => updateFilters({ status: e.target.value })}><option value="">{t('common.all')}</option>{occurrenceStatuses.map((s) => <option key={s} value={s}>{t(`events.statuses.${s}`)}</option>)}</FilterSelect></FilterField>
       </FilterBar>
       {error ? <p className="mt-4 text-red-600">{error}</p> : null}
-      <div className="mt-6 overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
-          <thead><tr className="border-b text-slate-500"><th className="pb-3">{t('events.occurrenceDate')}</th><th className="pb-3">{t('events.startDatetime')}</th><th className="pb-3">{t('events.endDatetime')}</th><th className="pb-3">{t('common.status')}</th><th className="pb-3">{t('events.participants')}</th><th className="pb-3">{t('events.places')}</th><th className="pb-3 text-right">{t('common.actions')}</th></tr></thead>
+      <div className="mt-6 sm:overflow-x-auto">
+        <DataTable minWidth="sm:min-w-full">
+          <thead><tr><TableHeadCell>{t('events.occurrenceDate')}</TableHeadCell><TableHeadCell>{t('events.startDatetime')}</TableHeadCell><TableHeadCell>{t('events.endDatetime')}</TableHeadCell><TableHeadCell>{t('common.status')}</TableHeadCell><TableHeadCell>{t('events.participants')}</TableHeadCell><TableHeadCell>{t('events.places')}</TableHeadCell><TableHeadCell align="right">{t('common.actions')}</TableHeadCell></tr></thead>
           <tbody>
             {occurrences.length ? occurrences.map((o) => (
               <Fragment key={o.id}>
-                <tr className="border-b border-slate-100">
-                  <td className="py-4">{formatDeviceDate(o.occurrence_date)}</td><td>{formatDeviceTime(o.start_datetime)}</td><td>{formatDeviceTime(o.end_datetime)}</td><td><StatusBadge status={o.status} />{o.status === 'cancelled' && o.cancellation_reason ? <p className="mt-1 max-w-xs text-xs text-slate-500" title={o.cancellation_reason}>{o.cancellation_reason}</p> : null}</td><td>{o.participants_count}</td><td>{o.available_places ?? t('events.unlimited')}</td>
-                  <td>
-                    <div className="flex justify-end gap-2">
+                <TableRow>
+                  <TableCell className="font-medium text-slate-900 max-sm:rounded-t-lg max-sm:bg-slate-50">
+                    <div className="flex items-start justify-between gap-2">
+                      <span>{formatDeviceDate(o.occurrence_date)}<span className="font-normal text-slate-600 sm:hidden"> · {formatDeviceTime(o.start_datetime)} - {formatDeviceTime(o.end_datetime)}</span></span>
+                      <span className="shrink-0 sm:hidden"><StatusBadge status={o.status} /></span>
+                    </div>
+                    {o.status === 'cancelled' && o.cancellation_reason ? <p className="mt-1 text-xs font-normal text-slate-500 sm:hidden">{o.cancellation_reason}</p> : null}
+                  </TableCell>
+                  <TableCell hideOnMobile>{formatDeviceTime(o.start_datetime)}</TableCell>
+                  <TableCell hideOnMobile>{formatDeviceTime(o.end_datetime)}</TableCell>
+                  <TableCell hideOnMobile><StatusBadge status={o.status} />{o.status === 'cancelled' && o.cancellation_reason ? <p className="mt-1 max-w-xs text-xs text-slate-500" title={o.cancellation_reason}>{o.cancellation_reason}</p> : null}</TableCell>
+                  <TableCell label={t('events.participants')}>{o.participants_count}</TableCell>
+                  <TableCell label={t('events.places')}>{o.available_places ?? t('events.unlimited')}</TableCell>
+                  <TableCell align="right">
+                    <div className="flex gap-2 sm:justify-end [&>button]:max-sm:flex-1 [&>button]:max-sm:py-2.5 [&>button]:max-sm:inline-flex [&>button]:max-sm:justify-center">
                       {permissions.canViewParticipants ? <button type="button" onClick={() => toggleParticipants(o)} aria-expanded={expandedOccurrenceId === o.id} title={t('events.viewParticipants')} className={`rounded-lg border px-3 py-2 ${expandedOccurrenceId === o.id ? 'border-indigo-300 bg-indigo-50 text-indigo-700' : ''}`}><Users className="h-4 w-4" /></button> : null}
                       {permissions.canManageParticipants ? <button type="button" onClick={() => openQuickAdd(o)} title={t('events.addParticipant')} className="rounded-lg border px-3 py-2"><Plus className="h-4 w-4" /></button> : null}
                       {permissions.canManageEvents ? <button onClick={() => setCancelling(o)} disabled={o.status === 'cancelled' || o.status === 'completed'} title={t('events.cancelOccurrence')} className="rounded-lg border px-3 py-2 text-red-600 disabled:cursor-not-allowed disabled:opacity-40"><X className="h-4 w-4" /></button> : null}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
                 {expandedOccurrenceId === o.id ? (
-                  <tr className="border-b border-slate-100 bg-slate-50">
-                    <td colSpan={7} className="p-0">
+                  <TableRow className="bg-slate-50">
+                    <TableCell colSpan={7} className="max-sm:px-1">
                       <div className="px-2 py-3 sm:px-4">
                         <OccurrenceParticipantsPanel
                           occurrenceId={o.id}
@@ -129,13 +140,13 @@ export function EventOccurrencesTab({ eventId }: { eventId: number }) {
                           onNotify={setToast}
                         />
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ) : null}
               </Fragment>
-            )) : <tr><td colSpan={7} className="py-10 text-center text-slate-500">{loading ? t('common.loading') : t('events.noOccurrences')}</td></tr>}
+            )) : <EmptyTableRow colSpan={7}>{loading ? t('common.loading') : t('events.noOccurrences')}</EmptyTableRow>}
           </tbody>
-        </table>
+        </DataTable>
       </div>
     </div>
   );

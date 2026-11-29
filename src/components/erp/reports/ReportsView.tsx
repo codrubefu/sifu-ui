@@ -2,7 +2,7 @@ import { Activity, BarChart3, CalendarDays, Download, FileText, FileSpreadsheet,
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { Alert, Button, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, Select } from '../../primitives';
+import { Alert, Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, Select, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { useAuth } from '../../../context/useAuth';
 import { erpApiService, type ApiLocation, type ApiUser } from '../../../services/ErpApiService';
 import { eventService, type EventCategory } from '../../../services/eventService';
@@ -636,21 +636,19 @@ export function ReportsView(props: ReportsViewProps) {
             <FilterField label={t('reports.filters.from')} width="md"><FilterInput type="date" value={filters.from} onChange={(event) => setFilters((prev) => ({ ...prev, from: event.target.value }))} /></FilterField>
             <FilterField label={t('reports.filters.to')} width="md"><FilterInput type="date" value={filters.to} onChange={(event) => setFilters((prev) => ({ ...prev, to: event.target.value }))} /></FilterField>
           </FilterBar>
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="min-w-[980px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-                <thead className="bg-slate-50 text-xs normal-case text-slate-500"><tr><th className="border-b border-slate-200 px-5 py-3">{t('reports.documentType')}</th><th className="border-b border-slate-200 px-4 py-3">{t('reports.documentNumber')}</th><th className="border-b border-slate-200 px-4 py-3">{t('events.date')}</th><th className="border-b border-slate-200 px-4 py-3">{t('payments.member')}</th><th className="border-b border-slate-200 px-4 py-3">{t('common.details')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('payments.amount')}</th><th className="border-b border-slate-200 px-5 py-3 text-right">{t('common.actions')}</th></tr></thead>
+          <TableShell>
+              <DataTable minWidth="sm:min-w-[980px]">
+                <thead><tr><TableHeadCell>{t('reports.documentType')}</TableHeadCell><TableHeadCell>{t('reports.documentNumber')}</TableHeadCell><TableHeadCell>{t('events.date')}</TableHeadCell><TableHeadCell>{t('payments.member')}</TableHeadCell><TableHeadCell>{t('common.details')}</TableHeadCell><TableHeadCell align="right">{t('payments.amount')}</TableHeadCell><TableHeadCell align="right">{t('common.actions')}</TableHeadCell></tr></thead>
                 <tbody>
                   {documents.length ? documents.map((document) => (
-                    <tr key={`${document.type}-${document.id}`} className="border-b border-slate-100 transition-colors hover:bg-indigo-50/30">
-                      <td className="px-5 py-3 font-medium text-slate-900">{document.type_label}{document.source === 'event' ? <span className="ml-2 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{t('reports.sourceEvent')}</span> : null}</td><td className="px-4 py-3 text-slate-600">{document.number}</td><td className="px-4 py-3 text-slate-600">{document.date}</td><td className="px-4 py-3 text-slate-600">{document.member || '-'}</td><td className="px-4 py-3 text-slate-600">{document.description}</td><td className="px-4 py-3 text-right font-medium text-slate-900">{formatCurrency(document.amount, document.currency ?? 'RON')}</td>
-                      <td className="px-5 py-3 text-right">{canExportReports ? <Button onClick={() => void downloadDocument(document, 'pdf')} disabled={documentDownloadKey === `${document.type}-${document.id}-pdf`} size="sm"><Download className="h-4 w-4" />PDF</Button> : null}{canExportReports && (document.type === 'invoice' || document.type === 'event_invoice') ? <Button onClick={() => void downloadDocument(document, 'xml')} disabled={documentDownloadKey === `${document.type}-${document.id}-xml`} size="sm"><Download className="h-4 w-4" />XML</Button> : null}</td>
-                    </tr>
-                  )) : <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-500">{documentsLoading ? t('common.loading') : t('reports.noDocuments')}</td></tr>}
+                    <TableRow key={`${document.type}-${document.id}`}>
+                      <TableCell className="font-medium text-slate-900">{document.type_label}{document.source === 'event' ? <span className="ml-2 inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700">{t('reports.sourceEvent')}</span> : null}</TableCell><TableCell label={t('reports.documentNumber')} className="text-slate-600">{document.number}</TableCell><TableCell label={t('events.date')} className="text-slate-600">{document.date}</TableCell><TableCell label={t('payments.member')} className="text-slate-600">{document.member || '-'}</TableCell><TableCell label={t('common.details')} className="text-slate-600">{document.description}</TableCell><TableCell align="right" label={t('payments.amount')} className="font-medium text-slate-900">{formatCurrency(document.amount, document.currency ?? 'RON')}</TableCell>
+                      <TableCell align="right">{canExportReports ? <Button onClick={() => void downloadDocument(document, 'pdf')} disabled={documentDownloadKey === `${document.type}-${document.id}-pdf`} size="sm"><Download className="h-4 w-4" />PDF</Button> : null}{canExportReports && (document.type === 'invoice' || document.type === 'event_invoice') ? <Button onClick={() => void downloadDocument(document, 'xml')} disabled={documentDownloadKey === `${document.type}-${document.id}-xml`} size="sm"><Download className="h-4 w-4" />XML</Button> : null}</TableCell>
+                    </TableRow>
+                  )) : <EmptyTableRow colSpan={7}>{documentsLoading ? t('common.loading') : t('reports.noDocuments')}</EmptyTableRow>}
                 </tbody>
-              </table>
-            </div>
-          </div>
+              </DataTable>
+            </TableShell>
         </SectionCard>
       ) : null}
 
@@ -674,14 +672,12 @@ export function ReportsView(props: ReportsViewProps) {
             <FilterField label={t('reports.filters.expirationCategory')} width="md"><FilterSelect value={serviceFilters.category} onChange={(event) => setServiceFilters((prev) => ({ ...prev, category: event.target.value }))}><option value="">{t('common.all')}</option>{serviceExpirationCategories.map((category) => <option key={category} value={category}>{t(`reports.serviceExpirationCategories.${category}`)}</option>)}</FilterSelect></FilterField>
           </FilterBar>
           {serviceExpirations ? <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">{serviceExpirationCategories.map((category) => <Kpi key={category} label={t(`reports.serviceExpirationCategories.${category}`)} value={String(serviceExpirations[category]?.length ?? 0)} />)}</div> : null}
-          <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="min-w-[1120px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-                <thead className="bg-slate-50 text-xs normal-case text-slate-500"><tr><th className="border-b border-slate-200 px-5 py-3">{t('payments.member')}</th><th className="border-b border-slate-200 px-4 py-3">{t('members.phone')}</th><th className="border-b border-slate-200 px-4 py-3">{t('services.service')}</th><th className="border-b border-slate-200 px-4 py-3">{t('services.type')}</th><th className="border-b border-slate-200 px-4 py-3">{t('common.status')}</th><th className="border-b border-slate-200 px-4 py-3">{t('users.startDate')}</th><th className="border-b border-slate-200 px-4 py-3">{t('users.expires')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.daysUntilExpiration')}</th><th className="border-b border-slate-200 px-5 py-3">{t('reports.lastNotification')}</th></tr></thead>
-                <tbody>{serviceRows.length ? serviceRows.map((row) => <tr key={`${row.category}-${row.assignment_id}`} className="border-b border-slate-100 transition-colors hover:bg-indigo-50/30"><td className="px-5 py-3 font-medium text-slate-900">{row.member_name || `#${row.user_id}`}</td><td className="px-4 py-3 text-slate-600">{row.phone || '-'}</td><td className="px-4 py-3 text-slate-600">{row.service_name}</td><td className="px-4 py-3 text-slate-600">{t(`services.types.${row.service_type}`, row.service_type)}</td><td className="px-4 py-3 text-slate-600">{t(`services.assignmentStatuses.${row.status}`, row.status)}</td><td className="px-4 py-3 text-slate-600">{row.start_date || '-'}</td><td className="px-4 py-3 text-slate-600">{row.expires_at || '-'}</td><td className="px-4 py-3 text-right font-medium text-slate-900">{row.days_until_expiration ?? '-'}</td><td className="px-5 py-3 text-slate-600">{row.last_notification_at || '-'}</td></tr>) : <tr><td colSpan={9} className="px-4 py-10 text-center text-sm text-slate-500">{serviceLoading ? t('common.loading') : t('reports.noServiceExpirations')}</td></tr>}</tbody>
-              </table>
-            </div>
-          </div>
+          <TableShell className="mt-5">
+              <DataTable minWidth="sm:min-w-[1120px]">
+                <thead><tr><TableHeadCell>{t('payments.member')}</TableHeadCell><TableHeadCell>{t('members.phone')}</TableHeadCell><TableHeadCell>{t('services.service')}</TableHeadCell><TableHeadCell>{t('services.type')}</TableHeadCell><TableHeadCell>{t('common.status')}</TableHeadCell><TableHeadCell>{t('users.startDate')}</TableHeadCell><TableHeadCell>{t('users.expires')}</TableHeadCell><TableHeadCell align="right">{t('reports.daysUntilExpiration')}</TableHeadCell><TableHeadCell>{t('reports.lastNotification')}</TableHeadCell></tr></thead>
+                <tbody>{serviceRows.length ? serviceRows.map((row) => <TableRow key={`${row.category}-${row.assignment_id}`}><TableCell className="font-medium text-slate-900">{row.member_name || `#${row.user_id}`}</TableCell><TableCell label={t('members.phone')} className="text-slate-600">{row.phone || '-'}</TableCell><TableCell label={t('services.service')} className="text-slate-600">{row.service_name}</TableCell><TableCell label={t('services.type')} className="text-slate-600">{t(`services.types.${row.service_type}`, row.service_type)}</TableCell><TableCell label={t('common.status')} className="text-slate-600">{t(`services.assignmentStatuses.${row.status}`, row.status)}</TableCell><TableCell label={t('users.startDate')} className="text-slate-600">{row.start_date || '-'}</TableCell><TableCell label={t('users.expires')} className="text-slate-600">{row.expires_at || '-'}</TableCell><TableCell align="right" label={t('reports.daysUntilExpiration')} className="font-medium text-slate-900">{row.days_until_expiration ?? '-'}</TableCell><TableCell label={t('reports.lastNotification')} className="text-slate-600">{row.last_notification_at || '-'}</TableCell></TableRow>) : <EmptyTableRow colSpan={9}>{serviceLoading ? t('common.loading') : t('reports.noServiceExpirations')}</EmptyTableRow>}</tbody>
+              </DataTable>
+            </TableShell>
         </SectionCard>
       ) : null}
 
@@ -707,14 +703,12 @@ export function ReportsView(props: ReportsViewProps) {
           </FilterBar>
           {eventParticipation ? <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5"><Kpi label={t('reports.eventParticipationKpis.sessions')} value={String(eventTotals.sessions)} /><Kpi label={t('reports.eventParticipationKpis.capacity')} value={String(eventTotals.capacity)} /><Kpi label={t('reports.eventParticipationKpis.registrations')} value={String(eventTotals.registrations)} /><Kpi label={t('reports.eventParticipationKpis.attendances')} value={String(eventTotals.attendances)} /><Kpi label={t('reports.eventParticipationKpis.averageOccupancy')} value={eventTotals.occupancy === null ? '-' : `${eventTotals.occupancy.toFixed(2)}%`} /></div> : null}
           {!eventParticipation && !eventLoading ? <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">{t('reports.eventParticipationFilterRequired')}</p> : null}
-          {eventParticipation || eventLoading ? <div className="mt-5 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="min-w-[1220px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-                <thead className="bg-slate-50 text-xs normal-case text-slate-500"><tr><th className="border-b border-slate-200 px-5 py-3">{t('events.event')}</th><th className="border-b border-slate-200 px-4 py-3">{t('events.date')}</th><th className="border-b border-slate-200 px-4 py-3">{t('reports.timeInterval')}</th><th className="border-b border-slate-200 px-4 py-3">{t('events.eventCategories')}</th><th className="border-b border-slate-200 px-4 py-3">{t('reports.filters.eventLocation')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.eventParticipationKpis.sessions')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.eventParticipationKpis.capacity')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.eventParticipationKpis.registrations')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.eventParticipationKpis.attendances')}</th><th className="border-b border-slate-200 px-4 py-3 text-right">{t('reports.occupancy')}</th><th className="border-b border-slate-200 px-5 py-3">{t('reports.utilization')}</th></tr></thead>
-                <tbody>{eventParticipation?.groups.length ? eventParticipation.groups.map((group) => <tr key={`${group.event.id}-${group.category.id ?? 'none'}-${group.location ?? ''}-${group.day}-${group.time_interval.from}`} className="border-b border-slate-100 transition-colors hover:bg-indigo-50/30"><td className="px-5 py-3 font-medium text-slate-900">{group.event.title}</td><td className="px-4 py-3 text-slate-600">{group.day}</td><td className="px-4 py-3 text-slate-600">{group.time_interval.from} - {group.time_interval.to}</td><td className="px-4 py-3 text-slate-600">{group.category.name || t('reports.noCategory')}</td><td className="px-4 py-3 text-slate-600">{group.location || '-'}</td><td className="px-4 py-3 text-right text-slate-600">{group.sessions}</td><td className="px-4 py-3 text-right text-slate-600">{group.capacity ?? '-'}</td><td className="px-4 py-3 text-right text-slate-600">{group.registrations}</td><td className="px-4 py-3 text-right text-slate-600">{group.attendances}</td><td className="px-4 py-3 text-right font-medium text-slate-900">{group.occupancy_percentage === null ? '-' : `${group.occupancy_percentage}%`}</td><td className="px-5 py-3 text-slate-600">{t(`reports.utilizationStatuses.${group.utilization}`)}</td></tr>) : <tr><td colSpan={11} className="px-4 py-10 text-center text-sm text-slate-500">{eventLoading ? t('common.loading') : t('reports.noEventParticipation')}</td></tr>}</tbody>
-              </table>
-            </div>
-          </div> : null}
+          {eventParticipation || eventLoading ? <TableShell className="mt-5">
+              <DataTable minWidth="sm:min-w-[1220px]">
+                <thead><tr><TableHeadCell>{t('events.event')}</TableHeadCell><TableHeadCell>{t('events.date')}</TableHeadCell><TableHeadCell>{t('reports.timeInterval')}</TableHeadCell><TableHeadCell>{t('events.eventCategories')}</TableHeadCell><TableHeadCell>{t('reports.filters.eventLocation')}</TableHeadCell><TableHeadCell align="right">{t('reports.eventParticipationKpis.sessions')}</TableHeadCell><TableHeadCell align="right">{t('reports.eventParticipationKpis.capacity')}</TableHeadCell><TableHeadCell align="right">{t('reports.eventParticipationKpis.registrations')}</TableHeadCell><TableHeadCell align="right">{t('reports.eventParticipationKpis.attendances')}</TableHeadCell><TableHeadCell align="right">{t('reports.occupancy')}</TableHeadCell><TableHeadCell>{t('reports.utilization')}</TableHeadCell></tr></thead>
+                <tbody>{eventParticipation?.groups.length ? eventParticipation.groups.map((group) => <TableRow key={`${group.event.id}-${group.category.id ?? 'none'}-${group.location ?? ''}-${group.day}-${group.time_interval.from}`}><TableCell className="font-medium text-slate-900">{group.event.title}</TableCell><TableCell label={t('events.date')} className="text-slate-600">{group.day}</TableCell><TableCell label={t('reports.timeInterval')} className="text-slate-600">{group.time_interval.from} - {group.time_interval.to}</TableCell><TableCell label={t('events.eventCategories')} className="text-slate-600">{group.category.name || t('reports.noCategory')}</TableCell><TableCell label={t('reports.filters.eventLocation')} className="text-slate-600">{group.location || '-'}</TableCell><TableCell align="right" label={t('reports.eventParticipationKpis.sessions')} className="text-slate-600">{group.sessions}</TableCell><TableCell align="right" label={t('reports.eventParticipationKpis.capacity')} className="text-slate-600">{group.capacity ?? '-'}</TableCell><TableCell align="right" label={t('reports.eventParticipationKpis.registrations')} className="text-slate-600">{group.registrations}</TableCell><TableCell align="right" label={t('reports.eventParticipationKpis.attendances')} className="text-slate-600">{group.attendances}</TableCell><TableCell align="right" label={t('reports.occupancy')} className="font-medium text-slate-900">{group.occupancy_percentage === null ? '-' : `${group.occupancy_percentage}%`}</TableCell><TableCell label={t('reports.utilization')} className="text-slate-600">{t(`reports.utilizationStatuses.${group.utilization}`)}</TableCell></TableRow>) : <EmptyTableRow colSpan={11}>{eventLoading ? t('common.loading') : t('reports.noEventParticipation')}</EmptyTableRow>}</tbody>
+              </DataTable>
+            </TableShell> : null}
         </SectionCard>
       ) : null}
 
@@ -750,16 +744,15 @@ export function ReportsView(props: ReportsViewProps) {
               </div>
             </div>
           ) : null}
-          <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="min-w-[900px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
-                <thead className="bg-slate-50 text-xs normal-case text-slate-500"><tr><th className="border-b border-slate-200 px-5 py-3">{t('reports.segmentName')}</th><th className="border-b border-slate-200 px-4 py-3">{t('reports.criteria.title')}</th><th className="border-b border-slate-200 px-5 py-3 text-right">{t('common.actions')}</th></tr></thead>
+          <TableShell>
+              <DataTable minWidth="sm:min-w-[900px]">
+                <thead><tr><TableHeadCell>{t('reports.segmentName')}</TableHeadCell><TableHeadCell>{t('reports.criteria.title')}</TableHeadCell><TableHeadCell align="right">{t('common.actions')}</TableHeadCell></tr></thead>
                 <tbody>
                   {segments.length ? segments.map((segment) => (
-                    <tr key={segment.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                      <td className="px-5 py-3 font-medium text-slate-900">{segment.name}</td>
-                      <td className="px-4 py-3 text-slate-600"><pre className="whitespace-pre-wrap font-mono text-xs">{JSON.stringify(segment.criteria, null, 2)}</pre></td>
-                      <td className="px-5 py-3 text-right">
+                    <TableRow key={segment.id}>
+                      <TableCell className="font-medium text-slate-900">{segment.name}</TableCell>
+                      <TableCell label={t('reports.criteria.title')} className="text-slate-600"><pre className="whitespace-pre-wrap font-mono text-xs">{JSON.stringify(segment.criteria, null, 2)}</pre></TableCell>
+                      <TableCell align="right">
                         <div className="flex flex-wrap justify-end gap-2">
                           <Button onClick={() => {
                             const nextFilters = { ...filters, segment_id: String(segment.id) };
@@ -776,13 +769,12 @@ export function ReportsView(props: ReportsViewProps) {
                           {canManageSegments ? <Button onClick={() => setSegmentForm(segmentFormFrom(segment))} size="sm">{t('common.edit')}</Button> : null}
                           {canManageSegments ? <Button onClick={() => void deleteSegment(segment)} size="sm" variant="danger"><Trash2 className="h-4 w-4" />{t('common.delete')}</Button> : null}
                         </div>
-                      </td>
-                    </tr>
-                  )) : <tr><td colSpan={3} className="px-4 py-10 text-center text-sm text-slate-500">{segmentsLoading ? t('common.loading') : t('reports.noSegments')}</td></tr>}
+                      </TableCell>
+                    </TableRow>
+                  )) : <EmptyTableRow colSpan={3}>{segmentsLoading ? t('common.loading') : t('reports.noSegments')}</EmptyTableRow>}
                 </tbody>
-              </table>
-            </div>
-          </div>
+              </DataTable>
+            </TableShell>
           {segmentMembersLabel ? (
             <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
               <h3 className="text-sm font-medium text-slate-900">{t('reports.previewFor', { name: segmentMembersLabel })}</h3>

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, FilterBar, FilterField, FilterInput, FilterSelect, SectionCard, StatusBadge } from '../../primitives';
+import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, FilterSelect, SectionCard, StatusBadge, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { erpApiService, type ApiPaginated } from '../../../services/ErpApiService';
 import { formatDeviceDateTime } from '../../../utils/erp/formatters';
 
@@ -154,42 +154,38 @@ export function SmsView() {
           {t('sms.showingCount', { count: pagination.total || messages.length })}
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-          <table className="min-w-[980px] w-full text-left text-sm text-slate-700 [&_tbody_tr:nth-child(even)]:bg-slate-50/45">
+        <TableShell>
+          <DataTable minWidth="sm:min-w-[980px]">
             <thead>
-              <tr className="bg-slate-50 text-xs normal-case text-slate-500">
-                <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('sms.recipient')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('sms.destination')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('sms.message')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('sms.service')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('sms.type')}</th>
-                <th className="border-b border-slate-200 px-4 py-3 font-medium">{t('common.status')}</th>
-                <th className="border-b border-slate-200 px-5 py-3 font-medium">{t('sms.sentAt')}</th>
+              <tr>
+                <TableHeadCell>{t('sms.recipient')}</TableHeadCell>
+                <TableHeadCell>{t('sms.destination')}</TableHeadCell>
+                <TableHeadCell>{t('sms.message')}</TableHeadCell>
+                <TableHeadCell>{t('sms.service')}</TableHeadCell>
+                <TableHeadCell>{t('sms.type')}</TableHeadCell>
+                <TableHeadCell>{t('common.status')}</TableHeadCell>
+                <TableHeadCell>{t('sms.sentAt')}</TableHeadCell>
               </tr>
             </thead>
             <tbody>
               {messages.length ? messages.map((message) => (
-                <tr key={message.id} className="border-b border-slate-100 align-top transition-colors hover:bg-indigo-50/30">
-                  <td className="px-5 py-3">
+                <TableRow key={message.id}>
+                  <TableCell>
                     <p className="font-medium text-slate-900">{userName(message)}</p>
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{message.destination || '-'}</td>
-                  <td className="max-w-[420px] px-4 py-3 text-slate-600">{message.message || '-'}</td>
-                  <td className="px-4 py-3 text-slate-600">{message.service?.name || (message.service_id ? `#${message.service_id}` : '-')}</td>
-                  <td className="px-4 py-3 text-slate-600">{message.type || '-'}</td>
-                  <td className="px-4 py-3"><StatusBadge status={message.status || '-'} /></td>
-                  <td className="px-5 py-3 text-slate-600">{formatDeviceDateTime(message.sent_at ?? message.created_at)}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell label={t('sms.destination')} className="text-slate-600">{message.destination || '-'}</TableCell>
+                  <TableCell label={t('sms.message')} className="sm:max-w-[420px] text-slate-600">{message.message || '-'}</TableCell>
+                  <TableCell label={t('sms.service')} className="text-slate-600">{message.service?.name || (message.service_id ? `#${message.service_id}` : '-')}</TableCell>
+                  <TableCell label={t('sms.type')} className="text-slate-600">{message.type || '-'}</TableCell>
+                  <TableCell label={t('common.status')}><StatusBadge status={message.status || '-'} /></TableCell>
+                  <TableCell label={t('sms.sentAt')} className="text-slate-600">{formatDeviceDateTime(message.sent_at ?? message.created_at)}</TableCell>
+                </TableRow>
               )) : (
-                <tr>
-                  <td colSpan={7} className="py-10 text-center text-sm text-slate-500">{loading ? t('sms.loadingList') : t('sms.empty')}</td>
-                </tr>
+                <EmptyTableRow colSpan={7}>{loading ? t('sms.loadingList') : t('sms.empty')}</EmptyTableRow>
               )}
             </tbody>
-          </table>
-          </div>
-        </div>
+          </DataTable>
+        </TableShell>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
           <span>{t('users.pageOf', { page: pagination.current_page, lastPage: pagination.last_page })}</span>
