@@ -71,7 +71,9 @@
     "localFormData": "Les données saisies ici sont enregistrées localement et restent disponibles.",
     "next": "Suivant",
     "previous": "Précédent",
-    "today": "Aujourd’hui"
+    "today": "Aujourd’hui",
+    "clear": "Effacer",
+    "navigation": "Navigation principale"
   },
   "header": {
     "searchPlaceholder": "Rechercher des utilisateurs, administrateurs, événements, services...",
@@ -84,7 +86,8 @@
       "events": "Événements",
       "services": "Services"
     },
-    "toggleNavigation": "Afficher/masquer le menu"
+    "toggleNavigation": "Afficher/masquer le menu",
+    "clubSpace": "L’espace de votre club"
   },
   "quick": {
     "title": "Actions rapides",
@@ -255,7 +258,13 @@
       "reserved": "Réservé",
       "consumed": "Consommé"
     },
-    "wholeClub": "Tout le club"
+    "wholeClub": "Tout le club",
+    "greeting": "Bonjour",
+    "welcomeMessage": "Une bonne journée commence par un club bien organisé.",
+    "todayTraining": "Entraînements du jour",
+    "selectedDayTraining": "Entraînements du jour sélectionné",
+    "viewSchedule": "Voir le planning",
+    "noTrainingToday": "Aucun entraînement n’est prévu ce jour-là."
   },
   "announcements": {
     "title": "Annonces",
@@ -871,29 +880,29 @@
   },
   "branches": {
     "title": "Salles",
-    "add": "Ajouter une organisation",
-    "edit": "Modifier l’organisation",
-    "formSubtitle": "Le formulaire de l’organisation s’affiche séparément de la liste des organisations.",
-    "backToList": "Retour aux organisations",
-    "editCardTitle": "Modifier l’organisation n° {{id}}",
+    "add": "Ajouter une salle",
+    "edit": "Modifier la salle",
+    "formSubtitle": "Le formulaire de la salle s’affiche séparément de la liste des salles.",
+    "backToList": "Retour aux salles",
+    "editCardTitle": "Modifier la salle n° {{id}}",
     "name": "Nom",
     "description": "Description",
     "locationGroup": "Discipline",
     "noLocationGroup": "Aucune discipline",
     "userIds": "ID des utilisateurs",
     "userIdsHint": "Liste facultative d’ID séparés par des virgules pour affecter des utilisateurs.",
-    "save": "Enregistrer l’organisation",
+    "save": "Enregistrer la salle",
     "searchPlaceholder": "Rechercher par nom ou description",
-    "showingCount": "Affichage de {{count}} organisations provenant de l’API",
-    "defaultDescription": "Organisation opérationnelle",
+    "showingCount": "Affichage de {{count}} salles",
+    "defaultDescription": "Salle active",
     "users": "Utilisateurs",
     "updated": "Mis à jour",
-    "empty": "Aucune organisation ne correspond au filtre actuel.",
-    "loadingList": "Chargement des organisations...",
-    "loadError": "Impossible de charger les organisations.",
-    "saveError": "Impossible d’enregistrer l’organisation.",
-    "deleteError": "Impossible de supprimer l’organisation.",
-    "deleteConfirm": "Supprimer l’organisation {{name}} ?"
+    "empty": "Aucune salle ne correspond au filtre actuel.",
+    "loadingList": "Chargement des salles...",
+    "loadError": "Impossible de charger les salles.",
+    "saveError": "Impossible d’enregistrer la salle.",
+    "deleteError": "Impossible de supprimer la salle.",
+    "deleteConfirm": "Supprimer la salle {{name}} ?"
   },
   "locationGroups": {
     "title": "Disciplines",
@@ -908,7 +917,7 @@
     "searchPlaceholder": "Rechercher par nom ou description",
     "showingCount": "Affichage de {{count}} disciplines provenant de l’API",
     "defaultDescription": "Discipline",
-    "locations": "Organisations",
+    "locations": "Salles",
     "updated": "Mis à jour",
     "empty": "Aucune discipline ne correspond au filtre actuel.",
     "loadingList": "Chargement des disciplines...",
@@ -1280,7 +1289,10 @@
     "deleteConfirmTitle": "Confirmation de suppression",
     "deleteConfirm": "Voulez-vous vraiment supprimer cette annonce ?",
     "loadingList": "Chargement des annonces...",
-    "loadingOne": "Chargement de l’annonce..."
+    "loadingOne": "Chargement de l’annonce...",
+    "publishAt": "Publié",
+    "expiresAt": "Expire",
+    "priority": "Priorité"
   },
   "passwordReset": {
     "forgotTitle": "Réinitialiser votre mot de passe",

@@ -71,7 +71,9 @@
     "localFormData": "Data entered here is saved locally and remains available.",
     "next": "Next",
     "previous": "Previous",
-    "today": "Today"
+    "today": "Today",
+    "clear": "Clear",
+    "navigation": "Main navigation"
   },
   "header": {
     "searchPlaceholder": "Search users, administrators, events, services...",
@@ -84,7 +86,8 @@
       "events": "Events",
       "services": "Services"
     },
-    "toggleNavigation": "Show/hide menu"
+    "toggleNavigation": "Show/hide menu",
+    "clubSpace": "Your club space"
   },
   "quick": {
     "title": "Quick actions",
@@ -255,7 +258,13 @@
       "reserved": "Reserved",
       "consumed": "Consumed"
     },
-    "wholeClub": "Whole club"
+    "wholeClub": "Whole club",
+    "greeting": "Hi",
+    "welcomeMessage": "A good day starts with an organized club.",
+    "todayTraining": "Today’s training sessions",
+    "selectedDayTraining": "Training sessions on the selected day",
+    "viewSchedule": "View schedule",
+    "noTrainingToday": "No training sessions are scheduled for this day."
   },
   "announcements": {
     "title": "Announcements",
@@ -871,29 +880,29 @@
   },
   "branches": {
     "title": "Gyms",
-    "add": "Add organization",
-    "edit": "Edit organization",
-    "formSubtitle": "The organization form is shown separately from the organization list.",
-    "backToList": "Back to organizations",
-    "editCardTitle": "Edit organization #{{id}}",
+    "add": "Add gym",
+    "edit": "Edit gym",
+    "formSubtitle": "The gym form is shown separately from the gym list.",
+    "backToList": "Back to gyms",
+    "editCardTitle": "Edit gym #{{id}}",
     "name": "Name",
     "description": "Description",
     "locationGroup": "Discipline",
     "noLocationGroup": "No discipline",
     "userIds": "User IDs",
     "userIdsHint": "Optional comma-separated ID list for assigning users.",
-    "save": "Save organization",
+    "save": "Save gym",
     "searchPlaceholder": "Search by name or description",
-    "showingCount": "Showing {{count}} organizations from API",
-    "defaultDescription": "Operational organization",
+    "showingCount": "Showing {{count}} gyms",
+    "defaultDescription": "Active gym",
     "users": "Users",
     "updated": "Updated",
-    "empty": "No organizations match the current filter.",
-    "loadingList": "Loading organizations...",
-    "loadError": "Could not load organizations.",
-    "saveError": "Could not save organization.",
-    "deleteError": "Could not delete organization.",
-    "deleteConfirm": "Delete organization {{name}}?"
+    "empty": "No gyms match the current filter.",
+    "loadingList": "Loading gyms...",
+    "loadError": "Could not load gyms.",
+    "saveError": "Could not save gym.",
+    "deleteError": "Could not delete gym.",
+    "deleteConfirm": "Delete gym {{name}}?"
   },
   "locationGroups": {
     "title": "Disciplines",
@@ -908,7 +917,7 @@
     "searchPlaceholder": "Search by name or description",
     "showingCount": "Showing {{count}} disciplines from API",
     "defaultDescription": "Discipline",
-    "locations": "Organizations",
+    "locations": "Gyms",
     "updated": "Updated",
     "empty": "No disciplines match the current filter.",
     "loadingList": "Loading disciplines...",
@@ -1280,7 +1289,10 @@
     "deleteConfirmTitle": "Delete confirmation",
     "deleteConfirm": "Are you sure you want to delete this announcement?",
     "loadingList": "Loading announcements...",
-    "loadingOne": "Loading announcement..."
+    "loadingOne": "Loading announcement...",
+    "publishAt": "Published",
+    "expiresAt": "Expires",
+    "priority": "Priority"
   },
   "passwordReset": {
     "forgotTitle": "Reset your password",

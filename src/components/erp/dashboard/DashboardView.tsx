@@ -348,7 +348,7 @@ export function DashboardView(props: DashboardViewProps) {
 
   if (loading && !dashboard) {
     return (
-      <SectionCard title={t('nav.dashboard')}>
+      <SectionCard title={t('menu.dashboard')}>
         <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-600">{t('dashboard.loading')}</div>
       </SectionCard>
     );

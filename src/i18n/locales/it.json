@@ -71,7 +71,9 @@
     "localFormData": "I dati inseriti qui vengono salvati localmente e restano disponibili.",
     "next": "Successivo",
     "previous": "Precedente",
-    "today": "Oggi"
+    "today": "Oggi",
+    "clear": "Cancella",
+    "navigation": "Navigazione principale"
   },
   "header": {
     "searchPlaceholder": "Cerca utenti, amministratori, eventi, servizi...",
@@ -84,7 +86,8 @@
       "events": "Eventi",
       "services": "Servizi"
     },
-    "toggleNavigation": "Mostra/nascondi menu"
+    "toggleNavigation": "Mostra/nascondi menu",
+    "clubSpace": "Lo spazio del tuo club"
   },
   "quick": {
     "title": "Azioni rapide",
@@ -255,7 +258,13 @@
       "reserved": "Prenotato",
       "consumed": "Esaurito"
     },
-    "wholeClub": "Tutto il club"
+    "wholeClub": "Tutto il club",
+    "greeting": "Ciao",
+    "welcomeMessage": "Una buona giornata inizia con un club organizzato.",
+    "todayTraining": "Allenamenti di oggi",
+    "selectedDayTraining": "Allenamenti del giorno selezionato",
+    "viewSchedule": "Vedi il programma",
+    "noTrainingToday": "Nessun allenamento programmato per questo giorno."
   },
   "announcements": {
     "title": "Annunci",
@@ -871,29 +880,29 @@
   },
   "branches": {
     "title": "Palestre",
-    "add": "Aggiungi organizzazione",
-    "edit": "Modifica organizzazione",
-    "formSubtitle": "Il modulo dell’organizzazione viene visualizzato separatamente dall’elenco delle organizzazioni.",
-    "backToList": "Torna alle organizzazioni",
-    "editCardTitle": "Modifica organizzazione #{{id}}",
+    "add": "Aggiungi palestra",
+    "edit": "Modifica palestra",
+    "formSubtitle": "Il modulo della palestra viene visualizzato separatamente dall’elenco delle palestre.",
+    "backToList": "Torna alle palestre",
+    "editCardTitle": "Modifica palestra #{{id}}",
     "name": "Nome",
     "description": "Descrizione",
     "locationGroup": "Disciplina",
     "noLocationGroup": "Nessuna disciplina",
     "userIds": "ID utenti",
     "userIdsHint": "Elenco facoltativo di ID separati da virgole per assegnare gli utenti.",
-    "save": "Salva organizzazione",
+    "save": "Salva palestra",
     "searchPlaceholder": "Cerca per nome o descrizione",
-    "showingCount": "Visualizzate {{count}} organizzazioni dall’API",
-    "defaultDescription": "Organizzazione operativa",
+    "showingCount": "Visualizzate {{count}} palestre",
+    "defaultDescription": "Palestra attiva",
     "users": "Utenti",
     "updated": "Aggiornato",
-    "empty": "Nessuna organizzazione corrisponde al filtro attuale.",
-    "loadingList": "Caricamento delle organizzazioni...",
-    "loadError": "Impossibile caricare le organizzazioni.",
-    "saveError": "Impossibile salvare l’organizzazione.",
-    "deleteError": "Impossibile eliminare l’organizzazione.",
-    "deleteConfirm": "Eliminare l’organizzazione {{name}}?"
+    "empty": "Nessuna palestra corrisponde al filtro attuale.",
+    "loadingList": "Caricamento delle palestre...",
+    "loadError": "Impossibile caricare le palestre.",
+    "saveError": "Impossibile salvare la palestra.",
+    "deleteError": "Impossibile eliminare la palestra.",
+    "deleteConfirm": "Eliminare la palestra {{name}}?"
   },
   "locationGroups": {
     "title": "Discipline",
@@ -908,7 +917,7 @@
     "searchPlaceholder": "Cerca per nome o descrizione",
     "showingCount": "Visualizzate {{count}} discipline dall’API",
     "defaultDescription": "Disciplina",
-    "locations": "Organizzazioni",
+    "locations": "Palestre",
     "updated": "Aggiornato",
     "empty": "Nessuna disciplina corrisponde al filtro attuale.",
     "loadingList": "Caricamento delle discipline...",
@@ -1280,7 +1289,10 @@
     "deleteConfirmTitle": "Conferma eliminazione",
     "deleteConfirm": "Vuoi davvero eliminare questo annuncio?",
     "loadingList": "Caricamento degli annunci...",
-    "loadingOne": "Caricamento dell’annuncio..."
+    "loadingOne": "Caricamento dell’annuncio...",
+    "publishAt": "Pubblicato",
+    "expiresAt": "Scade",
+    "priority": "Priorità"
   },
   "passwordReset": {
     "forgotTitle": "Reimposta la password",
