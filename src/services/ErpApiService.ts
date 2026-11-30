@@ -409,6 +409,8 @@ export type ApiPaginated<T> = {
     last_page: number;
     per_page: number;
     total: number;
+    // User lists only: count before search/filters.
+    scope_total?: number;
   };
 };
 

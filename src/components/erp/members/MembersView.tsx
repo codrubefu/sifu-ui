@@ -61,6 +61,8 @@ export type UserManagementViewProps = {
   useRelationTabs?: boolean;
   // When set, nothing is listed until at least one filter or a search term is applied (sort alone does not count).
   requireFilter?: boolean;
+  // Sort sent to the API when the URL has no `sort` (e.g. '-id'); defaults to the API default (name).
+  defaultSort?: string;
 };
 
 // List filters live in the URL query string (next to `?search=`), so they survive refresh.
@@ -71,7 +73,7 @@ type ListQuery = Partial<Record<ListFilterKey | 'search', string>>;
 // Administrators only get the filters that make sense for staff accounts.
 const ADMIN_FILTER_KEYS: readonly ListFilterKey[] = ['active', 'location_id', 'sort'];
 // Filters rendered under "More filters" (counted in the badge).
-const MORE_FILTER_KEYS: readonly ListFilterKey[] = ['service_id', 'service_expiring_days', 'grade_id', 'training_group_id', 'location_id', 'document_expired', 'sort'];
+const MORE_FILTER_KEYS: readonly ListFilterKey[] = ['service_id', 'service_expiring_days', 'grade_id', 'location_id', 'document_expired', 'sort'];
 const EXPIRING_DAY_OPTIONS = ['7', '14', '30'];
 
 function hasListFilter(query: ListQuery) {
@@ -458,6 +460,7 @@ export function UserManagementView({
   showGroupsInList = false,
   useRelationTabs = false,
   requireFilter = false,
+  defaultSort,
 }: UserManagementViewProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -467,6 +470,8 @@ export function UserManagementView({
   const routeUserId = routeParamUserId ?? routePathUserId;
   const { hasAnyRight, isModuleEnabled } = useAuth();
   const [users, setUsers] = useState<ApiUser[]>([]);
+  // Users in this list before search/filters (API meta.scope_total); null until known.
+  const [scopeTotal, setScopeTotal] = useState<number | null>(null);
   const [groups, setGroups] = useState<ApiGroup[]>([]);
   const [trainingGroups, setTrainingGroups] = useState<ApiTrainingGroup[]>([]);
   const [locations, setLocations] = useState<ApiLocation[]>([]);
@@ -737,17 +742,23 @@ export function UserManagementView({
       setPage(1);
       setError('');
       setLoading(false);
+      // Only the total is needed here ("0 of N"); the list itself stays empty until a filter is applied.
+      erpApiService.listPaginated<ApiUser>(resource, { per_page: 1 })
+        .then((payload) => setScopeTotal(payload.meta?.scope_total ?? null))
+        .catch(() => setScopeTotal(null));
       return;
     }
     setLoading(true);
     setError('');
     try {
       const payload = await erpApiService.listPaginated<ApiUser>(resource, {
+        sort: defaultSort,
         ...query,
         page: nextPage,
         per_page: limit,
       });
       setUsers(payload.data);
+      setScopeTotal(payload.meta?.scope_total ?? null);
       setPagination(paginationFrom(payload, nextPage, limit));
       setPage(paginationFrom(payload, nextPage, limit).current_page);
     } catch (err) {
@@ -756,7 +767,7 @@ export function UserManagementView({
     } finally {
       setLoading(false);
     }
-  }, [requireFilter, resolvedCountLabel, resource, t]);
+  }, [requireFilter, resolvedCountLabel, resource, t, defaultSort]);
 
   const filterRequiredNotice = requireFilter && !hasListFilter(listFilters);
 
@@ -2181,14 +2192,6 @@ export function UserManagementView({
                   </FilterSelect>
                 </FilterField>
               ) : null}
-              {visibleMoreKeys.includes('training_group_id') && trainingGroups.length ? (
-                <FilterField label={t('users.filters.trainingGroup')}>
-                  <FilterSelect value={filterValue('training_group_id')} onChange={(event) => updateListParams({ training_group_id: event.target.value })}>
-                    <option value="">{t('users.filters.allTrainingGroups')}</option>
-                    {trainingGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
-                  </FilterSelect>
-                </FilterField>
-              ) : null}
               {visibleMoreKeys.includes('location_id') ? (
                 <FilterField label={t('users.filters.location')}>
                   <FilterSelect value={filterValue('location_id')} onChange={(event) => updateListParams({ location_id: event.target.value })}>
@@ -2209,7 +2212,8 @@ export function UserManagementView({
               {visibleMoreKeys.includes('sort') ? (
                 <FilterField label={t('users.filters.sort')} width="sm">
                   <FilterSelect value={filterValue('sort')} onChange={(event) => updateListParams({ sort: event.target.value })}>
-                    <option value="">{t('users.filters.sortName')}</option>
+                    <option value="">{defaultSort === '-id' ? t('users.filters.sortIdDesc') : t('users.filters.sortName')}</option>
+                    {defaultSort ? <option value="name">{t('users.filters.sortName')}</option> : null}
                     <option value="-created_at">{t('users.filters.sortNewest')}</option>
                     <option value="created_at">{t('users.filters.sortOldest')}</option>
                   </FilterSelect>
@@ -2249,6 +2253,14 @@ export function UserManagementView({
               </FilterSelect>
             </FilterField>
           ) : null}
+          {filterKeys.includes('training_group_id') && trainingGroups.length ? (
+            <FilterField label={t('users.filters.trainingGroup')}>
+              <FilterSelect value={filterValue('training_group_id')} onChange={(event) => updateListParams({ training_group_id: event.target.value })}>
+                <option value="">{t('users.filters.allTrainingGroups')}</option>
+                {trainingGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+              </FilterSelect>
+            </FilterField>
+          ) : null}
           <FilterField label={t('users.perPage')} width="xs">
             <FilterSelect
               value={perPage}
@@ -2265,7 +2277,9 @@ export function UserManagementView({
         {error ? <p className="mb-4 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
 
         <div className="mb-4 rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-          {t('users.showingCount', { count: pagination.total || users.length, label: resolvedCountLabel })}
+          {scopeTotal !== null
+            ? t('users.showingCountOfTotal', { count: pagination.total || users.length, total: scopeTotal, label: resolvedCountLabel })
+            : t('users.showingCount', { count: pagination.total || users.length, label: resolvedCountLabel })}
         </div>
 
         <TableShell>
