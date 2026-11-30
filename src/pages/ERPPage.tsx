@@ -19,7 +19,7 @@ import type {
   Service,
 } from '../types/erp';
 
-const SECTION_IDS: SectionId[] = ['dashboard', 'profile-info', 'profile-security', 'profile-privacy', 'profile-announcements', 'profile-events', 'profile-services', 'profile-code', 'profile-grades', 'profile-documents', 'branches', 'location-groups', 'admins', 'access', 'custom-fields', 'grades', 'smtp-settings', 'email-templates', 'check-in', 'attendance', 'members', 'services', 'events', 'events/calendar', 'events/categories', 'articles', 'campaigns', 'announcements', 'sms', 'payments', 'reports'];
+const SECTION_IDS: SectionId[] = ['dashboard', 'profile-info', 'profile-security', 'profile-privacy', 'profile-announcements', 'profile-events', 'profile-services', 'profile-code', 'profile-grades', 'profile-documents', 'branches', 'location-groups', 'admins', 'access', 'custom-fields', 'grades', 'smtp-settings', 'email-templates', 'check-in', 'attendance', 'members', 'services', 'events', 'events/calendar', 'events/categories', 'events/training-groups', 'articles', 'campaigns', 'announcements', 'sms', 'payments', 'reports'];
 const USE_LOCAL_ERP_CACHE = import.meta.env.VITE_USE_LOCAL_ERP_CACHE === 'true';
 const USE_LOCAL_ERP_SEED = import.meta.env.VITE_USE_LOCAL_ERP_SEED === 'true';
 
@@ -130,7 +130,7 @@ export default function ERPAdminPanel() {
   const auth = useAuth();
   const { pathname } = location;
   const pathParts = pathname.split('/');
-  const routeSection = pathParts[2] === 'events' && ['calendar', 'categories'].includes(pathParts[3]) ? `events/${pathParts[3]}` : pathParts[2];
+  const routeSection = pathParts[2] === 'events' && ['calendar', 'categories', 'training-groups'].includes(pathParts[3]) ? `events/${pathParts[3]}` : pathParts[2];
 
   const resolvedRouteSection: SectionId = routeSection && SECTION_IDS.includes(routeSection as SectionId)
     ? (routeSection as SectionId)

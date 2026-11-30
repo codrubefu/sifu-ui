@@ -1,4 +1,4 @@
-import { CalendarClock, Edit3, Eye, MapPin, Plus, Search, Tags, Trash2 } from 'lucide-react';
+import { CalendarClock, Edit3, Eye, MapPin, Plus, Search, Tags, Trash2, UsersRound } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,10 +7,10 @@ import { Alert, Button, ButtonLink, DataTable, EmptyTableRow, FilterBar, FilterF
 import { useEventReferenceData, useEvents, usePermissions } from './hooks';
 import { eventLocationLabel, eventStatuses, INSTRUCTOR_FILTER_MINE, instructorFilterParams, instructorFilterValue, formatEventPrice, timeToHourMinute } from './helpers';
 import { formatDeviceDate } from '../../../utils/erp/formatters';
-import { CategoryBadge, DeleteConfirmModal, Pagination, RecurrenceBadge, ServiceRequirementBadge, StatusBadge } from './ui';
+import { CategoryBadge, DeleteConfirmModal, Pagination, RecurrenceBadge, ServiceRequirementBadge, StatusBadge, TrainingGroupBadges } from './ui';
 
-const eventsFilterDefaults: Record<string, string> = { page: '1', search: '', category_id: '', instructor_id: '', mine: '', status: '', recurrence_type: '', requires_active_service: '', requires_payment: '', sort: 'created_at', direction: 'desc' };
-const eventsResetPatch: Partial<EventFilters> = { page: 1, search: '', category_id: '', instructor_id: '', mine: '', status: '', recurrence_type: '', requires_active_service: '', requires_payment: '', sort: 'created_at', direction: 'desc' };
+const eventsFilterDefaults: Record<string, string> = { page: '1', search: '', category_id: '', instructor_id: '', mine: '', training_group_id: '', status: '', recurrence_type: '', requires_active_service: '', requires_payment: '', sort: 'created_at', direction: 'desc' };
+const eventsResetPatch: Partial<EventFilters> = { page: 1, search: '', category_id: '', instructor_id: '', mine: '', training_group_id: '', status: '', recurrence_type: '', requires_active_service: '', requires_payment: '', sort: 'created_at', direction: 'desc' };
 const recurrenceTypes = ['once', 'weekly', 'monthly'] as const;
 const sortOptions = ['created_at', 'start_date', 'title'] as const;
 const eventsMoreFilterKeys = ['recurrence_type', 'requires_active_service', 'requires_payment', 'sort', 'direction'] as const;
@@ -26,6 +26,7 @@ export function EventsListPage() {
     category_id: searchParams.get('category_id') ?? '',
     instructor_id: searchParams.get('instructor_id') ?? '',
     mine: searchParams.get('mine') ?? '',
+    training_group_id: searchParams.get('training_group_id') ?? '',
     status: searchParams.get('status') ?? '',
     recurrence_type: searchParams.get('recurrence_type') ?? '',
     requires_active_service: searchParams.get('requires_active_service') ?? '',
@@ -47,8 +48,8 @@ export function EventsListPage() {
   }, [filters, setSearchParams]);
   const { events, meta, loading, error, reload } = useEvents(filters);
   const moreActiveCount = eventsMoreFilterKeys.filter((key) => String(filters[key]) !== eventsFilterDefaults[key]).length;
-  const hasActiveFilters = moreActiveCount > 0 || Boolean(filters.search || filters.category_id || filters.instructor_id || filters.mine || filters.status);
-  const { categories, instructors } = useEventReferenceData();
+  const hasActiveFilters = moreActiveCount > 0 || Boolean(filters.search || filters.category_id || filters.instructor_id || filters.mine || filters.training_group_id || filters.status);
+  const { categories, instructors, groups } = useEventReferenceData();
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [deleting, setDeleting] = useState<EventItem | null>(null);
 
@@ -69,7 +70,7 @@ export function EventsListPage() {
   return (
     <div className="space-y-6">
       {toast ? <Toast {...toast} onClose={() => setToast(null)} /> : null}
-      <SectionCard title={t('events.managementTitle')} action={<div className="flex flex-wrap gap-2"><ButtonLink to="calendar" variant="secondary"><CalendarClock className="h-4 w-4" />{t('events.calendar')}</ButtonLink>{permissions.canManageEvents ? <ButtonLink to="categories" variant="secondary"><Tags className="h-4 w-4" />{t('events.eventCategories')}</ButtonLink> : null}{permissions.canManageEvents ? <ButtonLink to="new" variant="primary"><Plus className="h-4 w-4" />{t('events.create')}</ButtonLink> : null}</div>}>
+      <SectionCard title={t('events.managementTitle')} action={<div className="flex flex-wrap gap-2"><ButtonLink to="calendar" variant="secondary"><CalendarClock className="h-4 w-4" />{t('events.calendar')}</ButtonLink>{permissions.canManageEvents ? <ButtonLink to="categories" variant="secondary"><Tags className="h-4 w-4" />{t('events.eventCategories')}</ButtonLink> : null}{permissions.canManageEvents ? <ButtonLink to="training-groups" variant="secondary"><UsersRound className="h-4 w-4" />{t('events.trainingGroups')}</ButtonLink> : null}{permissions.canManageEvents ? <ButtonLink to="new" variant="primary"><Plus className="h-4 w-4" />{t('events.create')}</ButtonLink> : null}</div>}>
         <FilterBar
           onReset={() => updateFilters(eventsResetPatch)}
           hasActiveFilters={hasActiveFilters}
@@ -86,6 +87,7 @@ export function EventsListPage() {
           <FilterField label={t('events.searchTitle')} width="search"><FilterInput value={filters.search} onChange={(e) => updateFilters({ search: e.target.value, page: 1 })} /></FilterField>
           <FilterField label={t('events.category')} width="md"><FilterSelect value={filters.category_id} onChange={(e) => updateFilters({ category_id: e.target.value, page: 1 })}><option value="">{t('common.all')}</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</FilterSelect></FilterField>
           <FilterField label={t('events.instructor')} width="md"><FilterSelect value={instructorFilterValue(filters)} onChange={(e) => updateFilters({ ...instructorFilterParams(e.target.value), page: 1 })}><option value="">{t('common.all')}</option><option value={INSTRUCTOR_FILTER_MINE}>{t('events.onlyMine')}</option>{instructors.map((instructor) => <option key={instructor.id} value={instructor.id}>{instructor.name}</option>)}</FilterSelect></FilterField>
+          <FilterField label={t('events.trainingGroup')} width="md"><FilterSelect value={filters.training_group_id} onChange={(e) => updateFilters({ training_group_id: e.target.value, page: 1 })}><option value="">{t('common.all')}</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</FilterSelect></FilterField>
           <FilterField label={t('common.status')} width="sm"><FilterSelect value={filters.status} onChange={(e) => updateFilters({ status: e.target.value, page: 1 })}><option value="">{t('common.all')}</option>{eventStatuses.map((s) => <option key={s} value={s}>{t(`events.statuses.${s}`)}</option>)}</FilterSelect></FilterField>
         </FilterBar>
         {error ? <Alert tone="error" className="mt-4">{error}</Alert> : null}
@@ -107,7 +109,7 @@ export function EventsListPage() {
                     <TableCell label={t('events.event')} className="max-w-[360px]">
                       <Link to={`${event.id}`} className="font-medium text-slate-900 hover:text-indigo-700">{event.title}</Link>
                       {location ? <p className="mt-0.5 flex items-center gap-1 text-xs text-slate-500"><MapPin className="h-3 w-3 shrink-0" /><span className="truncate">{location}</span></p> : null}
-                      {event.category ? <div className="mt-2"><CategoryBadge category={event.category} /></div> : null}
+                      {event.category || event.training_groups?.length ? <div className="mt-2 flex flex-wrap gap-1">{event.category ? <CategoryBadge category={event.category} /> : null}{event.training_groups?.length ? <TrainingGroupBadges groups={event.training_groups} /> : null}</div> : null}
                     </TableCell>
                     <TableCell label={t('events.schedule')} className="whitespace-nowrap">
                       <p className="font-medium text-slate-800">{formatDeviceDate(event.start_date)}</p>

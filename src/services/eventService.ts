@@ -51,9 +51,30 @@ export type EventInstructor = {
   name: string;
 };
 
-export type EventGroup = {
+// Club training group ("grupă": Începători, Adulți, Avansați...). Not a permission group:
+// it grants no rights, it is the audience of events. `GET/POST/PATCH/DELETE /training-groups`.
+export type TrainingGroup = {
   id: number;
   name: string;
+  description: string | null;
+  color: string | null;
+  is_active: boolean;
+  sort_order: number;
+  members_count?: number;
+  events_count?: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+};
+
+// Summary embedded in `EventItem.training_groups` / user `training_groups`.
+export type TrainingGroupSummary = Pick<TrainingGroup, 'id' | 'name' | 'color'>;
+
+export type TrainingGroupPayload = {
+  name: string;
+  description?: string | null;
+  color?: string | null;
+  is_active?: boolean;
+  sort_order?: number;
 };
 
 export type EventCategory = {
@@ -80,26 +101,29 @@ export type EventUser = {
   active_services?: EventService[];
   // Only on `GET /event-occurrences/{occurrence}/eligible-participants`. With
   // `include_ineligible=1` the list also holds members that don't meet the event's service
-  // requirement (`eligible=false`); `missing_service_groups` are indexes into
+  // requirement or are outside the event's training groups (`eligible=false`); `missing_service_groups` are indexes into
   // `event.service_groups`. `eligible=false` with `[]` means "no active service at all"
   // (event requires any active service, no groups).
   eligible?: boolean;
   missing_service_groups?: number[];
+  // Member of one of the event's training groups (listed first by the API).
+  in_training_group?: boolean;
+  training_groups?: TrainingGroupSummary[];
 };
 
 export type EventItem = {
   id: number;
   category_id: number | null;
   category?: EventCategory | null;
-  // Structured location/instructor/group, resolved server-side from the matching
+  // Structured location/instructor, resolved server-side from the matching
   // `*_id` foreign key (`whenLoaded()`). `null` when the relation isn't set or
   // wasn't eager-loaded by the endpoint that returned this event.
   location_id: number | null;
   location?: EventLocation | null;
   instructor_id: number | null;
   instructor?: EventInstructor | null;
-  group_id: number | null;
-  group?: EventGroup | null;
+  // Training groups the event addresses (audience), ordered by sort_order/name.
+  training_groups?: TrainingGroupSummary[];
   title: string;
   description: string | null;
   // Free-text fallback location label (legacy `location` column, used for
@@ -130,16 +154,18 @@ export type EventItem = {
   updated_at?: string | null;
 };
 
-// Write payload: the resolved relation objects (`location`/`instructor`/`group`/`category`)
+// Write payload: the resolved relation objects (`location`/`instructor`/`training_groups`/`category`)
 // are read-only API output, not accepted on create/update. The backend still accepts the
 // free-text fallback label under the `location` key (returned back as `location_text`), so
 // it's re-added here as a plain string field. `service_groups` is sent as service ids per
 // group (`number[][]`); empty groups are dropped server-side and the field is reset to `[]`
 // when `requires_active_service=false`. On update, omitting it keeps the stored groups, so
 // the form always sends it explicitly.
-export type EventPayload = Omit<EventItem, 'id' | 'created_at' | 'updated_at' | 'service_groups' | 'category' | 'location' | 'instructor' | 'group' | 'location_text'> & {
+export type EventPayload = Omit<EventItem, 'id' | 'created_at' | 'updated_at' | 'service_groups' | 'category' | 'location' | 'instructor' | 'training_groups' | 'location_text'> & {
   location?: string | null;
   service_groups: number[][];
+  // Omitted on update = unchanged, `[]` clears; the form always sends it.
+  training_group_ids: number[];
 };
 
 export type EventOccurrence = {
@@ -196,6 +222,8 @@ export type EventFilters = {
   // Instructor filter: `mine=1` (authenticated user as instructor) wins over `instructor_id` on the API.
   instructor_id?: string;
   mine?: string;
+  // One training group id or a comma-separated list (any match).
+  training_group_id?: string;
   sort?: 'created_at' | 'start_date' | 'title';
   direction?: 'asc' | 'desc';
 };
@@ -207,6 +235,7 @@ export type OccurrenceFilters = {
   category_id?: string;
   instructor_id?: string;
   mine?: string;
+  training_group_id?: string;
   page?: number;
   per_page?: number;
 };
@@ -217,6 +246,8 @@ export type EligibleParticipantFilters = {
   per_page?: number;
   // `1` also returns members that don't meet the service requirement (`eligible=false`).
   include_ineligible?: 1;
+  // `1` keeps only members of the event's training groups (ignored when it addresses none).
+  training_group_only?: 1;
 };
 
 // `force: true` attaches members without the required services (no entry consumed,
@@ -245,6 +276,8 @@ export type BulkAddParticipantsPayload = {
 export type FutureOccurrenceSkip = {
   user_id: number;
   reason: string;
+  // `reason`: already_registered | missing_required_service | not_in_training_group |
+  // capacity_full | service_access_unavailable.
   // Indexes into the event's `service_groups` that the member doesn't satisfy; only
   // present when the skip reason is the missing-service one.
   missing_service_groups?: number[];
@@ -286,6 +319,10 @@ export type ApiValidationError = Error & {
   // for the missing-service reason, the unmet `service_groups` indexes.
   reason?: string;
   missing_service_groups?: number[];
+  // The event addresses training groups and the member is in none of them (single add;
+  // may accompany reason=missing_required_service). Bulk add lists the user ids instead.
+  not_in_training_group?: boolean;
+  not_in_training_group_user_ids?: number[];
 };
 
 function unwrap<T>(payload: T | { data?: T }) {
@@ -328,6 +365,8 @@ async function request<T>(path: string, options: RequestInit = {}, params?: Reco
       normalized.errors = payload?.errors;
       if (typeof payload?.reason === 'string') normalized.reason = payload.reason;
       if (Array.isArray(payload?.missing_service_groups)) normalized.missing_service_groups = payload.missing_service_groups;
+      if (typeof payload?.not_in_training_group === 'boolean') normalized.not_in_training_group = payload.not_in_training_group;
+      if (Array.isArray(payload?.not_in_training_group_user_ids)) normalized.not_in_training_group_user_ids = payload.not_in_training_group_user_ids;
       throw normalized;
     }
     // `raw` skips the `{ data: ... }` unwrap so callers can read sibling
@@ -394,13 +433,18 @@ export const eventService = {
   downloadParticipantInvoice,
   searchUsers: (search: string, page = 1, perPage = 10) => request<Paginated<EventUser> | EventUser[]>('/users', {}, { search, page, per_page: perPage }),
   getServices: () => request<EventService[] | Paginated<EventService>>('/services', {}, { per_page: 100, is_active: 1 }),
-  // Reference data for the location_id/instructor_id/group_id selects on `EventForm`.
-  // These reuse the same endpoints already owned by the Branches (`/locations`), Members
-  // (`/administrators`, staff-only) and Groups & Rights (`/groups`) modules instead of
-  // duplicating resources — see `ErpApiService`/`BranchesView`/`GroupsRightsView`/`AdminsView`.
+  // Reference data for the location_id/instructor_id selects on `EventForm`. These reuse the
+  // endpoints owned by the Branches (`/locations`) and Members (`/administrators`, staff-only)
+  // modules instead of duplicating resources — see `ErpApiService`/`BranchesView`/`AdminsView`.
   getLocations: (params: { search?: string; per_page?: number } = {}) => request<EventLocation[] | Paginated<EventLocation>>('/locations', {}, { per_page: 100, ...params }),
   getInstructors: (params: { search?: string; per_page?: number } = {}) => request<EventUser[] | Paginated<EventUser>>('/administrators', {}, { per_page: 100, ...params }),
-  getGroups: (params: { search?: string; per_page?: number } = {}) => request<EventGroup[] | Paginated<EventGroup>>('/groups', {}, { per_page: 100, ...params }),
+  getTrainingGroups: (params: { page?: number; per_page?: number; search?: string; is_active?: string } = {}) => request<Paginated<TrainingGroup>>('/training-groups', {}, { per_page: 100, ...params }),
+  createTrainingGroup: (payload: TrainingGroupPayload) => request<TrainingGroup>('/training-groups', { method: 'POST', body: JSON.stringify(payload) }),
+  updateTrainingGroup: (id: number, payload: Partial<TrainingGroupPayload>) => request<TrainingGroup>(`/training-groups/${id}`, { method: 'PATCH', body: JSON.stringify(payload) }),
+  deleteTrainingGroup: (id: number) => request<void>(`/training-groups/${id}`, { method: 'DELETE' }),
+  getTrainingGroupMembers: (id: number, params: { search?: string; page?: number; per_page?: number } = {}) => request<Paginated<EventUser>>(`/training-groups/${id}/members`, {}, { per_page: 100, ...params }),
+  // Full member list (sync among the members the actor can see).
+  syncTrainingGroupMembers: (id: number, userIds: number[]) => request<TrainingGroup>(`/training-groups/${id}/members`, { method: 'PUT', body: JSON.stringify({ user_ids: userIds }) }),
 };
 
 export const payloadExamples = {

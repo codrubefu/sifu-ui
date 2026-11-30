@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiClientError } from '../../../api/apiClient';
 import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
-import { erpApiService, type ApiActivity, type ApiCustomField, type ApiCustomFieldValue, type ApiCustomFieldValues, type ApiGrade, type ApiGroup, type ApiLocation, type ApiPaginated, type ApiPayment, type ApiService, type ApiUser, type ApiUserEvent, type ApiUserGrade, type ApiUserService, type ApiUserServiceAssignment } from '../../../services/ErpApiService';
+import { erpApiService, type ApiActivity, type ApiCustomField, type ApiCustomFieldValue, type ApiCustomFieldValues, type ApiGrade, type ApiGroup, type ApiLocation, type ApiTrainingGroup, type ApiPaginated, type ApiPayment, type ApiService, type ApiUser, type ApiUserEvent, type ApiUserGrade, type ApiUserService, type ApiUserServiceAssignment } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
 import { PaymentPopup, type PaymentPopupValues } from '../payments/PaymentPopup';
 import { serviceLifecycleService } from '../../../services/serviceLifecycleService';
@@ -29,6 +29,7 @@ type UserForm = {
     mail: boolean;
   };
   group_ids: string;
+  training_group_ids: string;
   location_ids: string;
   services: ApiUserServiceAssignment[];
   custom_fields: Record<string, unknown>;
@@ -62,13 +63,13 @@ export type UserManagementViewProps = {
 
 // List filters live in the URL query string (next to `?search=`), so they survive refresh.
 // Param names/values mirror the API contract on GET /clients, /users, /administrators.
-const LIST_FILTER_KEYS = ['active', 'has_active_service', 'service_id', 'service_expiring_days', 'grade_id', 'location_id', 'document_expired', 'sort'] as const;
+const LIST_FILTER_KEYS = ['active', 'has_active_service', 'service_id', 'service_expiring_days', 'grade_id', 'training_group_id', 'location_id', 'document_expired', 'sort'] as const;
 type ListFilterKey = typeof LIST_FILTER_KEYS[number];
 type ListQuery = Partial<Record<ListFilterKey | 'search', string>>;
 // Administrators only get the filters that make sense for staff accounts.
 const ADMIN_FILTER_KEYS: readonly ListFilterKey[] = ['active', 'location_id', 'sort'];
 // Filters rendered under "More filters" (counted in the badge).
-const MORE_FILTER_KEYS: readonly ListFilterKey[] = ['service_id', 'service_expiring_days', 'grade_id', 'location_id', 'document_expired', 'sort'];
+const MORE_FILTER_KEYS: readonly ListFilterKey[] = ['service_id', 'service_expiring_days', 'grade_id', 'training_group_id', 'location_id', 'document_expired', 'sort'];
 const EXPIRING_DAY_OPTIONS = ['7', '14', '30'];
 
 function listQueryFromParams(params: URLSearchParams, allowedKeys: readonly ListFilterKey[]) {
@@ -100,6 +101,7 @@ const emptyForm: UserForm = {
   active: true,
   notification_consents: { sms: false, mail: false },
   group_ids: '',
+  training_group_ids: '',
   location_ids: '',
   services: [],
   custom_fields: {},
@@ -336,6 +338,7 @@ function buildPayload(form: UserForm) {
     notification_consents: form.notification_consents,
     active: form.active,
     group_ids: toIdList(form.group_ids),
+    training_group_ids: toIdList(form.training_group_ids),
     location_ids: toIdList(form.location_ids),
     services: form.services.map((service) => ({
       id: service.id,
@@ -392,6 +395,7 @@ function formFromUser(user: ApiUser): UserForm {
       mail: Boolean(user.notification_consents?.mail),
     },
     group_ids: relationIds(user.groups),
+    training_group_ids: relationIds(user.training_groups),
     location_ids: relationIds(user.locations),
     services: serviceAssignmentsFromUser(user),
     custom_fields: customFieldValuesFromUser(user),
@@ -457,6 +461,7 @@ export function UserManagementView({
   const { hasAnyRight, isModuleEnabled } = useAuth();
   const [users, setUsers] = useState<ApiUser[]>([]);
   const [groups, setGroups] = useState<ApiGroup[]>([]);
+  const [trainingGroups, setTrainingGroups] = useState<ApiTrainingGroup[]>([]);
   const [locations, setLocations] = useState<ApiLocation[]>([]);
   const [services, setServices] = useState<ApiService[]>([]);
   const [grades, setGrades] = useState<ApiGrade[]>([]);
@@ -663,6 +668,13 @@ export function UserManagementView({
       setGroups([]);
       setLocations([]);
       setServices([]);
+    }
+
+    try {
+      // Needs events.view/events.manage; without it the training groups section stays empty.
+      setTrainingGroups(await erpApiService.list<ApiTrainingGroup>('training-groups', { per_page: 100 }));
+    } catch {
+      setTrainingGroups([]);
     }
 
     try {
@@ -1471,6 +1483,32 @@ export function UserManagementView({
     </div>
   );
 
+  const selectedTrainingGroupIds = selectedIds(form.training_group_ids);
+  const renderTrainingGroupCheckboxes = () => (
+    <div>
+      <p className="mb-1 text-sm font-semibold text-slate-800">{t('users.trainingGroups')}</p>
+      <p className="mb-3 text-xs text-slate-500">{t('users.trainingGroupsHint')}</p>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {trainingGroups.length ? trainingGroups.map((group) => (
+          <label key={group.id} className="flex h-10 items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700">
+            <input
+              type="checkbox"
+              checked={selectedTrainingGroupIds.includes(String(group.id))}
+              onChange={(event) => setForm((prev) => ({ ...prev, training_group_ids: toggleId(prev.training_group_ids, group.id, event.target.checked) }))}
+              className="h-4 w-4 accent-indigo-600"
+            />
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: group.color ?? '#64748b' }} />
+            {group.name}
+          </label>
+        )) : (
+          <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 md:col-span-2">
+            {t('users.noTrainingGroups')}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   const renderLocationCheckboxes = () => (
     <div className="space-y-4">
       {locationsByBranch.length ? locationsByBranch.map((group) => {
@@ -1746,7 +1784,10 @@ export function UserManagementView({
               )}
             </div>
           ) : activeFormTab === 'groups' ? (
-            renderGroupCheckboxes()
+            <div className="space-y-6">
+              {renderGroupCheckboxes()}
+              {renderTrainingGroupCheckboxes()}
+            </div>
           ) : activeFormTab === 'locations' ? (
             renderLocationCheckboxes()
           ) : activeFormTab === 'grades' && editing ? (
@@ -2120,6 +2161,14 @@ export function UserManagementView({
                   <FilterSelect value={filterValue('grade_id')} onChange={(event) => updateListParams({ grade_id: event.target.value })}>
                     <option value="">{t('users.filters.allGrades')}</option>
                     {grades.map((grade) => <option key={grade.id} value={grade.id}>{grade.name}</option>)}
+                  </FilterSelect>
+                </FilterField>
+              ) : null}
+              {visibleMoreKeys.includes('training_group_id') && trainingGroups.length ? (
+                <FilterField label={t('users.filters.trainingGroup')}>
+                  <FilterSelect value={filterValue('training_group_id')} onChange={(event) => updateListParams({ training_group_id: event.target.value })}>
+                    <option value="">{t('users.filters.allTrainingGroups')}</option>
+                    {trainingGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
                   </FilterSelect>
                 </FilterField>
               ) : null}

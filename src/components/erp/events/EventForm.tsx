@@ -16,7 +16,7 @@ const emptyEventForm: FormValues = {
   category_id: null,
   location_id: null,
   instructor_id: null,
-  group_id: null,
+  training_group_ids: [],
   title: '',
   description: '',
   location: '',
@@ -56,7 +56,7 @@ const fieldTabs: Record<string, EventFormTab> = {
   location_id: 'locationParticipants',
   location: 'locationParticipants',
   instructor_id: 'locationParticipants',
-  group_id: 'locationParticipants',
+  training_group_ids: 'locationParticipants',
   max_participants: 'locationParticipants',
   requires_active_service: 'accessPayment',
   service_groups: 'accessPayment',
@@ -96,7 +96,7 @@ function formFromEvent(event: EventItem, overrides: Partial<FormValues> = {}): F
     category_id: event.category_id ?? null,
     location_id: event.location_id ?? null,
     instructor_id: event.instructor_id ?? null,
-    group_id: event.group_id ?? null,
+    training_group_ids: (event.training_groups ?? []).map((group) => group.id),
     title: event.title,
     description: event.description ?? '',
     location: event.location_text ?? '',
@@ -138,6 +138,8 @@ export function EventForm({ mode }: { mode: 'create' | 'edit' }) {
   const [serverErrors, setServerErrors] = useState<Record<string, string[]> | undefined>();
   const [clientErrors, setClientErrors] = useState<Record<string, string[]>>({});
   const errors = { ...serverErrors, ...clientErrors };
+  // The API reports a foreign/unknown group as `training_group_ids.N`.
+  const trainingGroupsError = fieldError(errors, 'training_group_ids') || Object.entries(errors).find(([key]) => key.startsWith('training_group_ids.'))?.[1]?.[0] || '';
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [form, setForm] = useState<FormValues>(emptyEventForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -228,7 +230,7 @@ export function EventForm({ mode }: { mode: 'create' | 'edit' }) {
       category_id: form.category_id ? Number(form.category_id) : null,
       location_id: form.location_id ? Number(form.location_id) : null,
       instructor_id: form.instructor_id ? Number(form.instructor_id) : null,
-      group_id: form.group_id ? Number(form.group_id) : null,
+      training_group_ids: form.training_group_ids ?? [],
       title: form.title,
       description: form.description || null,
       location: form.location || null,
@@ -315,7 +317,25 @@ export function EventForm({ mode }: { mode: 'create' | 'edit' }) {
             <SelectField label={t('events.location')} value={form.location_id ?? ''} onChange={(e) => updateField('location_id', e.target.value ? Number(e.target.value) : null)} error={fieldError(errors, 'location_id')}><option value="">{t('events.noLocation')}</option>{locations.map((loc) => <option key={loc.id} value={loc.id}>{loc.name}</option>)}</SelectField>
             <TextField label={t('events.locationText')} value={form.location ?? ''} onChange={(e) => updateField('location', e.target.value)} error={fieldError(errors, 'location')} />
             <SelectField label={t('events.instructor')} value={form.instructor_id ?? ''} onChange={(e) => updateField('instructor_id', e.target.value ? Number(e.target.value) : null)} error={fieldError(errors, 'instructor_id')}><option value="">{t('events.noInstructor')}</option>{instructors.map((instructor) => <option key={instructor.id} value={instructor.id}>{instructor.name}</option>)}</SelectField>
-            <SelectField label={t('events.group')} value={form.group_id ?? ''} onChange={(e) => updateField('group_id', e.target.value ? Number(e.target.value) : null)} error={fieldError(errors, 'group_id')}><option value="">{t('events.noGroup')}</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</SelectField>
+            <div className="md:col-span-2">
+              <span className="mb-2 block text-sm font-medium text-slate-700">{t('events.trainingGroups')}</span>
+              {groups.length ? (
+                <div className="flex flex-wrap gap-2">
+                  {groups.map((group) => {
+                    const checked = form.training_group_ids.includes(group.id);
+                    return (
+                      <label key={group.id} className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${checked ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : 'border-slate-200 text-slate-700'}`}>
+                        <input type="checkbox" checked={checked} onChange={(e) => updateField('training_group_ids', e.target.checked ? [...form.training_group_ids, group.id] : form.training_group_ids.filter((id) => id !== group.id))} className="accent-indigo-600" />
+                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: group.color ?? '#64748b' }} />
+                        {group.name}
+                      </label>
+                    );
+                  })}
+                </div>
+              ) : <p className="text-sm text-slate-500">{t('events.noTrainingGroupsDefined')}</p>}
+              <span className="mt-1 block text-xs text-slate-500">{t('events.trainingGroupsHint')}</span>
+              {trainingGroupsError ? <span className="mt-1 block text-xs font-medium text-red-600">{trainingGroupsError}</span> : null}
+            </div>
             <TextField label={t('events.maxParticipants')} type="number" min={1} value={form.max_participants ?? ''} onChange={(e) => updateField('max_participants', e.target.value ? Number(e.target.value) : null)} error={fieldError(errors, 'max_participants')} />
           </div>
           <div role="tabpanel" className={`${activeTab === 'accessPayment' ? 'grid' : 'hidden'} grid-cols-1 gap-4 md:grid-cols-2`}>

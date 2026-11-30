@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EventCategory, EventItem, EventOccurrence, RecurrenceType } from '../../../services/eventService';
+import type { EventCategory, EventItem, EventOccurrence, RecurrenceType, TrainingGroupSummary } from '../../../services/eventService';
 import { Modal } from '../../primitives';
 import { serviceRequirementLabel } from './serviceGroups';
 
@@ -52,6 +52,11 @@ export function RecurrenceBadge({ type }: { type: RecurrenceType }) {
 export function CategoryBadge({ category }: { category?: EventCategory | null }) {
   if (!category) return <span className="text-xs text-slate-400">-</span>;
   return <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium leading-none text-slate-700"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: category.color ?? '#64748b' }} />{category.name}</span>;
+}
+
+export function TrainingGroupBadges({ groups }: { groups?: Array<Pick<TrainingGroupSummary, 'id' | 'name'> & { color?: string | null }> | null }) {
+  if (!groups?.length) return <span className="text-xs text-slate-400">-</span>;
+  return <span className="inline-flex flex-wrap gap-1">{groups.map((group) => <span key={group.id} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium leading-none text-slate-700"><span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: group.color ?? '#64748b' }} />{group.name}</span>)}</span>;
 }
 
 export function ServiceRequirementBadge({ event }: { event: Pick<EventItem, 'requires_active_service' | 'service_groups'> }) {

@@ -8,14 +8,16 @@ import {
   getAuthenticatedUserEvents,
   getAuthenticatedUserGrades,
   getAuthenticatedUserServices,
+  getAuthenticatedUserTrainingGroups,
   updateAuthenticatedUserPassword,
   type AuthenticatedUserEvent,
 } from '../../../api/authApi';
 import { useAuth } from '../../../context/useAuth';
-import type { ApiCustomFieldValue, ApiPaginated, ApiService, ApiUserGrade, AuthenticatedUser } from '../../../services/ErpApiService';
+import type { ApiCustomFieldValue, ApiPaginated, ApiService, ApiTrainingGroup, ApiUserGrade, AuthenticatedUser } from '../../../services/ErpApiService';
 import { articlesService, type Article } from '../../../services/articlesService';
 import { Alert, Button, DataTable, EmptyTableRow, Input, SectionCard, StatusBadge, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { PrivacyPanel } from './PrivacyPanel';
+import { TrainingGroupBadges } from '../events/ui';
 import { formatDeviceDate } from '../../../utils/erp/formatters';
 
 type PasswordForm = {
@@ -341,12 +343,17 @@ export function ProfileAnnouncementsPage({ childId }: { childId?: number } = {})
 export function ProfileEventsPage({ childId }: { childId?: number } = {}) {
   const { t } = useTranslation();
   const [events, setEvents] = useState<AuthenticatedUserEvent[]>([]);
+  const [trainingGroups, setTrainingGroups] = useState<ApiTrainingGroup[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
     setError('');
+    // Groups are secondary info: a failure here must not hide the events list.
+    getAuthenticatedUserTrainingGroups(childId)
+      .then((payload) => setTrainingGroups(unwrapList(payload)))
+      .catch(() => setTrainingGroups([]));
     try {
       setEvents(unwrapList(await getAuthenticatedUserEvents(childId)));
     } catch (err) {
@@ -363,6 +370,12 @@ export function ProfileEventsPage({ childId }: { childId?: number } = {}) {
   return (
     <SectionCard title={t('profile.eventsTitle')} action={<button onClick={() => void loadEvents()} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">{t('common.refresh')}</button>}>
       {error ? <Alert tone="error" className="mb-4">{error}</Alert> : null}
+      {trainingGroups.length ? (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-medium text-slate-700">{t('profile.myTrainingGroups')}:</span>
+          <TrainingGroupBadges groups={trainingGroups} />
+        </div>
+      ) : null}
       <TableShell>
         <DataTable minWidth="sm:min-w-full">
           <thead>

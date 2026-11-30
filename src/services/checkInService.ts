@@ -64,6 +64,8 @@ export type RosterEntry = {
     current_grade: { id: number; name: string; obtained_at: string } | null;
   };
   participant_status: RosterParticipantStatus | null;
+  /** Participation forced past the access checks (override / forced add). */
+  access_override: boolean;
   verdict: RosterVerdict;
   access_allowed: boolean;
   reason: string | null;

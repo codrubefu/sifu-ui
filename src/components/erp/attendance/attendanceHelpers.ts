@@ -47,6 +47,7 @@ export function applyResults(rows: AttendanceRow[], results: AttendanceResult[])
       ...row,
       result,
       participant_status: status,
+      access_override: row.access_override || result.reason === 'override_allowed',
       checked: status === 'attended',
       override: false,
       ...(result.result === 'refused'
@@ -70,6 +71,7 @@ export function rowFromCheckIn(result: CheckInResult): AttendanceRow | null {
       current_grade: null,
     },
     participant_status: result.verdict === 'already_present' ? 'attended' : null,
+    access_override: false,
     verdict,
     access_allowed: result.access_allowed,
     reason: result.reason,

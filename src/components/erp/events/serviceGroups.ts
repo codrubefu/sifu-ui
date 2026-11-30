@@ -35,10 +35,14 @@ export function describeMissingServiceGroups(groups: EventService[][] | null | u
 }
 
 // Error text for add/reactivate participant: API message (or 422 field errors) plus the
-// unmet service groups when the 403 refusal comes from missing services.
+// unmet service groups when the 403 refusal comes from missing services, and the
+// training-group refusal (alone or together with missing services).
 export function participantErrorMessage(error: ApiValidationError, groups: EventService[][] | null | undefined, t: Translate) {
-  const base = error.status === 422 ? flattenApiErrors(error.errors) || error.message || t('events.userNotEligible') : error.message;
-  return [base, ...describeMissingServiceGroups(groups, error.missing_service_groups, t)].filter(Boolean).join('\n');
+  const onlyTrainingGroup = error.reason === 'not_in_training_group';
+  const base = onlyTrainingGroup ? '' : error.status === 422 ? flattenApiErrors(error.errors) || error.message || t('events.userNotEligible') : error.message;
+  const outsideCount = error.not_in_training_group_user_ids?.length ?? (error.not_in_training_group ? 1 : 0);
+  const groupLine = outsideCount ? t('events.notInTrainingGroupError', { count: outsideCount }) : '';
+  return [base, ...describeMissingServiceGroups(groups, error.missing_service_groups, t), groupLine].filter(Boolean).join('\n');
 }
 
 // Bulk add with `apply_to_future_occurrences`: one line per unmet-group description with
@@ -48,5 +52,7 @@ export function futureSkipServiceLines(updates: FutureOccurrenceUpdate[], groups
   updates.flatMap((update) => update.skipped).forEach((skip) => {
     describeMissingServiceGroups(groups, skip.missing_service_groups, t).forEach((line) => counts.set(line, (counts.get(line) ?? 0) + 1));
   });
+  const outsideGroup = updates.flatMap((update) => update.skipped).filter((skip) => skip.reason === 'not_in_training_group').length;
+  if (outsideGroup) counts.set(t('events.notInTrainingGroupShort'), outsideGroup);
   return [...counts].map(([description, count]) => t('events.futureSkippedMissingService', { description, count }));
 }

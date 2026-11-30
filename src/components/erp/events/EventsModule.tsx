@@ -5,6 +5,7 @@ import { EventCalendarPage } from './EventCalendarPage';
 import { EventCategoriesPage } from './EventCategoriesPage';
 import { EventForm } from './EventForm';
 import { EventDetailsPage } from './EventDetailsPage';
+import { TrainingGroupsPage } from './TrainingGroupsPage';
 
 export function EventsModuleRoutes() {
   return (
@@ -15,6 +16,8 @@ export function EventsModuleRoutes() {
       <Route path="events/calendar" element={<ProtectedRoute requiredRights={['events.view', 'events.manage']}><EventCalendarPage /></ProtectedRoute>} />
       <Route path="categories" element={<ProtectedRoute requiredRights={['events.manage']}><EventCategoriesPage /></ProtectedRoute>} />
       <Route path="events/categories" element={<ProtectedRoute requiredRights={['events.manage']}><EventCategoriesPage /></ProtectedRoute>} />
+      <Route path="training-groups" element={<ProtectedRoute requiredRights={['events.manage']}><TrainingGroupsPage /></ProtectedRoute>} />
+      <Route path="events/training-groups" element={<ProtectedRoute requiredRights={['events.manage']}><TrainingGroupsPage /></ProtectedRoute>} />
       <Route path="new" element={<ProtectedRoute requiredRights={['events.manage']}><EventForm mode="create" /></ProtectedRoute>} />
       <Route path="events/new" element={<ProtectedRoute requiredRights={['events.manage']}><EventForm mode="create" /></ProtectedRoute>} />
       <Route path=":eventId" element={<ProtectedRoute requiredRights={['events.view', 'events.manage']}><EventDetailsPage /></ProtectedRoute>} />

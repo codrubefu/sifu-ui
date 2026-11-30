@@ -1,5 +1,12 @@
 import { TOKEN_KEY, apiHeaders, clearApiToken, endpoint, extractErrorMessage, parseJsonResponse, unwrapApiPayload, type ApiEnvelope } from '../api/apiCore';
 
+export type ApiTrainingGroup = {
+  id: number;
+  name: string;
+  color?: string | null;
+  is_active?: boolean;
+};
+
 export type ApiUser = {
   id: number;
   user_code?: string | null;
@@ -13,6 +20,8 @@ export type ApiUser = {
   parent_user_id?: number | null;
   parent?: ApiUser | null;
   groups?: ApiGroup[];
+  // Club training groups (audience of events; grant no rights).
+  training_groups?: ApiTrainingGroup[];
   /** Only on GET /me: modules disabled for the organization; they override every right. */
   disabled_modules?: string[];
   locations?: ApiLocation[];

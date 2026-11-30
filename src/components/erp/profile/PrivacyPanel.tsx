@@ -38,6 +38,7 @@ export function PrivacyPanel({ userId, childId, administrative = false, canExpor
   const [exportRecord, setExportRecord] = useState<GdprExport | null>(null);
   const [erasureRequest, setErasureRequest] = useState<GdprRequest | null>(null);
   const [rectification, setRectification] = useState({ first_name: '', last_name: '', email: '', phone: '' });
+  const [currentPassword, setCurrentPassword] = useState('');
   const [consent, setConsent] = useState<{ purpose: string; channel: NotificationChannel; policy_version: string; granted: boolean }>({
     purpose: 'notifications',
     channel: 'mail',
@@ -114,12 +115,19 @@ export function PrivacyPanel({ userId, childId, administrative = false, canExpor
     }
   };
 
+  const requiresCurrentPassword = !userId
+    && rectification.email.trim().toLowerCase() !== (data?.profile?.email ?? '').trim().toLowerCase();
+
   const saveRectification = async () => {
     setLoading(true);
     setError('');
     setSuccess('');
     try {
-      await gdprService.rectify(rectification, userId);
+      await gdprService.rectify(
+        requiresCurrentPassword ? { ...rectification, current_password: currentPassword } : rectification,
+        userId,
+      );
+      setCurrentPassword('');
       setSuccess('Datele au fost rectificate.');
       await loadData();
     } catch (err) {
@@ -190,6 +198,9 @@ export function PrivacyPanel({ userId, childId, administrative = false, canExpor
           <Input label="Nume" value={rectification.last_name} disabled={readOnly} onChange={(event) => setRectification((prev) => ({ ...prev, last_name: event.target.value }))} />
           <Input label="Email" type="email" value={rectification.email} disabled={readOnly} onChange={(event) => setRectification((prev) => ({ ...prev, email: event.target.value }))} />
           <Input label="Telefon" value={rectification.phone} disabled={readOnly} onChange={(event) => setRectification((prev) => ({ ...prev, phone: event.target.value }))} />
+          {requiresCurrentPassword && !readOnly ? (
+            <Input label="Parola curenta (necesara pentru schimbarea emailului)" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+          ) : null}
         </div>
         {!readOnly ? (
           <div className="mt-4 flex flex-wrap gap-2">

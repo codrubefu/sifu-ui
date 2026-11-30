@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { eventService, type EventCategory, type EventFilters, type EventItem, type EventOccurrence, type EventParticipant, type EventUser, type OccurrenceFilters, type Paginated, type PaginationMeta } from '../../../services/eventService';
+import { eventService, type EventCategory, type EventFilters, type EventItem, type EventOccurrence, type EventParticipant, type EventUser, type OccurrenceFilters, type Paginated, type PaginationMeta, type TrainingGroupSummary } from '../../../services/eventService';
 import { useAuth } from '../../../context/useAuth';
 
 export function usePermissions() {
@@ -152,8 +152,8 @@ let locationsCache: EventReferenceOption[] | null = null;
 let locationsPromise: Promise<EventReferenceOption[]> | null = null;
 let instructorsCache: EventReferenceOption[] | null = null;
 let instructorsPromise: Promise<EventReferenceOption[]> | null = null;
-let groupsCache: EventReferenceOption[] | null = null;
-let groupsPromise: Promise<EventReferenceOption[]> | null = null;
+let groupsCache: TrainingGroupSummary[] | null = null;
+let groupsPromise: Promise<TrainingGroupSummary[]> | null = null;
 
 function loadCategories(): Promise<EventCategory[]> {
   if (categoriesCache) return Promise.resolve(categoriesCache);
@@ -205,13 +205,14 @@ function loadInstructors(): Promise<EventReferenceOption[]> {
   return instructorsPromise;
 }
 
-function loadGroups(): Promise<EventReferenceOption[]> {
+// Active club training groups (audience of events), already ordered by sort_order/name.
+function loadGroups(): Promise<TrainingGroupSummary[]> {
   if (groupsCache) return Promise.resolve(groupsCache);
   if (!groupsPromise) {
-    groupsPromise = eventService.getGroups()
+    groupsPromise = eventService.getTrainingGroups({ is_active: '1' })
       .then((payload) => {
         const items = Array.isArray(payload) ? payload : payload.data ?? [];
-        groupsCache = items.map((item) => ({ id: item.id, name: item.name }));
+        groupsCache = items.map((item) => ({ id: item.id, name: item.name, color: item.color }));
         return groupsCache;
       })
       .catch((err) => {
@@ -225,18 +226,24 @@ function loadGroups(): Promise<EventReferenceOption[]> {
 // Categories are also managed (created/edited/deleted) from `EventCategoriesPage` within
 // this same module; call this after a successful category CRUD so the next mount of the
 // shared hook reflects the change instead of serving a session-stale cached list. Locations/
-// instructors/groups are managed outside the events module (Branches/Members/Access), so
-// they don't need an equivalent invalidation hook here.
+// instructors are managed outside the events module (Branches/Members), so they don't need an
+// equivalent invalidation hook here.
 export function invalidateEventCategoriesCache() {
   categoriesCache = null;
   categoriesPromise = null;
+}
+
+// Training groups are managed from `TrainingGroupsPage` within this module.
+export function invalidateTrainingGroupsCache() {
+  groupsCache = null;
+  groupsPromise = null;
 }
 
 export function useEventReferenceData() {
   const [categories, setCategories] = useState<EventCategory[]>(categoriesCache ?? []);
   const [locations, setLocations] = useState<EventReferenceOption[]>(locationsCache ?? []);
   const [instructors, setInstructors] = useState<EventReferenceOption[]>(instructorsCache ?? []);
-  const [groups, setGroups] = useState<EventReferenceOption[]>(groupsCache ?? []);
+  const [groups, setGroups] = useState<TrainingGroupSummary[]>(groupsCache ?? []);
   const [loading, setLoading] = useState(!categoriesCache || !locationsCache || !instructorsCache || !groupsCache);
 
   useEffect(() => {

@@ -104,6 +104,7 @@ export default function Content({ current, profileChildId, page, membersData, se
       case 'events':
       case 'events/calendar':
       case 'events/categories':
+      case 'events/training-groups':
         return <EventsModuleRoutes />;
       case 'articles':
         return <ArticlesModuleRoutes />;

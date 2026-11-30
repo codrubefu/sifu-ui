@@ -370,7 +370,14 @@ export function AttendanceView() {
                         >
                           {row.checked ? <CheckSquare className="h-7 w-7 shrink-0 text-emerald-600" /> : <Square className={`h-7 w-7 shrink-0 ${tickable ? 'text-slate-400' : 'text-slate-200'}`} />}
                           <span className="min-w-0">
-                            <span className="block truncate text-base font-medium text-slate-900">{memberName(row)}</span>
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span className="truncate text-base font-medium text-slate-900">{memberName(row)}</span>
+                              {row.access_override ? (
+                                <span title={t('events.forcedParticipantHint')} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800">
+                                  <ShieldAlert className="h-3.5 w-3.5" />{t('events.forcedParticipant')}
+                                </span>
+                              ) : null}
+                            </span>
                             <span className="block truncate text-xs text-slate-500">
                               {[row.user.current_grade?.name, row.participant_status ? t(`attendance.status.${row.participant_status}`) : t('attendance.notRegistered')].filter(Boolean).join(' · ')}
                             </span>

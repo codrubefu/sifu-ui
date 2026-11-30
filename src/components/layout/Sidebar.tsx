@@ -23,6 +23,7 @@ import {
   UserCheck,
   UserCircle,
   Users,
+  UsersRound,
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -131,6 +132,7 @@ const navGroups: readonly NavGroup[] = [
       { id: 'admins', labelKey: 'menu.admins', icon: UserCheck, rights: ['users.view', 'users.manage'], module: 'users' },
       { id: 'branches', labelKey: 'menu.branches', icon: Building2, rights: ['locations.view', 'locations.manage'], module: 'locations' },
       { id: 'location-groups', labelKey: 'menu.locationGroups', icon: FolderTree, rights: ['location_groups.view', 'location_groups.manage'] },
+      { id: 'events/training-groups', labelKey: 'menu.trainingGroups', icon: UsersRound, rights: ['events.manage'], module: 'events' },
       { id: 'access', labelKey: 'menu.access', icon: ShieldCheck, rights: ['groups.view', 'groups.manage'], module: 'groups' },
       { id: 'custom-fields', labelKey: 'menu.customFields', icon: SlidersHorizontal, rights: ['custom-fields.view', 'custom-fields.manage'], module: 'custom-fields' },
       { id: 'email-templates', labelKey: 'menu.emailTemplates', icon: Mail, rights: ['email_templates.view', 'email_templates.manage'], module: 'email-templates' },
@@ -240,12 +242,12 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
             )}
           >
             <span className="flex min-w-0 items-center gap-2.5 font-medium">
-              <span className={cn('rounded-md p-1.5 transition', active ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-slate-100 text-slate-500')}>
+              <span className={cn('shrink-0 rounded-md p-1.5 transition', active ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-slate-100 text-slate-500')}>
                 <Icon className="h-4 w-4" />
               </span>
-              <span className="truncate">{t(item.labelKey)}</span>
+              <span className="min-w-0 break-words leading-snug" title={t(item.labelKey)}>{t(item.labelKey)}</span>
             </span>
-            {!hasChildren ? <ChevronRight className="h-4 w-4 opacity-60" /> : null}
+            {!hasChildren ? <ChevronRight className="h-4 w-4 shrink-0 opacity-60" /> : null}
           </button>
           {hasChildren ? (
             <button
@@ -293,12 +295,12 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
                     className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-[0.6875rem] font-medium normal-case tracking-normal text-slate-500 transition hover:bg-slate-50 hover:text-slate-700"
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
-                      <span className="rounded-md bg-slate-100 p-1.5 text-slate-600 ring-1 ring-slate-200">
+                      <span className="shrink-0 rounded-md bg-slate-100 p-1.5 text-slate-600 ring-1 ring-slate-200">
                         <GroupIcon className="h-4 w-4" />
                       </span>
-                      <span className="truncate">{groupLabel}</span>
+                      <span className="min-w-0 break-words leading-snug" title={groupLabel}>{groupLabel}</span>
                     </span>
-                    <ChevronRight className={cn('h-4 w-4 transition-transform', isOpen && 'rotate-90')} />
+                    <ChevronRight className={cn('h-4 w-4 shrink-0 transition-transform', isOpen && 'rotate-90')} />
                   </button>
                 ) : null}
 
@@ -328,10 +330,10 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-2.5 font-medium">
-                        <span className={cn('rounded-md p-1.5 transition', isOpen ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-slate-100 text-slate-500')}>
+                        <span className={cn('shrink-0 rounded-md p-1.5 transition', isOpen ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-slate-100 text-slate-500')}>
                           <UserCircle className="h-4 w-4" />
                         </span>
-                        <span className="truncate">{row.label}</span>
+                        <span className="min-w-0 break-words leading-snug" title={row.label}>{row.label}</span>
                       </span>
                       <ChevronRight className={cn('h-4 w-4 shrink-0 transition-transform', isOpen && 'rotate-90')} />
                     </button>
@@ -353,10 +355,10 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
                                 active ? 'nav-active border border-indigo-100 bg-indigo-50 text-indigo-700 shadow-sm' : 'border border-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-950'
                               )}
                             >
-                              <span className={cn('rounded-md p-1.5 transition', active ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-slate-100 text-slate-500')}>
+                              <span className={cn('shrink-0 rounded-md p-1.5 transition', active ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/20' : 'bg-slate-100 text-slate-500')}>
                                 <Icon className="h-4 w-4" />
                               </span>
-                              <span className="truncate">{t(item.labelKey)}</span>
+                              <span className="min-w-0 break-words leading-snug" title={t(item.labelKey)}>{t(item.labelKey)}</span>
                             </button>
                           );
                         })}

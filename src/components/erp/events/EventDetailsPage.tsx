@@ -4,7 +4,7 @@ import type { EventItem } from '../../../services/eventService';
 import { ButtonLink, SectionCard } from '../../primitives';
 import { useEvent, usePermissions } from './hooks';
 import { eventLocationLabel, weekdayLabelKeys } from './helpers';
-import { CategoryBadge, RecurrenceBadge, ServiceRequirementBadge, StatusBadge } from './ui';
+import { CategoryBadge, RecurrenceBadge, ServiceRequirementBadge, StatusBadge, TrainingGroupBadges } from './ui';
 import { EventOccurrencesTab } from './EventOccurrencesTab';
 
 type EventDetailTab = 'overview' | 'occurrences';
@@ -14,7 +14,7 @@ function EventOverviewTab({ event }: { event: EventItem }) {
   return (
     <div className="grid grid-cols-1 gap-4 text-sm md:grid-cols-2">
       <p><b>{t('events.description')}:</b> {event.description || '-'}</p><p><b>{t('events.location')}:</b> {eventLocationLabel(event) || '-'}</p><p><b>{t('events.category')}:</b> <CategoryBadge category={event.category} /></p>
-      <p><b>{t('events.instructor')}:</b> {event.instructor?.name || '-'}</p><p><b>{t('events.group')}:</b> {event.group?.name || '-'}</p>
+      <p><b>{t('events.instructor')}:</b> {event.instructor?.name || '-'}</p><p><b>{t('events.trainingGroups')}:</b> <TrainingGroupBadges groups={event.training_groups} /></p>
       <p><b>{t('events.timeRange')}:</b> {event.start_date} {event.start_time}-{event.end_time}</p><p><b>{t('events.recurrence')}:</b> <RecurrenceBadge type={event.recurrence_type} /></p>
       <p><b>{t('events.recurrenceDaysOrMonthlyDay')}:</b> {event.recurrence_type === 'weekly' ? event.recurrence_days?.map((d) => t(weekdayLabelKeys[d])).join(', ') : event.recurrence_type === 'monthly' ? event.monthly_day : '-'}</p>
       <p><b>{t('events.participationCondition')}:</b> <ServiceRequirementBadge event={event} /></p><p><b>{t('common.status')}:</b> <StatusBadge status={event.status} /></p><p><b>{t('events.maxParticipants')}:</b> {event.max_participants ?? t('events.unlimited')}</p>

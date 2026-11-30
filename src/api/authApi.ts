@@ -1,6 +1,6 @@
 import { apiClient } from './apiClient';
 import { apiHeaders, endpoint, extractErrorMessage, parseJsonResponse } from './apiCore';
-import type { ApiCustomFieldValue, ApiPaginated, ApiService, ApiUserDocument, ApiUserGrade, AuthenticatedUser } from '../services/ErpApiService';
+import type { ApiCustomFieldValue, ApiPaginated, ApiService, ApiTrainingGroup, ApiUserDocument, ApiUserGrade, AuthenticatedUser } from '../services/ErpApiService';
 
 type MeResponse = AuthenticatedUser | {
   user?: AuthenticatedUser;
@@ -52,6 +52,11 @@ export type AuthenticatedUserEvent = {
 
 export function getAuthenticatedUserEvents(childId?: number) {
   return apiClient<ApiPaginated<AuthenticatedUserEvent> | AuthenticatedUserEvent[]>(withChildId('/me/events', childId));
+}
+
+// Training groups ("grupe") the subject belongs to (`GET /me/training-groups`, module `events`).
+export function getAuthenticatedUserTrainingGroups(childId?: number) {
+  return apiClient<ApiPaginated<ApiTrainingGroup> | ApiTrainingGroup[]>(withChildId('/me/training-groups', childId));
 }
 
 export function getAuthenticatedUserServices(childId?: number) {

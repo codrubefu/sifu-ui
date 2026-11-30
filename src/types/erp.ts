@@ -30,6 +30,7 @@ export type SectionId =
   | 'events'
   | 'events/calendar'
   | 'events/categories'
+  | 'events/training-groups'
   | 'articles'
   | 'campaigns'
   | 'announcements'
