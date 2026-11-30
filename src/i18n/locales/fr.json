@@ -1192,7 +1192,6 @@
       "documentExpired": "Documents expirés",
       "sort": "Tri",
       "sortName": "Nom",
-      "sortIdDesc": "ID décroissant",
       "sortNewest": "Plus récents",
       "sortOldest": "Plus anciens",
       "serviceExpiringHint": "Le service choisi et l'expiration sont vérifiés séparément : l'expiration peut venir d'un autre service actif.",

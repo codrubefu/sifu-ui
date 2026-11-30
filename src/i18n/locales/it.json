@@ -1192,7 +1192,6 @@
       "documentExpired": "Documenti scaduti",
       "sort": "Ordinamento",
       "sortName": "Nome",
-      "sortIdDesc": "ID decrescente",
       "sortNewest": "Più recenti",
       "sortOldest": "Meno recenti",
       "serviceExpiringHint": "Il servizio scelto e la scadenza sono verificati separatamente: la scadenza può riguardare un altro servizio attivo.",

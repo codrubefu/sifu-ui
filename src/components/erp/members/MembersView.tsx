@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ApiClientError } from '../../../api/apiClient';
+import { TrainingGroupBadges } from '../events/ui';
 import { Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, StatusBadge, SuccessMessage, TableCell, TableHeadCell, TableRow, TableShell, Textarea } from '../../primitives';
 import { erpApiService, type ApiActivity, type ApiCustomField, type ApiCustomFieldValue, type ApiCustomFieldValues, type ApiGrade, type ApiGroup, type ApiLocation, type ApiTrainingGroup, type ApiPaginated, type ApiPayment, type ApiService, type ApiUser, type ApiUserEvent, type ApiUserGrade, type ApiUserService, type ApiUserServiceAssignment } from '../../../services/ErpApiService';
 import { PageShell } from '../shared/PageShell';
@@ -61,7 +62,7 @@ export type UserManagementViewProps = {
   useRelationTabs?: boolean;
   // When set, nothing is listed until at least one filter or a search term is applied (sort alone does not count).
   requireFilter?: boolean;
-  // Sort sent to the API when the URL has no `sort` (e.g. '-id'); defaults to the API default (name).
+  // Sort sent to the API when the URL has no `sort` (e.g. '-created_at'); defaults to the API default (name).
   defaultSort?: string;
 };
 
@@ -2212,10 +2213,18 @@ export function UserManagementView({
               {visibleMoreKeys.includes('sort') ? (
                 <FilterField label={t('users.filters.sort')} width="sm">
                   <FilterSelect value={filterValue('sort')} onChange={(event) => updateListParams({ sort: event.target.value })}>
-                    <option value="">{defaultSort === '-id' ? t('users.filters.sortIdDesc') : t('users.filters.sortName')}</option>
-                    {defaultSort ? <option value="name">{t('users.filters.sortName')}</option> : null}
-                    <option value="-created_at">{t('users.filters.sortNewest')}</option>
-                    <option value="created_at">{t('users.filters.sortOldest')}</option>
+                    {defaultSort === '-created_at' ? (
+                      <>
+                        <option value="">{t('users.filters.sortNewest')}</option>
+                        <option value="created_at">{t('users.filters.sortOldest')}</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value="">{t('users.filters.sortName')}</option>
+                        <option value="-created_at">{t('users.filters.sortNewest')}</option>
+                        <option value="created_at">{t('users.filters.sortOldest')}</option>
+                      </>
+                    )}
                   </FilterSelect>
                 </FilterField>
               ) : null}
@@ -2305,6 +2314,9 @@ export function UserManagementView({
                     </div>
                     {user.parent ? (
                       <p className="mt-1 text-xs text-slate-500">{t('users.parentUser')}: {userName(user.parent)}</p>
+                    ) : null}
+                    {user.training_groups?.length ? (
+                      <div className="mt-1.5"><TrainingGroupBadges groups={user.training_groups} /></div>
                     ) : null}
                   </TableCell>
                   <TableCell label={t('users.contact')} className="text-slate-600">
