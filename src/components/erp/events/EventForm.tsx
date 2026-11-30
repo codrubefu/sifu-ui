@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { eventService, type ApiValidationError, type EventItem, type EventPayload, type EventService, type EventStatus, type RecurrenceType } from '../../../services/eventService';
+import { erpApiService } from '../../../services/ErpApiService';
 import { ButtonLink, SectionCard, Toast } from '../../primitives';
 import { useEvent, useEventReferenceData } from './hooks';
 import { dateToDateInput, eventStatuses, fieldError, timeToHourMinute, weekdayLabelKeys, weekdays } from './helpers';
@@ -168,7 +169,7 @@ export function EventForm({ mode }: { mode: 'create' | 'edit' }) {
   };
 
   useEffect(() => {
-    eventService.getServices().then((payload) => setServices(Array.isArray(payload) ? payload : payload.data)).catch(() => setServices([]));
+    erpApiService.listCached<EventService>('services', { per_page: 100, is_active: '1' }).then(setServices).catch(() => setServices([]));
   }, []);
 
   // Duplicate-event flow: mode is always 'create' here; prefill everything from the

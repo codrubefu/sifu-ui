@@ -670,9 +670,9 @@ export function UserManagementView({
   const loadLookups = useCallback(async () => {
     try {
       const [groupData, locationData, serviceData] = await Promise.all([
-        erpApiService.list<ApiGroup>('groups', { per_page: 100 }),
-        erpApiService.list<ApiLocation>('locations', { per_page: 100 }),
-        erpApiService.list<ApiService>('services', { per_page: 100, is_active: '1' }),
+        erpApiService.listCached<ApiGroup>('groups', { per_page: 100 }),
+        erpApiService.listCached<ApiLocation>('locations', { per_page: 100 }),
+        erpApiService.listCached<ApiService>('services', { per_page: 100, is_active: '1' }),
       ]);
       setGroups(groupData);
       setLocations(locationData);
@@ -685,13 +685,13 @@ export function UserManagementView({
 
     try {
       // Needs events.view/events.manage; without it the training groups section stays empty.
-      setTrainingGroups(await erpApiService.list<ApiTrainingGroup>('training-groups', { per_page: 100 }));
+      setTrainingGroups(await erpApiService.listCached<ApiTrainingGroup>('training-groups', { per_page: 100 }));
     } catch {
       setTrainingGroups([]);
     }
 
     try {
-      setCustomFields(await erpApiService.list<ApiCustomField>('custom-fields', { entity_type: 'users' }));
+      setCustomFields(await erpApiService.listCached<ApiCustomField>('custom-fields', { entity_type: 'users' }));
     } catch {
       setCustomFields([]);
     }

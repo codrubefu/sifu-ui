@@ -205,7 +205,7 @@ export function GroupsRightsView() {
 
   const loadRights = useCallback(async () => {
     try {
-      const data = await erpApiService.list<ApiRight>('rights', { per_page: 100 });
+      const data = await erpApiService.listCached<ApiRight>('rights', { per_page: 100 });
       setRights(data);
     } catch {
       setRights([]);

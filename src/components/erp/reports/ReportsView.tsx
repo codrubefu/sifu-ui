@@ -5,7 +5,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Alert, Button, DataTable, EmptyTableRow, FilterBar, FilterField, FilterInput, FilterSelect, Input, SectionCard, Select, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { useAuth } from '../../../context/useAuth';
 import { erpApiService, type ApiLocation, type ApiUser } from '../../../services/ErpApiService';
-import { eventService, type EventCategory } from '../../../services/eventService';
+import { type EventCategory } from '../../../services/eventService';
 import {
   reportingService,
   type EventParticipationReport,
@@ -345,13 +345,13 @@ export function ReportsView(props: ReportsViewProps) {
 
   useEffect(() => {
     Promise.all([
-      erpApiService.list<ApiLocation>('locations', { per_page: 100 }).catch(() => []),
-      erpApiService.list<ApiUser>('admins', { per_page: 100 }).catch(() => []),
-      eventService.getCategories({ per_page: 100, is_active: '1' }).catch(() => ({ data: [] })),
+      erpApiService.listCached<ApiLocation>('locations', { per_page: 100 }).catch(() => []),
+      erpApiService.listCached<ApiUser>('admins', { per_page: 100 }).catch(() => []),
+      erpApiService.listCached<EventCategory>('event-categories', { per_page: 100, is_active: '1' }).catch(() => []),
     ]).then(([nextLocations, nextAdmins, nextCategories]) => {
       setLocations(nextLocations);
       setAdmins(nextAdmins);
-      setEventCategories(Array.isArray(nextCategories) ? nextCategories : nextCategories.data ?? []);
+      setEventCategories(nextCategories);
     });
   }, []);
 

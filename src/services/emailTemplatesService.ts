@@ -1,4 +1,5 @@
 import { apiClient } from '../api/apiClient';
+import { cachedLookup } from '../api/lookupCache';
 
 export type EmailTemplateType = {
   type: string;
@@ -14,7 +15,8 @@ export type EmailTemplate = Omit<EmailTemplateType, 'variables'> & {
   updated_at: string;
 };
 
-export const getEmailTemplateTypes = () => apiClient<EmailTemplateType[]>('/email-templates/types');
+// The available template types/variables are defined by the backend and don't change at runtime.
+export const getEmailTemplateTypes = () => cachedLookup('email-templates/types', {}, () => apiClient<EmailTemplateType[]>('/email-templates/types'));
 export const getEmailTemplates = () => apiClient<EmailTemplate[]>('/email-templates');
 export const createEmailTemplate = (payload: Pick<EmailTemplate, 'type' | 'subject' | 'body'>) =>
   apiClient<EmailTemplate>('/email-templates', { method: 'POST', body: JSON.stringify(payload) });

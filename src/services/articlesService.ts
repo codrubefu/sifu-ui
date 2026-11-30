@@ -91,10 +91,10 @@ export const articlesService = {
     return erpApiService.create<Article>(`articles/${Number(id)}/view`, {});
   },
   async groups() {
-    return normalizeCollection(await erpApiService.list<ArticleRelation>('groups'));
+    return normalizeCollection(await erpApiService.listCached<ArticleRelation>('groups', { per_page: 100 }));
   },
   async locations() {
-    return normalizeCollection(await erpApiService.list<ArticleRelation>('locations'));
+    return normalizeCollection(await erpApiService.listCached<ArticleRelation>('locations', { per_page: 100 }));
   },
   async segments() {
     return normalizeCollection(await erpApiService.list<ArticleRelation>('segments'));

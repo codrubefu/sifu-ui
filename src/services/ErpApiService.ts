@@ -1,4 +1,5 @@
 import { TOKEN_KEY, apiHeaders, clearApiToken, endpoint, extractErrorMessage, parseJsonResponse, unwrapApiPayload, type ApiEnvelope } from '../api/apiCore';
+import { cachedLookup, clearLookupCache, invalidateLookup } from '../api/lookupCache';
 
 export type ApiTrainingGroup = {
   id: number;
@@ -438,6 +439,7 @@ export class ErpApiService {
 
   setToken(token: string) {
     window.localStorage.setItem(TOKEN_KEY, token);
+    clearLookupCache();
   }
 
   clearToken() {
@@ -511,6 +513,12 @@ export class ErpApiService {
     return this.request<T[]>(`/${resource}${query.size ? `?${query.toString()}` : ''}`);
   }
 
+  // Reference lists shared by several screens (see api/lookupCache.ts). Management screens keep
+  // using `list` so they always show fresh data; create/update/remove invalidate the resource.
+  listCached<T>(resource: string, params: Record<string, string | number | undefined> = {}) {
+    return cachedLookup<T[]>(resource, params, () => this.list<T>(resource, params));
+  }
+
   async listPaginated<T>(resource: string, params: Record<string, string | number | undefined> = {}) {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
@@ -538,21 +546,25 @@ export class ErpApiService {
   }
 
   async create<T>(resource: string, data: Record<string, unknown>) {
-    return this.request<T>(`/${resource}`, {
+    const result = await this.request<T>(`/${resource}`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
+    invalidateLookup(resource);
+    return result;
   }
 
   async update<T>(resource: string, id: number, data: Record<string, unknown>) {
-    return this.request<T>(`/${resource}/${id}`, {
+    const result = await this.request<T>(`/${resource}/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
     });
+    invalidateLookup(resource);
+    return result;
   }
 
   async listGrades(params: Record<string, string | number | undefined> = {}) {
-    return this.listPaginated<ApiGrade>('grades', params);
+    return cachedLookup('grades', params, () => this.listPaginated<ApiGrade>('grades', params), 'paginated');
   }
 
   async listGradeUsers(gradeId: number, params: Record<string, string | number | undefined> = {}) {
@@ -706,6 +718,7 @@ export class ErpApiService {
 
   async remove(resource: string, id: number) {
     await this.request(`/${resource}/${id}`, { method: 'DELETE' });
+    invalidateLookup(resource);
   }
 }
 

@@ -78,7 +78,7 @@ export function BranchesView() {
   }, [fetchLocations]);
 
   useEffect(() => {
-    erpApiService.list<ApiLocationGroup>('location-groups', { per_page: 100 })
+    erpApiService.listCached<ApiLocationGroup>('location-groups', { per_page: 100 })
       .then(setLocationGroups)
       .catch(() => setLocationGroups([]));
   }, []);

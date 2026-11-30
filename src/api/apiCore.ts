@@ -1,5 +1,6 @@
 import { getRuntimeConfig } from '../config/runtimeConfig';
 import i18n from '../i18n';
+import { clearLookupCache } from './lookupCache';
 
 export const API_BASE_URL = '/api';
 export const TOKEN_KEY = 'master-erp-api-token';
@@ -38,6 +39,7 @@ export function getApiBaseUrl() {
 
 export function clearApiToken() {
   window.localStorage.removeItem(TOKEN_KEY);
+  clearLookupCache();
 }
 
 export function apiHeaders(options: RequestInit = {}) {

@@ -9,6 +9,7 @@ import { formatDeviceDate } from '../../../utils/erp/formatters';
 import { Can } from '../../Can';
 import { useAuth } from '../../../context/useAuth';
 import { apiClient } from '../../../api/apiClient';
+import { invalidateLookup } from '../../../api/lookupCache';
 
 type ServiceForm = {
   name: string;
@@ -269,6 +270,7 @@ export function ServicesView({ openOnMount = false, initialSearch = '' }: Servic
     setError('');
     try {
       await apiClient<ApiService>(`/services/${service.id}/restore`, { method: 'POST' });
+      invalidateLookup('services');
       await loadServices();
     } catch (err) {
       setError(err instanceof Error ? err.message : t('services.restoreError'));
