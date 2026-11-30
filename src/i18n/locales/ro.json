@@ -1172,6 +1172,7 @@
     "addCardTitle": "Adăugare {{label}}",
     "loadingList": "Se încarcă {{label}}...",
     "emptyList": "Nu există {{label}} pentru filtrul curent.",
+    "filterRequired": "Aplică cel puțin un filtru sau caută după nume ca să vezi lista de {{label}}.",
     "filters": {
       "active": "Activ",
       "activeAll": "Toți",

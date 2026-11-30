@@ -1172,6 +1172,7 @@
     "addCardTitle": "Aggiungi {{label}}",
     "loadingList": "Caricamento di {{label}}...",
     "emptyList": "Nessun risultato per {{label}} con il filtro attuale.",
+    "filterRequired": "Applica almeno un filtro o cerca per nome per vedere l'elenco di {{label}}.",
     "filters": {
       "active": "Attivo",
       "activeAll": "Tutti",

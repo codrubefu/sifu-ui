@@ -1172,6 +1172,7 @@
     "addCardTitle": "Add {{label}}",
     "loadingList": "Loading {{label}}...",
     "emptyList": "No {{label}} match the current filter.",
+    "filterRequired": "Apply at least one filter or search by name to see the {{label}} list.",
     "filters": {
       "active": "Active",
       "activeAll": "All",

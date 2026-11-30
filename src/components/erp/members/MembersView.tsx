@@ -59,6 +59,8 @@ export type UserManagementViewProps = {
   newEntityLabel?: string;
   showGroupsInList?: boolean;
   useRelationTabs?: boolean;
+  // When set, nothing is listed until at least one filter or a search term is applied (sort alone does not count).
+  requireFilter?: boolean;
 };
 
 // List filters live in the URL query string (next to `?search=`), so they survive refresh.
@@ -71,6 +73,10 @@ const ADMIN_FILTER_KEYS: readonly ListFilterKey[] = ['active', 'location_id', 's
 // Filters rendered under "More filters" (counted in the badge).
 const MORE_FILTER_KEYS: readonly ListFilterKey[] = ['service_id', 'service_expiring_days', 'grade_id', 'training_group_id', 'location_id', 'document_expired', 'sort'];
 const EXPIRING_DAY_OPTIONS = ['7', '14', '30'];
+
+function hasListFilter(query: ListQuery) {
+  return Object.entries(query).some(([key, value]) => key !== 'sort' && Boolean(value));
+}
 
 function listQueryFromParams(params: URLSearchParams, allowedKeys: readonly ListFilterKey[]) {
   const query = new URLSearchParams();
@@ -451,6 +457,7 @@ export function UserManagementView({
   entityLabel,
   showGroupsInList = false,
   useRelationTabs = false,
+  requireFilter = false,
 }: UserManagementViewProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -724,6 +731,14 @@ export function UserManagementView({
   }, [canViewUserEvents, t]);
 
   const fetchUsers = useCallback(async (query: ListQuery, limit: number, nextPage: number) => {
+    if (requireFilter && !hasListFilter(query)) {
+      setUsers([]);
+      setPagination({ current_page: 1, last_page: 1, per_page: limit, total: 0 });
+      setPage(1);
+      setError('');
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError('');
     try {
@@ -741,7 +756,9 @@ export function UserManagementView({
     } finally {
       setLoading(false);
     }
-  }, [resolvedCountLabel, resource, t]);
+  }, [requireFilter, resolvedCountLabel, resource, t]);
+
+  const filterRequiredNotice = requireFilter && !hasListFilter(listFilters);
 
   const loadUsers = useCallback((nextPage = page) => fetchUsers(listFilters, perPage, nextPage), [fetchUsers, listFilters, perPage, page]);
 
@@ -2299,7 +2316,7 @@ export function UserManagementView({
                   </TableCell>
                 </TableRow>
               )) : (
-                <EmptyTableRow colSpan={showGroupsInList ? 7 : 6}>{loading ? t('users.loadingList', { label: resolvedCountLabel }) : t('users.emptyList', { label: resolvedCountLabel })}</EmptyTableRow>
+                <EmptyTableRow colSpan={showGroupsInList ? 7 : 6}>{filterRequiredNotice ? t('users.filterRequired', { label: resolvedCountLabel }) : loading ? t('users.loadingList', { label: resolvedCountLabel }) : t('users.emptyList', { label: resolvedCountLabel })}</EmptyTableRow>
               )}
             </tbody>
           </DataTable>
