@@ -178,7 +178,15 @@
     "Dacă adresa de email este asociată unui cont, vei primi un link de resetare a parolei.": "Se l’indirizzo email è associato a un account, riceverai a breve un link per reimpostare la password.",
     "Linkul de resetare este invalid sau a expirat.": "Il link di reimpostazione non è valido o è scaduto.",
     "Parola a fost setată cu succes.": "La password è stata impostata correttamente.",
-    "Setările SMTP există deja pentru această organizație. Folosește PUT/PATCH pentru actualizare.": "Le impostazioni SMTP esistono già per questa organizzazione. Usa PUT/PATCH per aggiornarle."
+    "Setările SMTP există deja pentru această organizație. Folosește PUT/PATCH pentru actualizare.": "Le impostazioni SMTP esistono già per questa organizzazione. Usa PUT/PATCH per aggiornarle.",
+    "Too many failed login attempts. Please try again later.": "Troppi tentativi di accesso falliti. Riprova più tardi.",
+    "Too Many Attempts.": "Troppe richieste. Riprova tra poco.",
+    "The current password is incorrect.": "La password attuale non è corretta.",
+    "The current password is required to change your own e-mail address or password.": "Inserisci la password attuale per modificare il tuo indirizzo e-mail o la password.",
+    "You cannot act on a user with higher privileges than yours.": "Non puoi eseguire questa azione su un utente con privilegi superiori ai tuoi.",
+    "retryAfter_one": "Puoi riprovare tra {{count}} minuto.",
+    "retryAfter_other": "Puoi riprovare tra {{count}} minuti.",
+    "retryAfter_many": "Puoi riprovare tra {{count}} minuti."
   },
   "profile": {
     "unknownUser": "Utente",
@@ -623,7 +631,8 @@
     "trainingGroupRemoveMember": "Rimuovi dal gruppo",
     "trainingGroupNoMembers": "Il gruppo non ha membri.",
     "trainingGroupMembersOnly": "Solo i membri dei gruppi dell'evento",
-    "inTrainingGroup": "Nel gruppo"
+    "inTrainingGroup": "Nel gruppo",
+    "bulkParticipantsLimit": "Puoi aggiungere al massimo {{max}} membri alla volta ({{count}} selezionati). Riduci la selezione o aggiungili in più passaggi."
   },
   "reports": {
     "members": "Report membri",
@@ -1200,7 +1209,9 @@
     },
     "trainingGroups": "Gruppi di allenamento",
     "trainingGroupsHint": "Gruppi del club a cui appartiene il membro (non concedono diritti di accesso).",
-    "noTrainingGroups": "Nessun gruppo di allenamento."
+    "noTrainingGroups": "Nessun gruppo di allenamento.",
+    "currentPasswordForOwnEmail": "Password attuale (necessaria per modificare la tua e-mail)",
+    "currentPasswordRequired": "Inserisci la password attuale per modificare il tuo indirizzo e-mail."
   },
   "userDocuments": {
     "documents": "Documenti",

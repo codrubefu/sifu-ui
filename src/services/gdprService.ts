@@ -35,7 +35,8 @@ export type GdprRequest = {
 };
 
 export type RectificationPayload = Partial<Pick<ApiUser, 'first_name' | 'last_name' | 'phone' | 'email'>> & {
-  // Required by the API on self-service (`/me/privacy/rectification`) when `email` changes.
+  // Required by the API when the subject is the authenticated user and `email` changes:
+  // `/me/privacy/rectification` and `/users/{self}/privacy/rectification`.
   current_password?: string;
 };
 

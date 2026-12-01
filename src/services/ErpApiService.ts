@@ -1,4 +1,4 @@
-import { TOKEN_KEY, apiHeaders, clearApiToken, endpoint, extractErrorMessage, parseJsonResponse, unwrapApiPayload, type ApiEnvelope } from '../api/apiCore';
+import { TOKEN_KEY, apiHeaders, clearApiToken, endpoint, extractErrorMessage, extractResponseErrorMessage, parseJsonResponse, unwrapApiPayload, type ApiEnvelope } from '../api/apiCore';
 import { cachedLookup, clearLookupCache, invalidateLookup } from '../api/lookupCache';
 
 export type ApiTrainingGroup = {
@@ -6,6 +6,21 @@ export type ApiTrainingGroup = {
   name: string;
   color?: string | null;
   is_active?: boolean;
+};
+
+export const USER_CODE_SEARCH_MIN_LENGTH = 3;
+
+// Minimal member card returned by GET /users/search/user-code (no contact data, groups or
+// service history; API schema `UserCodeSearchResult`).
+export type UserCodeSearchResult = {
+  id: number;
+  user_code: string | null;
+  first_name: string;
+  last_name: string;
+  active: boolean;
+  active_grade: { id: number; name: string } | null;
+  active_services: Array<{ id: number; name: string }>;
+  has_active_service: boolean;
 };
 
 export type ApiUser = {
@@ -458,7 +473,7 @@ export class ErpApiService {
 
     if (!response.ok) {
       if (response.status === 401) this.clearToken();
-      throw new Error(extractErrorMessage(payload, `Cererea a esuat (${response.status}).`));
+      throw new Error(extractResponseErrorMessage(response, payload, `Cererea a esuat (${response.status}).`));
     }
 
     return payload as T;
@@ -530,12 +545,18 @@ export class ErpApiService {
       : payload;
   }
 
-  async searchUsersByCode(search: string, page = 1, perPage = 15) {
+  // GET /users/search/user-code: the API answers an empty page below USER_CODE_SEARCH_MIN_LENGTH
+  // characters, so the request is skipped; rows are the minimal UserCodeSearchResult card.
+  async searchUsersByCode(search: string, page = 1, perPage = 15): Promise<ApiPaginated<UserCodeSearchResult>> {
+    const term = search.trim();
+    if (term.length < USER_CODE_SEARCH_MIN_LENGTH) {
+      return { data: [], current_page: 1, last_page: 1, per_page: perPage, total: 0 };
+    }
     const query = new URLSearchParams();
-    query.set('search', search);
+    query.set('search', term);
     query.set('per_page', String(perPage));
     query.set('page', String(page));
-    const payload = await this.requestRaw<ApiUser[] | ApiPaginated<ApiUser>>(`/users/search/user-code?${query.toString()}`);
+    const payload = await this.requestRaw<UserCodeSearchResult[] | ApiPaginated<UserCodeSearchResult>>(`/users/search/user-code?${query.toString()}`);
     return Array.isArray(payload)
       ? { data: payload, current_page: page, last_page: 1, per_page: perPage, total: payload.length }
       : payload;

@@ -61,6 +61,16 @@ export function extractErrorMessage(payload: unknown, fallback: string) {
   return fallback;
 }
 
+// Error message for a failed response: on 429 a `Retry-After` header (seconds) is turned into
+// a "try again in N minutes" hint, e.g. the per-account failed-login lockout of POST /login.
+export function extractResponseErrorMessage(response: Response, payload: unknown, fallback: string) {
+  const message = extractErrorMessage(payload, fallback);
+  if (response.status !== 429) return message;
+  const retryAfterSeconds = Number(response.headers.get('Retry-After'));
+  if (!Number.isFinite(retryAfterSeconds) || retryAfterSeconds <= 0) return message;
+  return `${message} ${i18n.t('apiErrors.retryAfter', { count: Math.ceil(retryAfterSeconds / 60) })}`;
+}
+
 function translateApiError(message: string) {
   const deleteBlockedMatch = message.match(/^Cannot delete (.+) because it still has related (.+)\.$/);
   if (deleteBlockedMatch) {

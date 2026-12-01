@@ -1,6 +1,7 @@
 import { Download, RefreshCw, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Button, DataTable, EmptyTableRow, Input, SectionCard, Select, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
+import { useAuth } from '../../../context/useAuth';
 import { gdprService, type ConsentRecord, type GdprDataAccess, type GdprExport, type GdprRequest } from '../../../services/gdprService';
 import type { NotificationChannel } from '../../../services/notificationService';
 import { formatDeviceDateTime } from '../../../utils/erp/formatters';
@@ -32,6 +33,7 @@ function formatDate(value?: string | null) {
 
 export function PrivacyPanel({ userId, childId, administrative = false, canExport = true, canProcess = true }: PrivacyPanelProps) {
   const readOnly = Boolean(childId);
+  const { user: authUser } = useAuth();
   canExport = readOnly ? false : canExport;
   canProcess = readOnly ? false : canProcess;
   const [data, setData] = useState<GdprDataAccess | null>(null);
@@ -115,7 +117,10 @@ export function PrivacyPanel({ userId, childId, administrative = false, canExpor
     }
   };
 
-  const requiresCurrentPassword = !userId
+  // The API asks for `current_password` whenever the subject is the authenticated user and the
+  // e-mail changes: on /me/privacy/rectification and on /users/{self}/privacy/rectification.
+  const subjectIsSelf = !userId || (authUser?.id !== undefined && Number(authUser.id) === userId);
+  const requiresCurrentPassword = subjectIsSelf
     && rectification.email.trim().toLowerCase() !== (data?.profile?.email ?? '').trim().toLowerCase();
 
   const saveRectification = async () => {
