@@ -178,7 +178,15 @@
     "Dacă adresa de email este asociată unui cont, vei primi un link de resetare a parolei.": "Dacă adresa de email este asociată unui cont, vei primi un link de resetare a parolei.",
     "Linkul de resetare este invalid sau a expirat.": "Linkul de resetare este invalid sau a expirat.",
     "Parola a fost setată cu succes.": "Parola a fost setată cu succes.",
-    "Setările SMTP există deja pentru această organizație. Folosește PUT/PATCH pentru actualizare.": "Setările SMTP există deja pentru această organizație. Folosește PUT/PATCH pentru actualizare."
+    "Setările SMTP există deja pentru această organizație. Folosește PUT/PATCH pentru actualizare.": "Setările SMTP există deja pentru această organizație. Folosește PUT/PATCH pentru actualizare.",
+    "Too many failed login attempts. Please try again later.": "Prea multe încercări eșuate de autentificare. Încearcă din nou mai târziu.",
+    "Too Many Attempts.": "Prea multe cereri. Încearcă din nou în scurt timp.",
+    "The current password is incorrect.": "Parola curentă este incorectă.",
+    "The current password is required to change your own e-mail address or password.": "Pentru a-ți schimba adresa de e-mail sau parola trebuie să introduci parola curentă.",
+    "You cannot act on a user with higher privileges than yours.": "Nu poți efectua această acțiune asupra unui utilizator cu drepturi mai mari decât ale tale.",
+    "retryAfter_one": "Poți încerca din nou peste {{count}} minut.",
+    "retryAfter_few": "Poți încerca din nou peste {{count}} minute.",
+    "retryAfter_other": "Poți încerca din nou peste {{count}} de minute."
   },
   "profile": {
     "unknownUser": "Utilizator",
@@ -623,7 +631,8 @@
     "trainingGroupRemoveMember": "Scoate din grupă",
     "trainingGroupNoMembers": "Grupa nu are membri.",
     "trainingGroupMembersOnly": "Doar membrii grupelor evenimentului",
-    "inTrainingGroup": "În grupă"
+    "inTrainingGroup": "În grupă",
+    "bulkParticipantsLimit": "Poți adăuga cel mult {{max}} membri o dată (selectați: {{count}}). Redu selecția sau adaugă în mai multe etape."
   },
   "reports": {
     "members": "Raport membri",
@@ -1200,7 +1209,9 @@
     },
     "trainingGroups": "Grupe de antrenament",
     "trainingGroupsHint": "Grupele clubului din care face parte membrul (nu dau drepturi de acces).",
-    "noTrainingGroups": "Nu există grupe de antrenament."
+    "noTrainingGroups": "Nu există grupe de antrenament.",
+    "currentPasswordForOwnEmail": "Parola curentă (necesară pentru schimbarea propriului e-mail)",
+    "currentPasswordRequired": "Introdu parola curentă pentru a-ți schimba adresa de e-mail."
   },
   "userDocuments": {
     "documents": "Documente",

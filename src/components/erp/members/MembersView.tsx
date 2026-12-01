@@ -469,7 +469,7 @@ export function UserManagementView({
   const { id: routeParamUserId } = useParams();
   const routePathUserId = location.pathname.match(/^\/erp\/members\/(\d+)$/)?.[1];
   const routeUserId = routeParamUserId ?? routePathUserId;
-  const { hasAnyRight, isModuleEnabled } = useAuth();
+  const { hasAnyRight, isModuleEnabled, user: authUser } = useAuth();
   const [users, setUsers] = useState<ApiUser[]>([]);
   // Users in this list before search/filters (API meta.scope_total); null until known.
   const [scopeTotal, setScopeTotal] = useState<number | null>(null);
@@ -513,6 +513,9 @@ export function UserManagementView({
   const [editing, setEditing] = useState<ApiUser | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<UserForm>(emptyForm);
+  // Verified by the API when the authenticated user changes their own e-mail through
+  // /users/{self} or /administrators/{self} (otherwise 422 on `current_password`).
+  const [currentPassword, setCurrentPassword] = useState('');
   const [activeFormTab, setActiveFormTab] = useState<UserFormTab>('details');
   const [serviceToAdd, setServiceToAdd] = useState('');
   const [serviceStartDate, setServiceStartDate] = useState(todayDate());
@@ -948,6 +951,7 @@ export function UserManagementView({
     if (resource === 'clients') navigate(listPath());
     setEditing(null);
     setForm(emptyForm);
+    setCurrentPassword('');
     setSuccess('');
     setActiveFormTab('details');
     setServiceToAdd('');
@@ -993,6 +997,7 @@ export function UserManagementView({
     const customFieldValues = await loadUserCustomFieldValues(selectedUser);
     setEditing(selectedUser);
     setForm({ ...formFromUser(selectedUser), custom_fields: customFieldValues });
+    setCurrentPassword('');
     setParentSearchTerm('');
     setParentSearchResults([]);
     setSelectedParent(null);
@@ -1035,6 +1040,7 @@ export function UserManagementView({
     setFormOpen(false);
     setEditing(null);
     setForm(emptyForm);
+    setCurrentPassword('');
     setSuccess('');
     setActiveFormTab('details');
     setServiceToAdd('');
@@ -1589,7 +1595,15 @@ export function UserManagementView({
     </div>
   );
 
+  const editingSelf = Boolean(editing && authUser?.id !== undefined && Number(authUser.id) === editing.id);
+  const changesOwnEmail = Boolean(editing && editingSelf
+    && form.email.trim().toLowerCase() !== (editing.email ?? '').trim().toLowerCase());
+
   const saveUser = async (closeAfterSave = false) => {
+    if (changesOwnEmail && !currentPassword) {
+      setError(t('users.currentPasswordRequired'));
+      return;
+    }
     setSaving(true);
     setError('');
     setSuccess('');
@@ -1597,7 +1611,8 @@ export function UserManagementView({
       let savedUser: ApiUser;
       const shouldSaveCustomFields = activeFormTab === 'information';
       if (editing) {
-        savedUser = await erpApiService.update<ApiUser>(resource, editing.id, buildPayload(form));
+        const payload = buildPayload(form);
+        savedUser = await erpApiService.update<ApiUser>(resource, editing.id, changesOwnEmail ? { ...payload, current_password: currentPassword } : payload);
         if (shouldSaveCustomFields) {
           await erpApiService.saveEntityCustomFieldValues('users', editing.id, form.custom_fields);
         }
@@ -1609,6 +1624,7 @@ export function UserManagementView({
       const savedForm = { ...formFromUser(savedUser), custom_fields: customFieldValues };
       setEditing(savedUser);
       setForm(savedForm);
+      setCurrentPassword('');
       await loadServicePayments(savedUser, savedForm.services);
       setSuccess(t('common.saved'));
       await loadUsers();
@@ -1671,6 +1687,9 @@ export function UserManagementView({
               <Input label={t('users.firstName')} value={form.first_name} onChange={(event) => setForm((prev) => ({ ...prev, first_name: event.target.value }))} placeholder="John" />
               <Input label={t('users.lastName')} value={form.last_name} onChange={(event) => setForm((prev) => ({ ...prev, last_name: event.target.value }))} placeholder="Doe" />
               <Input label={t('members.email')} type="email" value={form.email} onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))} placeholder="john@example.com" />
+              {changesOwnEmail ? (
+                <Input label={t('users.currentPasswordForOwnEmail')} type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+              ) : null}
               <Input label={t('members.phone')} value={form.phone} onChange={(event) => setForm((prev) => ({ ...prev, phone: event.target.value }))} placeholder="+15550001111" />
               <div className="md:col-span-2">
                 <span className="mb-2 block text-sm font-medium text-slate-700">{t('users.parentUser', 'Tutore')}</span>

@@ -10,6 +10,8 @@ import { Pagination, SelectField, TextField, TrainingGroupBadges } from './ui';
 import { describeMissingServiceGroups, futureSkipServiceLines, participantErrorMessage } from './serviceGroups';
 
 const isEligible = (user: EventUser) => user.eligible !== false;
+// API limit of POST /event-occurrences/{occurrence}/participants/bulk (`user_ids` max 200, else 422).
+const MAX_BULK_PARTICIPANTS = 200;
 
 export function AddParticipantsPanel({ occurrenceId, event, availableSlots, onClose, onSaved }: { occurrenceId: number; event?: EventItem; availableSlots?: number | null; onClose: () => void; onSaved: (summaryMessage?: string) => void }) {
   const { t } = useTranslation();
@@ -35,6 +37,7 @@ export function AddParticipantsPanel({ occurrenceId, event, availableSlots, onCl
   const selectedUserIds = Object.keys(selected).map(Number);
   const ineligibleSelectedCount = Object.values(selected).filter((eligible) => !eligible).length;
   const needsForce = ineligibleSelectedCount > 0;
+  const overBulkLimit = selectedUserIds.length > MAX_BULK_PARTICIPANTS;
   const canSelect = (user: EventUser) => isEligible(user) || canForceParticipants;
   const selectableUsers = users.filter(canSelect);
 
@@ -85,7 +88,7 @@ export function AddParticipantsPanel({ occurrenceId, event, availableSlots, onCl
   };
 
   const save = async () => {
-    if (blocked || !selectedUserIds.length || saving || (needsForce && !forceConfirmed)) return;
+    if (blocked || !selectedUserIds.length || overBulkLimit || saving || (needsForce && !forceConfirmed)) return;
     setError('');
     setSaving(true);
     try {
@@ -131,6 +134,7 @@ export function AddParticipantsPanel({ occurrenceId, event, availableSlots, onCl
         {event?.requires_active_service ? <Alert tone="warning"><AlertTriangle className="mr-2 inline h-4 w-4" />{t('events.eventNeedsActiveService')}</Alert> : null}
         {blocked ? <Alert tone="error">{t('events.noAvailablePlaces')}</Alert> : null}
         {error ? <Alert tone="error" className="whitespace-pre-line">{error}</Alert> : null}
+        {overBulkLimit ? <Alert tone="warning">{t('events.bulkParticipantsLimit', { max: MAX_BULK_PARTICIPANTS, count: selectedUserIds.length })}</Alert> : null}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_200px]">
           <TextField label={t('events.searchUser')} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('events.searchUserPlaceholder')} autoFocus />
           <SelectField label={t('events.participantStatus')} value={status} onChange={(e) => setStatus(e.target.value as ParticipantStatus)} disabled={blocked}>{participantStatuses.map((s) => <option key={s} value={s}>{t(`events.statuses.${s}`)}</option>)}</SelectField>
@@ -165,7 +169,7 @@ export function AddParticipantsPanel({ occurrenceId, event, availableSlots, onCl
         <label className="block"><span className="mb-2 block text-sm font-medium text-slate-700">{t('events.notes')}</span><textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-100" /></label>
         <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
           <Button onClick={() => { setSelected({}); setForceConfirmed(false); }} disabled={!selectedUserIds.length || saving}>{t('events.clearSelection')}</Button>
-          <Button variant="primary" onClick={() => void save()} disabled={!selectedUserIds.length || blocked || saving || (needsForce && !forceConfirmed)}>{saving ? t('events.adding') : t('events.addParticipantsCount', { count: selectedUserIds.length })}</Button>
+          <Button variant="primary" onClick={() => void save()} disabled={!selectedUserIds.length || overBulkLimit || blocked || saving || (needsForce && !forceConfirmed)}>{saving ? t('events.adding') : t('events.addParticipantsCount', { count: selectedUserIds.length })}</Button>
         </div>
       </div>
     </Modal>
