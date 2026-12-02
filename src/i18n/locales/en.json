@@ -228,6 +228,7 @@
     "newPassword": "New password",
     "confirmPassword": "Confirm password",
     "savePassword": "Save password",
+    "dataCorrectionHint": "Personal data cannot be changed from your account. Please contact the club for corrections.",
     "passwordRequired": "Fill in all password fields.",
     "passwordMinLength": "The new password must be at least 8 characters.",
     "passwordMismatch": "Password confirmation does not match.",

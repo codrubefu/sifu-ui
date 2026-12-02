@@ -229,6 +229,7 @@
     "newPassword": "Parola nouă",
     "confirmPassword": "Confirmă parola",
     "savePassword": "Salvează parola",
+    "dataCorrectionHint": "Datele personale nu pot fi modificate din cont. Pentru corecturi, contactează clubul.",
     "passwordRequired": "Completează toate câmpurile pentru schimbarea parolei.",
     "passwordMinLength": "Parola nouă trebuie să aibă cel puțin 8 caractere.",
     "passwordMismatch": "Confirmarea parolei nu coincide.",

@@ -1,5 +1,6 @@
 import { Download, RefreshCw, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Button, DataTable, EmptyTableRow, Input, SectionCard, Select, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { useAuth } from '../../../context/useAuth';
 import { gdprService, type ConsentRecord, type GdprDataAccess, type GdprExport, type GdprRequest } from '../../../services/gdprService';
@@ -32,7 +33,11 @@ function formatDate(value?: string | null) {
 }
 
 export function PrivacyPanel({ userId, childId, administrative = false, canExport = true, canProcess = true }: PrivacyPanelProps) {
+  const { t } = useTranslation();
   const readOnly = Boolean(childId);
+  // Members cannot rectify their own data: only an operator with gdpr.process edits it
+  // (PATCH /users/{user}/privacy/rectification). The self-service view is read-only.
+  const canRectify = administrative && Boolean(userId) && canProcess && !readOnly;
   const { user: authUser } = useAuth();
   canExport = readOnly ? false : canExport;
   canProcess = readOnly ? false : canProcess;
@@ -117,13 +122,14 @@ export function PrivacyPanel({ userId, childId, administrative = false, canExpor
     }
   };
 
-  // The API asks for `current_password` whenever the subject is the authenticated user and the
-  // e-mail changes: on /me/privacy/rectification and on /users/{self}/privacy/rectification.
-  const subjectIsSelf = !userId || (authUser?.id !== undefined && Number(authUser.id) === userId);
-  const requiresCurrentPassword = subjectIsSelf
+  // The API asks for `current_password` when an operator changes their own e-mail through
+  // /users/{self}/privacy/rectification.
+  const subjectIsSelf = authUser?.id !== undefined && Number(authUser.id) === userId;
+  const requiresCurrentPassword = canRectify && subjectIsSelf
     && rectification.email.trim().toLowerCase() !== (data?.profile?.email ?? '').trim().toLowerCase();
 
   const saveRectification = async () => {
+    if (!canRectify || !userId) return;
     setLoading(true);
     setError('');
     setSuccess('');
@@ -199,17 +205,18 @@ export function PrivacyPanel({ userId, childId, administrative = false, canExpor
 
       <SectionCard title={administrative ? 'GDPR utilizator' : 'Confidentialitate'} action={<Button type="button" onClick={() => void loadData()} disabled={loading}><RefreshCw className="h-4 w-4" />Refresh</Button>}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Input label="Prenume" value={rectification.first_name} disabled={readOnly} onChange={(event) => setRectification((prev) => ({ ...prev, first_name: event.target.value }))} />
-          <Input label="Nume" value={rectification.last_name} disabled={readOnly} onChange={(event) => setRectification((prev) => ({ ...prev, last_name: event.target.value }))} />
-          <Input label="Email" type="email" value={rectification.email} disabled={readOnly} onChange={(event) => setRectification((prev) => ({ ...prev, email: event.target.value }))} />
-          <Input label="Telefon" value={rectification.phone} disabled={readOnly} onChange={(event) => setRectification((prev) => ({ ...prev, phone: event.target.value }))} />
-          {requiresCurrentPassword && !readOnly ? (
+          <Input label="Prenume" value={rectification.first_name} disabled={!canRectify} onChange={(event) => setRectification((prev) => ({ ...prev, first_name: event.target.value }))} />
+          <Input label="Nume" value={rectification.last_name} disabled={!canRectify} onChange={(event) => setRectification((prev) => ({ ...prev, last_name: event.target.value }))} />
+          <Input label="Email" type="email" value={rectification.email} disabled={!canRectify} onChange={(event) => setRectification((prev) => ({ ...prev, email: event.target.value }))} />
+          <Input label="Telefon" value={rectification.phone} disabled={!canRectify} onChange={(event) => setRectification((prev) => ({ ...prev, phone: event.target.value }))} />
+          {requiresCurrentPassword ? (
             <Input label="Parola curenta (necesara pentru schimbarea emailului)" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
           ) : null}
         </div>
+        {!administrative ? <p className="mt-3 text-sm text-slate-500">{t('profile.dataCorrectionHint')}</p> : null}
         {!readOnly ? (
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button type="button" onClick={() => void saveRectification()} disabled={loading} variant="primary"><Save className="h-4 w-4" />Rectifica date</Button>
+            {canRectify ? <Button type="button" onClick={() => void saveRectification()} disabled={loading} variant="primary"><Save className="h-4 w-4" />Rectifica date</Button> : null}
             {canExport ? <Button type="button" onClick={() => void createExport()} disabled={loading}><Download className="h-4 w-4" />Creeaza export</Button> : null}
             <Button type="button" onClick={() => void requestErasure()} disabled={loading} variant="danger"><Trash2 className="h-4 w-4" />Cerere stergere</Button>
           </div>

@@ -35,8 +35,7 @@ export type GdprRequest = {
 };
 
 export type RectificationPayload = Partial<Pick<ApiUser, 'first_name' | 'last_name' | 'phone' | 'email'>> & {
-  // Required by the API when the subject is the authenticated user and `email` changes:
-  // `/me/privacy/rectification` and `/users/{self}/privacy/rectification`.
+  // Required by the API when an operator changes their own `email` via /users/{self}/privacy/rectification.
   current_password?: string;
 };
 
@@ -69,7 +68,8 @@ export const gdprService = {
     }
     return response.blob();
   },
-  rectify: (payload: RectificationPayload, userId?: number) => apiClient<ApiUser>(`${subjectPath(userId)}/rectification`, {
+  // Administrative only (gdpr.process): there is no self-service rectification endpoint.
+  rectify: (payload: RectificationPayload, userId: number) => apiClient<ApiUser>(`${subjectPath(userId)}/rectification`, {
     method: 'PATCH',
     body: JSON.stringify(payload),
   }),
