@@ -19,6 +19,11 @@ export class OrganizationConfigService {
     return cachedOrganizationPromise;
   }
 
+  async getStyleSettingsForCurrentUrl() {
+    const organization = await this.getOrganizationForCurrentUrl();
+    return organization?.style_settings ?? null;
+  }
+
   async getOrganizationIdForCurrentUrl() {
     const organization = await this.getOrganizationForCurrentUrl();
     const organizationId = organization?.id;
