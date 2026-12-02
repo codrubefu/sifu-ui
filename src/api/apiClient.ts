@@ -1,7 +1,7 @@
 import { ApiClientError, apiHeaders, clearApiToken, endpoint, extractResponseErrorMessage, parseJsonResponse, unwrapApiPayload, type ApiEnvelope } from './apiCore';
 export { ApiClientError } from './apiCore';
 
-export async function apiClient<T>(path: string, options: RequestInit = {}) {
+async function requestJson(path: string, options: RequestInit): Promise<unknown> {
   const headers = apiHeaders(options);
 
   let response: Response;
@@ -19,5 +19,17 @@ export async function apiClient<T>(path: string, options: RequestInit = {}) {
     throw new ApiClientError(extractResponseErrorMessage(response, payload, `Cererea a esuat (${response.status}).`), response.status, envelope?.errors);
   }
 
-  return unwrapApiPayload<T>(payload as T | ApiEnvelope<T>);
+  return payload;
+}
+
+export async function apiClient<T>(path: string, options: RequestInit = {}) {
+  return unwrapApiPayload<T>(await requestJson(path, options) as T | ApiEnvelope<T>);
+}
+
+/**
+ * Same transport as `apiClient`, but returns the response body without unwrapping `data`,
+ * so paginated lists keep their `meta` / `links`.
+ */
+export async function apiClientRaw<T>(path: string, options: RequestInit = {}) {
+  return await requestJson(path, options) as T;
 }

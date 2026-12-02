@@ -167,7 +167,9 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
     if (!current.startsWith('profile-')) setOpenProfileRow(null);
   }
   const [children, setChildren] = useState<AuthenticatedUserChild[]>([]);
-  const { hasAnyRight, isModuleEnabled, user } = useAuth();
+  const { hasAnyRight, isModuleEnabled, permissions, user } = useAuth();
+  // Accounts whose only right is the implicit profile.view are members (students), not staff.
+  const isMemberOnly = permissions.every((right) => right === 'profile.view');
   const { t } = useTranslation();
   const showProfileSection = hasAnyRight(['profile.view']);
 
@@ -372,7 +374,7 @@ export function Sidebar({ organizationName, current, setCurrent, profileChildId,
         </nav>
         <div className="sidebar-account">
           <span className="account-avatar">{selfLabel.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span>
-          <div className="min-w-0"><p className="truncate text-sm">{selfLabel}</p><p className="mt-1 text-xs text-white/65">{t('common.administrator')}</p></div>
+          <div className="min-w-0"><p className="truncate text-sm">{selfLabel}</p><p className="mt-1 text-xs text-white/65">{isMemberOnly ? t('common.memberAccount') : t('common.administrator')}</p></div>
         </div>
       </div>
     </aside>

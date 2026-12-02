@@ -1,23 +1,19 @@
-import { Award, Bell, CalendarDays, Check, KeyRound, Mail, Phone, ScanLine, UserCircle } from 'lucide-react';
+import { Award, Bell, Check, KeyRound, Mail, Phone, ScanLine, UserCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiClientError } from '../../../api/apiClient';
 import {
   getAuthenticatedUser,
   getAuthenticatedUserCustomFields,
-  getAuthenticatedUserEvents,
   getAuthenticatedUserGrades,
   getAuthenticatedUserServices,
-  getAuthenticatedUserTrainingGroups,
   updateAuthenticatedUserPassword,
-  type AuthenticatedUserEvent,
 } from '../../../api/authApi';
 import { useAuth } from '../../../context/useAuth';
-import type { ApiCustomFieldValue, ApiPaginated, ApiService, ApiTrainingGroup, ApiUserGrade, AuthenticatedUser } from '../../../services/ErpApiService';
+import type { ApiCustomFieldValue, ApiPaginated, ApiService, ApiUserGrade, AuthenticatedUser } from '../../../services/ErpApiService';
 import { articlesService, type Article } from '../../../services/articlesService';
 import { Alert, Button, DataTable, EmptyTableRow, Input, SectionCard, StatusBadge, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
 import { PrivacyPanel } from './PrivacyPanel';
-import { TrainingGroupBadges } from '../events/ui';
 import { formatDeviceDate } from '../../../utils/erp/formatters';
 
 type PasswordForm = {
@@ -81,18 +77,6 @@ function userCustomFieldRows(user: ReturnType<typeof useAuth>['user']) {
   const customFieldValues = 'custom_field_values' in user ? user.custom_field_values : undefined;
   const customFields = 'custom_fields' in user ? user.custom_fields : undefined;
   return customFieldRowsFromValues(customFieldValues ?? customFields);
-}
-
-function eventTitle(event: AuthenticatedUserEvent) {
-  return event.title || event.name || event.event?.title || event.event?.name || `#${event.id}`;
-}
-
-function eventStart(event: AuthenticatedUserEvent) {
-  return event.starts_at || event.start_at || event.start_time || null;
-}
-
-function eventEnd(event: AuthenticatedUserEvent) {
-  return event.ends_at || event.end_at || event.end_time || null;
 }
 
 export function ProfileInfoPage({ childId }: { childId?: number } = {}) {
@@ -336,75 +320,6 @@ export function ProfileAnnouncementsPage({ childId }: { childId?: number } = {})
           </div>
         )}
       </div>
-    </SectionCard>
-  );
-}
-
-export function ProfileEventsPage({ childId }: { childId?: number } = {}) {
-  const { t } = useTranslation();
-  const [events, setEvents] = useState<AuthenticatedUserEvent[]>([]);
-  const [trainingGroups, setTrainingGroups] = useState<ApiTrainingGroup[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  const loadEvents = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    // Groups are secondary info: a failure here must not hide the events list.
-    getAuthenticatedUserTrainingGroups(childId)
-      .then((payload) => setTrainingGroups(unwrapList(payload)))
-      .catch(() => setTrainingGroups([]));
-    try {
-      setEvents(unwrapList(await getAuthenticatedUserEvents(childId)));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('profile.eventsLoadError'));
-    } finally {
-      setLoading(false);
-    }
-  }, [childId, t]);
-
-  useEffect(() => {
-    void loadEvents();
-  }, [loadEvents]);
-
-  return (
-    <SectionCard title={t('profile.eventsTitle')} action={<button onClick={() => void loadEvents()} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">{t('common.refresh')}</button>}>
-      {error ? <Alert tone="error" className="mb-4">{error}</Alert> : null}
-      {trainingGroups.length ? (
-        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
-          <span className="font-medium text-slate-700">{t('profile.myTrainingGroups')}:</span>
-          <TrainingGroupBadges groups={trainingGroups} />
-        </div>
-      ) : null}
-      <TableShell>
-        <DataTable minWidth="sm:min-w-full">
-          <thead>
-            <tr>
-              <TableHeadCell>{t('profile.event')}</TableHeadCell>
-              <TableHeadCell>{t('profile.startsAt')}</TableHeadCell>
-              <TableHeadCell>{t('profile.endsAt')}</TableHeadCell>
-              <TableHeadCell>{t('common.status')}</TableHeadCell>
-            </tr>
-          </thead>
-          <tbody>
-            {events.length ? events.map((event) => (
-              <TableRow key={event.id}>
-                <TableCell className="font-medium text-slate-900">
-                  <div className="flex items-start justify-between gap-2">
-                    <span><CalendarDays className="mr-2 inline h-4 w-4 text-indigo-600" />{eventTitle(event)}</span>
-                    {event.status ? <span className="shrink-0 sm:hidden"><StatusBadge status={event.status} /></span> : null}
-                  </div>
-                </TableCell>
-                <TableCell label={t('profile.startsAt')} className="text-slate-600">{formatDate(eventStart(event))}</TableCell>
-                <TableCell label={t('profile.endsAt')} className="text-slate-600">{formatDate(eventEnd(event))}</TableCell>
-                <TableCell label={t('common.status')} hideOnMobile>{event.status ? <StatusBadge status={event.status} /> : '-'}</TableCell>
-              </TableRow>
-            )) : (
-              <EmptyTableRow colSpan={4}>{loading ? t('common.loading') : t('profile.noEvents')}</EmptyTableRow>
-            )}
-          </tbody>
-        </DataTable>
-      </TableShell>
     </SectionCard>
   );
 }
