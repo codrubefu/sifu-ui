@@ -5,6 +5,13 @@
   --text-h: #183441;
   --bg: #f5f8f5;
 
+  /* Sidebar / login hero; overridable per organization (utils/ui/organizationTheme.ts). */
+  --sidebar-bg: #172f3b;
+  --sidebar-bg-via: #1a3a46;
+  --sidebar-bg-to: #0f3d33;
+  --sidebar-text: #dbe7ed;
+  --sidebar-hover: #243f4b;
+
   --sans: 'Segoe UI', Arial, sans-serif;
   --heading: 'Segoe UI', Arial, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
@@ -200,7 +207,7 @@ code {
   --shadow-xl: 0 16px 40px rgb(23 47 59 / 8%);
 }
 
-:focus-visible { outline: 2px solid #237c68; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--color-indigo-600); outline-offset: 3px; }
 
 .app-frame {
   margin: 20px 8px;
@@ -212,7 +219,7 @@ code {
 }
 .app-frame main { max-width: 1600px; padding: 34px 32px 32px; }
 .app-sidebar {
-  background: #172f3b;
+  background: var(--sidebar-bg);
   color: #f6f9f7;
   border: 0;
   padding: 24px 20px;
@@ -226,8 +233,8 @@ code {
 .sidebar-organization { flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 8px 10px 24px; font-size: 14px; }
 .organization-symbol { display: grid; place-items: center; flex-shrink: 0; width: 51px; height: 53px; border: 1px solid #41555e; background: #243d48; border-radius: 7px; }
 .app-sidebar nav { margin-top: 4px; min-height: 0; }
-.app-sidebar nav button { color: #dbe7ed; box-shadow: none; font-weight: 400; }
-.app-sidebar nav button:hover, .app-sidebar nav .nav-active { background: #243f4b; border-color: transparent; color: white; }
+.app-sidebar nav button { color: var(--sidebar-text); box-shadow: none; font-weight: 400; }
+.app-sidebar nav button:hover, .app-sidebar nav .nav-active { background: var(--sidebar-hover); border-color: transparent; color: white; }
 .app-sidebar nav button > span > span:first-child { background: transparent; color: inherit; box-shadow: none; padding: 4px; }
 .app-sidebar nav button > span { gap: 14px; }
 .app-sidebar nav .border-l, .app-sidebar nav .border-t { border-color: #354d57; }

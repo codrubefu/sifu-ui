@@ -83,7 +83,7 @@ export function SetPasswordView({
               />
             </div>
             {error ? <p className="rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p> : null}
-            <button type="submit" disabled={loading} className="w-full rounded-xl bg-[#237c68] px-4 py-3 text-sm font-medium text-white shadow-sm hover:bg-[#1b6354] disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" disabled={loading} className="w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">
               {loading ? t('passwordReset.settingPassword') : t('passwordReset.setPassword')}
             </button>
           </form>

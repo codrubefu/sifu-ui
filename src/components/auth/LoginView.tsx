@@ -18,7 +18,7 @@ type LoginViewProps = {
 };
 
 const inputClassName =
-  'w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-[#237c68] focus:ring-4 focus:ring-[#237c68]/20';
+  'w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-500 hover:border-slate-400 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20';
 
 function SifuLogo({ compact = false }: { compact?: boolean }) {
   return (
@@ -47,7 +47,7 @@ export function LoginView({ credentials, onChange, onSubmit, loading = false, er
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-200 p-4 sm:p-6">
       <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl shadow-slate-900/15 lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="hidden bg-gradient-to-br from-[#172f3b] via-[#1a3a46] to-[#0f3d33] p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="hidden bg-gradient-to-br from-(--sidebar-bg) via-(--sidebar-bg-via) to-(--sidebar-bg-to) p-12 text-white lg:flex lg:flex-col lg:justify-between">
           <div>
             <SifuLogo />
             {organization ? (
@@ -75,7 +75,7 @@ export function LoginView({ credentials, onChange, onSubmit, loading = false, er
                 <SifuLogo compact />
                 {organization ? <span className="truncate border-l border-slate-300 pl-3 text-sm font-semibold text-slate-700">{organization}</span> : null}
               </div>
-              <p className="text-sm font-semibold text-[#1b6354]">{t('login.title')}</p>
+              <p className="text-sm font-semibold text-indigo-700">{t('login.title')}</p>
               <h2 className="mt-3 text-3xl font-semibold text-slate-900">{subtitle}</h2>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">{description}</p>
             </div>
@@ -108,7 +108,7 @@ export function LoginView({ credentials, onChange, onSubmit, loading = false, er
                   <label htmlFor="login-password" className="block text-sm font-medium text-slate-800">
                     {t('login.password')}
                   </label>
-                  <Link to="/forgot-password" className="rounded text-sm font-medium text-[#1b6354] underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#237c68]/40">
+                  <Link to="/forgot-password" className="rounded text-sm font-medium text-indigo-700 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600/40">
                     {t('login.forgotPassword')}
                   </Link>
                 </div>
@@ -133,7 +133,7 @@ export function LoginView({ credentials, onChange, onSubmit, loading = false, er
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-[#1b6354] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#14503f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#237c68]/30 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-indigo-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-600/30 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? t('login.loading') : t('login.submit')}
               </button>
