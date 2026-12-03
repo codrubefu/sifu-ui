@@ -266,6 +266,8 @@ Main files:
 
 Payments are loaded from the backend and can be linked to service assignments or event participants depending on model fields returned by the API. Financial reporting also reads payment aggregates.
 
+The Payments list (`GET /api/payments`, paginated) shows eight plain columns: Client (payer name, linked to `/erp/members/{client_user_id}` when the client still exists; a "pentru <client>" line when the client snapshot differs from the payer), Paid for (`payable_description`, linked to `/erp/services/{service_id}/members` or `/erp/events/{event_id}` when the API returns those ids, otherwise plain text with a generic service/event label), Amount, Method, Status (badge, plus `failure_reason` when present), Paid at, Receipt (the receipt number is a download link for confirmed payments) and Recorded by (`admin` or the `admin_name` snapshot). Technical fields (provider, transaction id, model ids, organization/location ids, lifecycle timestamps) are no longer displayed. Copy lives under `payments.*`.
+
 ### Reports And Segments
 
 Main files:

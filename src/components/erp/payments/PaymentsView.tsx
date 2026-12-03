@@ -1,4 +1,5 @@
-import { ChevronLeft, ChevronRight, Download, LinkIcon, Plus, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Plus, RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, ButtonLink, DataTable, EmptyTableRow, SectionCard, Select, StatusBadge, TableCell, TableHeadCell, TableRow, TableShell } from '../../primitives';
@@ -19,22 +20,27 @@ function normalizeMeta<T>(payload: { data: T[]; meta?: typeof defaultMeta; curre
   };
 }
 
+const linkClass = 'font-medium text-indigo-700 hover:text-indigo-900 hover:underline';
+
 function adminLabel(payment: ApiPayment) {
   const admin = payment.admin;
-  if (!admin) return payment.admin_id ? `#${payment.admin_id}` : '-';
+  if (!admin) return payment.admin_name || '-';
   const name = 'name' in admin ? admin.name : undefined;
-  return name || `${admin.first_name ?? ''} ${admin.last_name ?? ''}`.trim() || admin.email || `#${admin.id ?? payment.admin_id}`;
+  return name || `${admin.first_name ?? ''} ${admin.last_name ?? ''}`.trim() || admin.email || payment.admin_name || '-';
 }
 
-function resolvePaymentModelLink(payment: ApiPayment, t: ReturnType<typeof useTranslation>['t']) {
-  if (payment.model_type === 'service_user' && payment.service_id) {
-    return {
-      to: `/erp/services/${payment.service_id}/members`,
-      label: t('payments.viewService'),
-      title: t('payments.openServiceMembers', { id: payment.service_id }),
-    };
-  }
+function payerName(payment: ApiPayment) {
+  return `${payment.first_name ?? ''} ${payment.last_name ?? ''}`.trim() || '-';
+}
 
+function clientName(payment: ApiPayment) {
+  return `${payment.client_first_name ?? ''} ${payment.client_last_name ?? ''}`.trim();
+}
+
+/** Where the paid item (service assignment / event participation) can be opened, when it still exists. */
+function payableLink(payment: ApiPayment) {
+  if (payment.model_type === 'service_user' && payment.service_id) return `/erp/services/${payment.service_id}/members`;
+  if (payment.model_type === 'event_occurrence_user' && payment.event_id) return `/erp/events/${payment.event_id}`;
   return null;
 }
 
@@ -106,21 +112,42 @@ export function PaymentsView(props: PaymentsViewProps) {
       {success ? <Alert tone="success">{success}</Alert> : null}
       <SectionCard title={t('payments.title')} action={<>{canManagePayments ? <ButtonLink to="/erp/payments/new" variant="primary"><Plus className="h-4 w-4" />{t('payments.add')}</ButtonLink> : null}<Button onClick={() => void loadPayments(page, perPage)} disabled={loading}><RefreshCw className="h-4 w-4" />{t('common.refresh')}</Button></>}>
         <div className="mb-4 grid grid-cols-1 items-end gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 md:grid-cols-[160px_1fr]">
-          <Select label="per_page" value={perPage} onChange={(event) => { const value = Number(event.target.value); setPerPage(value); setPage(1); void loadPayments(1, value); }}>
+          <Select label={t('users.perPage')} value={perPage} onChange={(event) => { const value = Number(event.target.value); setPerPage(value); setPage(1); void loadPayments(1, value); }}>
             {[10, 15, 25, 50].map((value) => <option key={value} value={value}>{value}</option>)}
           </Select>
           <span className="pb-2 text-sm font-medium text-slate-600">{loading ? t('common.loading') : t('payments.showingCount', { count: payments.length, total: meta.total })}</span>
         </div>
         <TableShell>
-          <DataTable minWidth="sm:min-w-[1100px]">
-            <thead><tr><TableHeadCell>{t('users.firstName')}</TableHeadCell><TableHeadCell>{t('users.lastName')}</TableHeadCell><TableHeadCell>{t('common.status')}</TableHeadCell><TableHeadCell>{t('payments.paymentType')}</TableHeadCell><TableHeadCell>{t('payments.provider')}</TableHeadCell><TableHeadCell>{t('payments.receipt')}</TableHeadCell><TableHeadCell>{t('payments.linkedModel')}</TableHeadCell><TableHeadCell>{t('payments.amount')}</TableHeadCell><TableHeadCell>{t('payments.paidAt')}</TableHeadCell><TableHeadCell>{t('payments.lifecycle')}</TableHeadCell><TableHeadCell>{t('payments.admin')}</TableHeadCell><TableHeadCell align="right">{t('common.actions')}</TableHeadCell></tr></thead>
+          <DataTable minWidth="sm:min-w-[900px]">
+            <thead><tr><TableHeadCell>{t('payments.client')}</TableHeadCell><TableHeadCell>{t('payments.paidFor')}</TableHeadCell><TableHeadCell align="right">{t('payments.amount')}</TableHeadCell><TableHeadCell>{t('payments.method')}</TableHeadCell><TableHeadCell>{t('common.status')}</TableHeadCell><TableHeadCell>{t('payments.paidAt')}</TableHeadCell><TableHeadCell>{t('payments.receipt')}</TableHeadCell><TableHeadCell>{t('payments.recordedBy')}</TableHeadCell></tr></thead>
             <tbody>{payments.length ? payments.map((payment) => {
-              const modelLink = resolvePaymentModelLink(payment, t);
-
+              const payer = payerName(payment);
+              const client = clientName(payment);
+              const payableTo = payableLink(payment);
+              const payableText = payment.payable_description || t(payment.model_type === 'event_occurrence_user' ? 'payments.eventParticipation' : 'payments.serviceAssignment');
               const canDownloadReceipt = payment.status === 'confirmed' && Boolean(payment.receipt_number);
 
-              return <TableRow key={payment.id}><TableCell label={t('users.firstName')} className="font-medium text-slate-900">{payment.first_name}</TableCell><TableCell label={t('users.lastName')} className="font-medium text-slate-900">{payment.last_name}</TableCell><TableCell label={t('common.status')}>{payment.status ? <StatusBadge status={payment.status} /> : '-'}</TableCell><TableCell label={t('payments.paymentType')}>{paymentMethodLabel(payment)}</TableCell><TableCell label={t('payments.provider')}><p>{payment.provider ?? '-'}</p><p className="text-xs text-slate-500">{payment.provider_transaction_id ?? payment.external_reference ?? ''}</p></TableCell><TableCell label={t('payments.receipt')}>{payment.receipt_number ?? '-'}</TableCell><TableCell label={t('payments.linkedModel')}><p>{payment.model_type}</p><p className="text-xs text-slate-500">model_id {payment.model_id ?? '-'}</p><p className="text-xs text-slate-500">org {payment.organization_id ?? '-'} / loc {payment.location_id ?? '-'}</p></TableCell><TableCell label={t('payments.amount')} className="font-medium text-slate-900">{formatCurrency(payment.amount)}</TableCell><TableCell label={t('payments.paidAt')}>{formatApiDate(payment.paid_at)}</TableCell><TableCell label={t('payments.lifecycle')}><p>confirmed {formatApiDate(payment.confirmed_at)}</p><p>failed {formatApiDate(payment.failed_at)}</p>{payment.failure_reason ? <p className="text-xs text-red-600">{payment.failure_reason}</p> : null}</TableCell><TableCell label={t('payments.admin')}>{adminLabel(payment)}</TableCell><TableCell label={t('common.actions')} align="right"><div className="flex flex-wrap gap-2 sm:justify-end">{canDownloadReceipt ? <Button onClick={() => void downloadReceipt(payment)} disabled={receiptLoadingId === payment.id} size="sm"><Download className="h-4 w-4" />{t('payments.receipt')}</Button> : null}{modelLink ? <ButtonLink to={modelLink.to} size="sm" title={modelLink.title}><LinkIcon className="h-4 w-4" />{modelLink.label}</ButtonLink> : <span className="text-sm text-slate-500">{t('payments.noDirectRoute')}</span>}</div></TableCell></TableRow>;
-            }) : <EmptyTableRow colSpan={12}>{loading ? t('payments.loadingList') : t('payments.empty')}</EmptyTableRow>}</tbody>
+              return <TableRow key={payment.id}>
+                <TableCell label={t('payments.client')}>
+                  {payment.client_user_id ? <Link to={`/erp/members/${payment.client_user_id}`} className={linkClass} title={t('payments.openMember')}>{payer}</Link> : <span className="font-medium text-slate-900">{payer}</span>}
+                  {client && client !== payer ? <p className="text-xs text-slate-500">{t('payments.forClient', { name: client })}</p> : null}
+                </TableCell>
+                <TableCell label={t('payments.paidFor')}>
+                  {payableTo ? <Link to={payableTo} className={linkClass}>{payableText}</Link> : <span className="text-slate-700">{payableText}</span>}
+                </TableCell>
+                <TableCell label={t('payments.amount')} align="right" className="whitespace-nowrap font-semibold text-slate-900">{formatCurrency(payment.amount)}</TableCell>
+                <TableCell label={t('payments.method')}>{paymentMethodLabel(payment)}</TableCell>
+                <TableCell label={t('common.status')}>
+                  {payment.status ? <StatusBadge status={payment.status} /> : '-'}
+                  {payment.failure_reason ? <p className="mt-1 text-xs text-red-600">{payment.failure_reason}</p> : null}
+                </TableCell>
+                <TableCell label={t('payments.paidAt')} className="whitespace-nowrap">{formatApiDate(payment.paid_at)}</TableCell>
+                <TableCell label={t('payments.receipt')}>
+                  {canDownloadReceipt ? <button type="button" onClick={() => void downloadReceipt(payment)} disabled={receiptLoadingId === payment.id} className={`inline-flex items-center gap-1 disabled:opacity-60 ${linkClass}`} title={t('payments.downloadReceipt')}><Download className="h-4 w-4" />{payment.receipt_number}</button> : <span className="text-slate-400">-</span>}
+                </TableCell>
+                <TableCell label={t('payments.recordedBy')} className="text-slate-600">{adminLabel(payment)}</TableCell>
+              </TableRow>;
+            }) : <EmptyTableRow colSpan={8}>{loading ? t('payments.loadingList') : t('payments.empty')}</EmptyTableRow>}</tbody>
           </DataTable>
         </TableShell>
         <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">

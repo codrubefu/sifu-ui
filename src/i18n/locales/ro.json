@@ -316,17 +316,9 @@
     "loadError": "Nu am putut încărca plățile.",
     "receiptDownloadError": "Nu am putut descărca chitanța.",
     "showingCount": "Afișare {{count}} din {{total}} plăți.",
-    "paymentType": "Tip plată",
-    "provider": "Furnizor",
-    "linkedModel": "Asociat cu",
     "paidAt": "Data plății",
-    "lifecycle": "Ciclu de viață",
-    "admin": "Administrator",
     "loadingList": "Se încarcă plățile...",
     "empty": "Nu există plăți.",
-    "viewService": "Vezi serviciul",
-    "openServiceMembers": "Deschide membrii pentru serviciul #{{id}}",
-    "noDirectRoute": "Model fără rută directă",
     "methods": {
       "Card": "Card",
       "Numerar": "Numerar",
@@ -336,7 +328,15 @@
       "Plătit": "Plătit",
       "În așteptare": "În așteptare",
       "Eșuat": "Eșuat"
-    }
+    },
+    "client": "Client",
+    "paidFor": "Plătit pentru",
+    "recordedBy": "Înregistrat de",
+    "serviceAssignment": "Serviciu",
+    "eventParticipation": "Participare eveniment",
+    "openMember": "Deschide fișa membrului",
+    "forClient": "pentru {{name}}",
+    "downloadReceipt": "Descarcă chitanța (PDF)"
   },
   "sms": {
     "title": "SMS și notificări",
