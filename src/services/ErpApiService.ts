@@ -323,6 +323,10 @@ export type ApiPayment = {
   user?: ApiUser | ApiServiceUser | null;
   first_name: string;
   last_name: string;
+  client_user_id?: number | null;
+  client_first_name?: string | null;
+  client_last_name?: string | null;
+  client_email?: string | null;
   payment_type_id: 1 | 2 | 3;
   payment_type?: 'cash' | 'card' | 'bank_transfer';
   organization_id?: number | null;
@@ -336,7 +340,11 @@ export type ApiPayment = {
   reconciled_at?: string | null;
   model_type: 'service_user' | 'event_occurrence_user';
   model_id?: number | null;
+  payable_description?: string | null;
+  invoice_number?: string | null;
+  bill_number?: string | null;
   service_id: number | null;
+  event_id?: number | null;
   service?: ApiService | ApiUserService | null;
   amount: string;
   paid_at: string | null;
@@ -346,6 +354,7 @@ export type ApiPayment = {
   cancelled_at?: string | null;
   failure_reason?: string | null;
   admin_id?: number | null;
+  admin_name?: string | null;
   admin?: AuthenticatedUser | null;
   created_at?: string | null;
   updated_at?: string | null;
